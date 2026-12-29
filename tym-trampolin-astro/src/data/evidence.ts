@@ -55,7 +55,7 @@ export const members = [
   },
   {
     id: "honza-smrz", name: "Honza Smrz", role: tr("Team member", "Člen týmu"),
-    bio: tr("Honza is a member of Tým Trampolín at Gymnázium Amazon in Prague.", "Honza je členem Týmu Trampolín na pražském Gymnáziu Amazon."),
+    bio: tr("Honza is the fourth member of Tým Trampolín.", "Honza je čtvrtým členem Týmu Trampolín."),
     detail: tr("For questions about Honza’s current work or availability, contact the team.", "S dotazy na Honzovy současné aktivity nebo možnosti spolupráce se obraťte na tým."),
     work: [], source: "", sourceLabel: tr("Contact the team", "Kontaktovat tým"),
   },

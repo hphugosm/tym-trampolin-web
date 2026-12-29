@@ -17,7 +17,7 @@ const cs = l === "cs";
     <div class="hero-copy">
       <p class="eyebrow">{cs ? "Studentský technologický tým" : "Student technology team"} <span>/</span> {cs ? "Praha, CZ" : "Prague, CZ"}</p>
       <h1 lang="en">We take<br/><em class="accent">leaps.</em></h1>
-      <p class="intro" id="about">{cs ? "Jsme Tým Trampolín. Čtyři studenti z Prahy, kteří píšou software, zkoumají data a experimentují s umělou inteligencí." : "We’re Tým Trampolín, four students in Prague building software, exploring data and experimenting with AI."}</p>
+      <p class="intro" id="about">{cs ? "Jsme Tým Trampolín. Ve čtyřech píšeme software, zkoumáme data a experimentujeme s umělou inteligencí." : "We’re Tým Trampolín. The four of us build software, explore data and experiment with AI."}</p>
       <div class="actions">
         <a class="button" href="#projects">{cs ? "Naše projekty" : "Explore projects"}<Arrow dir="down" size={19} /></a>
         <a class="text-link" href={pagePath(l, "academics")}>{cs ? "Akademický profil" : "Academic profile"}<Arrow size={18}/></a>
@@ -88,7 +88,7 @@ const cs = l === "cs";
   .hero { display:grid;grid-template-columns: 46% 54%; align-items:center; padding:clamp(2rem,3.3vw,4.2rem) 0 clamp(2.15rem,3.8vw,4.35rem); min-height:min(45.75vw,810px) }
   .hero-copy { min-width:0; position:relative; z-index:1; pointer-events:none }
   .hero-copy > * { pointer-events:auto }
-  .hero-copy .eyebrow {color:var(--ink);font-weight:500;letter-spacing:.045em;font-size:clamp(.65rem,.86vw,.89rem)}
+  .hero-copy .eyebrow {color:var(--ink);font-weight:500;letter-spacing:.045em;font-size:clamp(.72rem,.88vw,.89rem)}
   .hero-copy .eyebrow::before {border-radius:50%;background:var(--blue);width:.68rem;height:.68rem}
   .hero-copy .eyebrow span {color:#787a7e}
   .hero h1 { font-size:clamp(5rem,10.6vw,11.4rem); line-height:.92; letter-spacing:-.065em; font-weight:620; margin:.23em 0 .18em -.05em; text-wrap:wrap }
@@ -125,14 +125,14 @@ const cs = l === "cs";
     .hero .button {padding:.72rem 1rem;gap:.55rem}
     .hero h1 {font-size:10.9vw}
     .intro {max-width:20em}
-    .hero-copy .eyebrow {font-size:.625rem;gap:.5rem}
+    .hero-copy .eyebrow {font-size:.69rem;gap:.5rem}
     .selection article:nth-child(n){grid-column:span 6}
-    .work-meta {font-size:.67rem}
+    .work-meta {font-size:.75rem;flex-wrap:wrap;row-gap:.3rem}
   }
   @media(max-width:47.5rem) {
     .hero {grid-template-columns:minmax(0,1fr); padding:2.7rem 0 1.65rem; gap:1.4rem}
     .hero h1 {font-size:clamp(4.4rem,20.5vw,7.7rem);margin:.32em 0 .25em -.05em}
-    .hero-copy .eyebrow {font-size:clamp(.57rem,2.45vw,.72rem);letter-spacing:.01em}
+    .hero-copy .eyebrow {font-size:clamp(.65rem,2.95vw,.78rem);letter-spacing:.01em}
     .intro {font-size:1.04rem;max-width:26em}
     .hero .actions {margin-top:1.15rem;gap:.45rem 1.25rem}
     .hero :global(.leap) {max-width:30rem; width:100%; margin:auto}

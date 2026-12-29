@@ -122,7 +122,7 @@ export const pageCopy = {
       title: "Student Technology Team",
       heading: "We take leaps.",
       description:
-        "Four students in Prague exploring data, AI and creative technology. Try our projects, meet the team and check our national competition results.",
+        "A student team founded in Prague exploring data, AI and creative technology. Try our projects, meet the team and check our national competition results.",
     },
     projects: {
       title: "Projects",
@@ -134,7 +134,7 @@ export const pageCopy = {
       title: "About",
       heading: "The people behind the projects",
       description:
-        "Meet Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt and Honza Smrz. See the work each member contributed.",
+        "Meet Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt and Honza Smrz. Explore their profiles and documented contributions.",
     },
     journey: {
       title: "Our Journey",
@@ -204,7 +204,7 @@ export const pageCopy = {
       title: "Studentský technologický tým",
       heading: "We take leaps.",
       description:
-        "Čtyři studenti z Prahy zkoumají data, umělou inteligenci a kreativní technologie. Vyzkoušejte si projekty a ověřte si výsledky soutěží.",
+        "Studentský tým založený v Praze zkoumá data, umělou inteligenci a kreativní technologie. Vyzkoušejte si projekty a ověřte si výsledky soutěží.",
     },
     projects: {
       title: "Projekty",

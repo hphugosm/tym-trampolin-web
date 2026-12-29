@@ -2,7 +2,7 @@ TÝM TRAMPOLÍN   /   PRESS FACTS   /   29. 12. 2026
 We take leaps.
 https://tymtrampolin.cz/   •   team@tymtrampolin.cz
 
-Three students founded Tým Trampolín for DemocraTICon in January 2026. Today the team has four members from Anglicko-české gymnázium Amazon in Prague. They build software, analyse public data, design educational materials and experiment with creative technology.
+Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the team has four members. They build software, analyse public data, design educational materials and experiment with creative technology.
 
 PEOPLE
 Hugo Kubíček · Team lead
@@ -12,7 +12,7 @@ Daniel worked on the DemocraTICon entry with Hugo and Vojtěch. He represented t
 Vojtěch Čakrt · Team member
 Vojtěch joined Hugo and Daniel for the qualifying round of DemocraTICon. Their entry placed first in Prague.
 Honza Smrz · Team member
-Honza is a member of Tým Trampolín at Gymnázium Amazon in Prague.
+Honza is the fourth member of Tým Trampolín.
 
 COMPETITIONS
 2026-11-13 · Energy Olympiad · National final · CTU Prague · 19th · 26 finalists · Team
@@ -26,7 +26,7 @@ https://www.democraticon.org/minule-rocniky/2026
 2026-01 · DemocraTICon · Prague qualifying round · 1st · 65 points · 30 min · Team
 https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
 
-The 410 teams and 1,136 students registered for the Energy Olympiad include 384 teams in the online standings. The final involved 26 teams. The team's report describes an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.
+410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The team's report describes an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.
 https://www.energeticka-gramotnost.cz/olympiada
 https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě
 

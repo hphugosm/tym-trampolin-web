@@ -64,7 +64,10 @@ export function studyPages(data,l,t,page,title) {
       </section>
       ${section(t("Contribution","Zapojení"),escape(p.role[l]))}
       ${section(t("Findings","Výsledky"),escape(p.finding[l]))}
-      ${section(t("Limits","Omezení"),escape(p.limit[l]))}
+      ${section(t("Limits","Omezení"),escape(p.limit[l])+(p.id==="tt-decin"?" "+t(
+        "From 2022 the population figures also include some people with temporary protection.",
+        "Od roku 2022 statistika obyvatel zahrnuje i některé držitele dočasné ochrany."
+      ):""))}
       ${section(t("Next test","Další krok"),escape(p.next[l]))}
       ${section(t("Evidence","Zdroje"),refs.map(ref=>link(ref.href,ref.label[l])).join(" "),"links")}`;
     return page("study",text,i+1,cases.length,p.links[0].href,p.links[0].label[l]);

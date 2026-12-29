@@ -51,8 +51,8 @@ export function books(data,l) {
   ];
   const profile=page("profile",title(t("Student technology team  /  Prague","Studentský technologický tým  /  Praha"),
     t("Team Academic <em>Profile</em>","Akademický <em>profil týmu</em>"),
-    t("Three of us formed the team for a civic and digital literacy competition in January 2026. Today we are four students at Anglicko-české gymnázium Amazon. We build software, test models on public data and design learning materials.",
-      "V lednu 2026 jsme ve třech založili tým pro soutěž v občanské a digitální gramotnosti. Dnes jsme čtyři studenti Anglicko-českého gymnázia Amazon. Vyvíjíme software, testujeme modely na veřejných datech a tvoříme výukové materiály."))+
+    t("Three students at Anglicko-české gymnázium Amazon formed our team for DemocraTICon in January 2026. Today there are four of us. We build software, test models on public data and design learning materials.",
+      "V lednu 2026 jsme na Anglicko-českém gymnáziu Amazon ve třech založili tým pro soutěž DemocraTICon. Dnes jsme čtyři. Vyvíjíme software, testujeme modely na veřejných datech a tvoříme výukové materiály."))+
     `<section class="part">
       <h2 class="rule-heading">${t("Selected results · 2026","Vybrané výsledky · 2026")}</h2>
       ${[results[1],results[0],results[3],results[2]].map((item,i)=>`<div class="row"><span class="rank">${item.value[l]}</span>
