@@ -31,7 +31,7 @@ const source=decinSource+"results/migration_2022/";
     <ol class="totals">
       {[counts.better,counts.tie,counts.worse].map((n,i)=><li><b>{n}</b>{groupLabels[i]}</li>)}
     </ol>
-    <p class="note">{cs?"Každou obec počítáme jednou podle její průměrné absolutní chyby za roky 2015–2021. Medián rozdílu mezi obcemi je nula.":"We count each municipality once, using its mean absolute error over 2015–2021. The median difference across places is zero."}</p>
+    <p class="note">{cs?"Každá obec se započítá jednou podle své průměrné absolutní chyby za roky 2015–2021. Medián rozdílu mezi obcemi je nula.":"Each municipality counts once, with its mean absolute error over 2015–2021. The median difference across places is zero."}</p>
     <details>
       <summary>{cs?"Jak se měnila chyba rok po roce":"See each year separately"}</summary>
       <table>
@@ -75,10 +75,10 @@ const source=decinSource+"results/migration_2022/";
     <ShareStudy locale={l}/>
   </div>
   <div class="interpretation">
-    <h3>{cs?"Proč jsme Bílinu ponechali":"Why we kept Bílina"}</h3>
+    <h3>{cs?"Proč Bílina do srovnání patří":"Why Bílina stays in the comparison"}</h3>
     <div class="prose">
       <p>{cs?"Jen u Bíliny se při vynechání obrátilo pořadí obou metod. V roce 2016 tam bylo skutečné saldo +105. Model B2 předpověděl +439, výběr přibližně +193. Tento velký rozdíl ve prospěch výběru se promítl do celého průměru.":"Bílina was the only exclusion to reverse the ranking. In 2016 its observed net migration was +105. B2 predicted +439 and the selector about +193. This large local advantage for the selector influenced the overall mean."}</p>
-      <p>{cs?"Pro vyřazení obce nemáme věcný důvod. Hlavní výsledek proto zahrnuje všech 2 478 dvojic. Tento přepočet ukazuje citlivost průměru. O budoucí přesnosti nerozhoduje.":"We have no reason to discard the town. Our main result includes all 2,478 pairs. This check shows how sensitive the mean is. Future performance remains an open question."}</p>
+      <p>{cs?"Velká chyba sama o sobě není důvod k vyřazení obce. Hlavní výsledek proto zahrnuje všech 2 478 dvojic. Tento přepočet ukazuje citlivost průměru. O budoucí přesnosti nerozhoduje.":"A large error alone is no reason to discard the town. The main result includes all 2,478 pairs. This check shows how sensitive the mean is. Future performance remains an open question."}</p>
       <details>
         <summary>{cs?"Přepočet a zdrojové soubory":"Reproduce the comparison"}</summary>
         <p>{cs?"Pro každý rok a kód obce odečtěte od počtu přistěhovalých počet vystěhovalých. Porovnejte absolutní rozdíl každé předpovědi a skutečného salda. Od chyby výběru odečtěte chybu B2 a zprůměrujte přes všechny dvojice. Zkuste to znovu bez kódu 567451.":"For each code and year, subtract departures from arrivals. Take the absolute distance of each net forecast from the observed balance. Subtract the B2 error from the selector error and average over all pairs. Try again excluding code 567451."}</p>

@@ -77,7 +77,7 @@ const docs="/press/forecast-note-"+l+".pdf";
       <div class="prose">
         <p>{t("The regional balance rose from +1,201 in 2021 to +16,061 in 2022. The previous-year rule carries that large number straight into 2023. A three-year mean spreads its influence over three forecasts.",
           "Saldo kraje se změnilo z +1 201 osob v roce 2021 na +16 061 v roce 2022. První pravidlo přenese vysokou hodnotu beze změny do roku 2023. Do tříletého průměru se promítne ještě ve dvou dalších předpovědích.")}</p>
-        <p>{t("For a regional forecast we add the municipal balances first. An overestimate in one town can cancel out an underestimate in another.","Pro kraj nejprve sečteme salda obcí. Chyby v opačném směru se tak mohou navzájem vyrušit.")}</p>
+        <p>{t("The regional calculation first adds the municipal balances. An overestimate in one town can cancel out an underestimate in another.","Krajský výpočet začíná součtem sald obcí. Chyby v opačném směru se tak mohou navzájem vyrušit.")}</p>
       </div>
     </div>
     <div class="walk">
@@ -115,7 +115,7 @@ const docs="/press/forecast-note-"+l+".pdf";
           </div>
         </div>
       </div>
-      <p class="note">{t("Count only observations before the chosen year. We round for display after measuring the error.","Počítáme jen z hodnot před vybraným rokem. Zaokrouhlujeme až po výpočtu chyby pro zobrazení na stránce.")}</p>
+      <p class="note">{t("Only earlier observations enter the forecast. Rounding happens after the error calculation.","Do předpovědi vstupují jen hodnoty před vybraným rokem. Čísla se zaokrouhlují až po výpočtu chyby.")}</p>
     </div>
     <ShareStudy locale={l}/>
     <details>
@@ -143,10 +143,10 @@ const docs="/press/forecast-note-"+l+".pdf";
       <h2 id="method-title">{t("How to read this test","Jak test číst")}</h2>
     </div>
     <div class="prose">
-      <p>{t("For each year, both rules make a one-year forecast using only earlier observations. To predict 2024 we can use the observed value for 2023. We compare forecasts against the latest published series used here. Data available at the time might have differed.",
-        "V každém roce používají obě pravidla jen dřívější pozorování. Pro odhad roku 2024 už tedy známe skutečnou hodnotu za rok 2023. Test jsme provedli zpětně nad jedním vydáním dat. Dobová čísla se mohla lišit.")}</p>
-      <p>{t("Each municipality-year has equal weight. We average the absolute distances between forecasts and observations. A large miss can outweigh two smaller wins. Only three years were tested, and nearby towns and successive years can move together.",
-        "Každá dvojice obec a rok má stejnou váhu. Počítáme průměr absolutních rozdílů předpovědi a skutečnosti. Jedna velká chyba může převážit dvě menší výhody. Máme jen tři roky a vývoj blízkých obcí i sousedních let může souviset.")}</p>
+      <p>{t("For each year, both rules make a one-year forecast using only earlier observations. For example, the 2024 forecast can use the observed value for 2023. The retrospective test uses one release of the series. Data available at the time might have differed.",
+        "V každém roce používají obě pravidla jen dřívější pozorování. Odhad roku 2024 tak může využít skutečnou hodnotu za rok 2023. Zpětný test vychází z jednoho vydání dat. Dobová čísla se mohla lišit.")}</p>
+      <p>{t("Each municipality-year has equal weight. The score averages absolute differences between forecasts and observations. A large miss can outweigh two smaller wins. Only three years were tested, and nearby towns and successive years can move together.",
+        "Každá dvojice obec a rok má stejnou váhu. Výsledkem je průměr absolutních rozdílů mezi předpovědí a skutečností. Jedna velká chyba může převážit dvě menší výhody. Srovnání pokrývá jen tři roky a vývoj blízkých obcí i sousedních let může souviset.")}</p>
       <p>{t("From 2022 the ","Od roku 2022 ")}<a href={sources.csoMethods}>{t("Czech Statistical Office","ČSÚ")}</a>{t(" included people granted temporary protection with usual residence in Czechia. The totals alone cannot identify the cause of the spike or tell us which rule will work better in the future.",
         " do statistiky zahrnuje i osoby s udělenou dočasnou ochranou s obvyklým pobytem v Česku. Součty samy o sobě neurčí příčinu skoku ani to, které pravidlo bude lepší v budoucnu.")}</p>
       <p>{t("The ","V ")}<a href={projectPath(l,"tt-decin")+"#pairs"}>{t("earlier comparison","dřívějším srovnání")}</a>{t(" evaluated B2 and a model selector in 2015–2021. This test uses different years and two fixed rules. No models were retrained.",
@@ -164,7 +164,7 @@ const docs="/press/forecast-note-"+l+".pdf";
         "Rozbalte archiv. Ve složce spusťte tento příkaz s Pythonem 3.9 nebo novějším. Připojení k internetu ani další knihovny nepotřebujete.")}</p>
       <pre><code>python3 regional_forecast.py &gt; results.csv</code></pre>
       <p><a download href={filenames+"migration-input.csv"}>{t("2,124 input rows","2 124 vstupních řádků")} · CSV</a> &nbsp; <a download href={filenames+"migration-forecasts.csv"}>{t("1,065 forecast pairs","1 065 dvojic předpovědí")} · CSV</a></p>
-      <p>{t("We checked all 2,124 input rows from the ","Všech 2 124 řádků z ")}<a href={sources.municipalPanel}>{t("pinned atlas export","datového výstupu atlasu")}</a>{t(" against seven district spreadsheets in the "," jsme porovnali se sedmi okresními sešity ")}<a href={sources.csoData}>{t("CZSO database","databáze ČSÚ")}</a>{t(". Arrivals and departures matched in every row. The archive includes the spreadsheet links, file hashes and an optional checker.",
+      <p>{t("Codex checked all 2,124 input rows from the ","Codex porovnal všech 2 124 řádků z ")}<a href={sources.municipalPanel}>{t("pinned atlas export","datového výstupu atlasu")}</a>{t(" against seven district spreadsheets in the "," se sedmi okresními sešity ")}<a href={sources.csoData}>{t("CZSO database","databáze ČSÚ")}</a>{t(". Arrivals and departures matched in every row. The archive includes the spreadsheet links, file hashes and an optional checker.",
         ". Počty přistěhovalých i vystěhovalých všude souhlasí. Archiv obsahuje odkazy na sešity, jejich kontrolní součty a skript k ověření.")}</p>
       <p class="note">{t("Data derived from","Upravená data")} <a href={sources.csoTerms}>{t("CZSO","ČSÚ")}</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {t("2020–25 subset, net balances, forecasts and errors.","výběr za roky 2020–25, salda, předpovědi a chyby.")} <a href={sources.csoDefinitions}>{t("Definitions","Vysvětlivky")}</a></p>
     </div>
