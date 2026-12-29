@@ -1,16 +1,106 @@
 ---
-import { blogDate, blogIdentity, blogHref, publishedBlogEntries, readingMinutes, publishedWriting } from '../../data/blog';
-import type { Locale } from '../../i18n/routes';
-import '../../styles/blog.css';
-interface Props {locale: Locale}
-const {locale}=Astro.props;
-const cs=locale==='cs';
-const entries=await publishedBlogEntries();
-const articles=[...new Set(entries.map(e=>blogIdentity(e).slug))].map(slug=>entries.find(e=>e.id===`${slug}/${locale}`)??entries.find(e=>blogIdentity(e).slug===slug)!);
+import { getCollection } from "astro:content";
+import { blogCopy, blogDate, blogIdentity, blogHref, publishedBlogEntries, readingMinutes, publishedWriting } from "../../data/blog";
+import { pagePath, type Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+import "../../styles/blog.css";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const cs = locale === "cs";
+const entries = await publishedBlogEntries();
+const extras = new Map((await getCollection("blogExtras")).map(extra => [extra.id, extra.body]));
+const articles = [...new Set(entries.map(e => blogIdentity(e).slug))].map(slug => {
+  const entry = entries.find(e => e.id === `${slug}/${locale}`) ?? entries.find(e => blogIdentity(e).slug === slug)!;
+  const language = blogIdentity(entry).locale;
+  return {
+    entry, language, href:blogHref(language,slug),
+    minutes:entry.data.readingMinutes ?? readingMinutes(entry.body,extras.get(entry.id)),
+  };
+});
+const features = articles.filter(a => a.entry.data.presentation === "shake-study");
+const articlesList = articles.filter(a => a.entry.data.presentation !== "shake-study");
+const ordinal = (n: number) => String(n).padStart(2,"0");
 ---
-<header class="journal-hero wrap"><div class="journal-label"><span class="eyebrow">TT / {cs?'ČLÁNKY A POKUSY':'WRITING & EXPERIMENTS'}</span><span class="eyebrow">2026—</span></div><h1>TT Blog<span aria-hidden="true">↗</span></h1><div class="journal-intro"><span class="journal-quote">{cs?'Zvědavost pokračuje na papíře.':'Curiosity continues on the page.'}</span><p>{cs?'Články Huga Kubíčka o technologiích, učení a vlastních zkušenostech. S prostorem pro otázky, zdroje a pokusy, které si můžete vyzkoušet sami.':'Hugo Kubíček writes about technology, learning and experiences along the way. With room for questions, sources and small experiments you can try yourself.'}</p></div></header>
-<section class="journal-features wrap" aria-labelledby="journal-features-title"><div class="journal-section-head"><h2 id="journal-features-title">{cs?'Za okraj stránky':'Beyond the page'}</h2><span class="eyebrow">{String(articles.length).padStart(2,'0')}</span></div>
-{articles.map((entry,index)=>{const identity=blogIdentity(entry);return <article class="journal-feature"><a class="journal-art" href={blogHref(identity.locale,identity.slug)} ><span class="sr-only">{entry.data.title} · </span><span class="journal-art-label">SHAKE / {String(index+1).padStart(2,'0')}</span><span class="journal-art-number" aria-hidden="true">30<span>s</span></span><span class="journal-art-note">{cs?'ZKUSTE TO NEJDŘÍV SAMI':'GIVE YOURSELF A MOMENT'}</span></a><div class="journal-feature-copy"><p class="eyebrow">{cs?'KOMUNIKACE VĚDY · INTERAKTIVNÍ ČLÁNEK':'SCIENCE COMMUNICATION · INTERACTIVE FEATURE'}</p><h3 lang={identity.locale}><a href={blogHref(identity.locale,identity.slug)}>{entry.data.title}</a></h3><p lang={identity.locale}>{entry.data.description}</p><div class="journal-meta"><span>{entry.data.author}</span><time datetime={entry.data.publishedAt}>{blogDate(entry.data.publishedAt,locale)}</time><span>{entry.data.readingMinutes??readingMinutes(entry.body)} {cs?'min čtení':'min read'}</span></div><a class="text-link" href={blogHref(identity.locale,identity.slug)}>{cs?'Přečíst a vyzkoušet':'Read & try it'} ↗</a></div></article>})}
+<header class="journal-hero wrap">
+  <div class="journal-label">
+    <span class="eyebrow">TT / {cs?"ČLÁNKY A POKUSY":"WRITING & EXPERIMENTS"}</span>
+    <span class="eyebrow">2026—</span>
+  </div>
+  <h1>TT Blog<span aria-hidden="true">↗</span></h1>
+  <div class="journal-intro">
+    <span class="journal-quote">{cs?"Zvědavost pokračuje na papíře.":"Curiosity continues on the page."}</span>
+    <p>{cs?"Články o technologiích, učení a vlastních zkušenostech. S prostorem pro otázky, zdroje a pokusy, které si můžete vyzkoušet sami." :
+      "Writing about technology and learning, with room for questions, sources and small experiments you can try yourself."}</p>
+  </div>
+</header>
+{features.length > 0 && <section class="journal-features wrap" aria-labelledby="journal-features-title">
+  <div class="journal-section-head">
+    <h2 id="journal-features-title">{cs?"Za okraj stránky":"Beyond the page"}</h2>
+    <span class="eyebrow">{ordinal(features.length)}</span>
+  </div>
+  {features.map(({entry, language, href, minutes},index) => <article class="journal-feature">
+    <div class="journal-art" aria-hidden="true">
+      <span class="journal-art-label">SHAKE / {ordinal(index+1)}</span>
+      <span class="journal-art-number">30<span>s</span></span>
+      <span class="journal-art-note">{cs?"ZKUSTE TO NEJDŘÍV SAMI":"GIVE YOURSELF A MOMENT"}</span>
+    </div>
+    <div class="journal-feature-copy">
+      <p class="eyebrow">{cs?"KOMUNIKACE VĚDY · INTERAKTIVNÍ ČLÁNEK":"SCIENCE COMMUNICATION · INTERACTIVE FEATURE"}</p>
+      <h3 lang={language}><a href={href} hreflang={language}>{entry.data.title}</a></h3>
+      <p lang={language}>{entry.data.description}</p>
+      <div class="journal-meta">
+        <span>{entry.data.author}</span>
+        <time datetime={entry.data.publishedAt}>{blogDate(entry.data.publishedAt,locale)}</time>
+        <span>{minutes} {blogCopy[locale].reading}</span>
+        {language !== locale && <span>{blogCopy[locale][language]}</span>}
+      </div>
+      <span class="text-link" aria-hidden="true">{cs?"Přečíst a vyzkoušet":"Read & try it"} <Arrow size={18}/></span>
+    </div>
+  </article>)}
+</section>}
+{articlesList.length > 0 && <section class="journal-published wrap" aria-labelledby="blog-archive">
+  <div class="journal-section-head">
+    <h2 id="blog-archive">{blogCopy[locale].archive}</h2>
+    <span class="eyebrow">{ordinal(articlesList.length)}</span>
+  </div>
+  <ol class="journal-writing-list">
+    {articlesList.map(({entry,language,href,minutes},index) => <li>
+      <span class="journal-writing-index" aria-hidden="true">{ordinal(index+1)}</span>
+      <div>
+        <p class="eyebrow"><time datetime={entry.data.publishedAt}>{blogDate(entry.data.publishedAt,locale)}</time> · {blogCopy[locale][language]}</p>
+        <h3 lang={language}><a href={href} hreflang={language}>{entry.data.title} <Arrow size={22} dir="right"/></a></h3>
+        <p lang={language}>{entry.data.description}</p>
+        <small>{entry.data.author} · {minutes} {blogCopy[locale].reading}</small>
+      </div>
+    </li>)}
+  </ol>
+</section>}
+<section class="journal-published wrap" aria-labelledby="published-writing">
+  <div class="journal-section-head">
+    <h2 id="published-writing">{cs?"V časopisu SHAKE":"Published in SHAKE"}</h2>
+    <span class="eyebrow">{cs?"ONLINE VYDÁNÍ":"ONLINE ISSUES"}</span>
+  </div>
+  <p class="journal-published-intro">{cs?
+    "Původní články Huga Kubíčka v online časopisu Gymnázia Amazon. Z prvního textu vychází interaktivní cvičení výše." :
+    "Hugo Kubíček’s original articles in the online magazine of Gymnázium Amazon. The first is the source of the interactive exercise above."}</p>
+  <ol class="journal-writing-list">
+    {publishedWriting.map((item,index) => <li>
+      <span class="journal-writing-index" aria-hidden="true">{ordinal(index+1)}</span>
+      <div>
+        <p class="eyebrow">{item.issue[locale]} · {item.language}</p>
+        <h3><a href={item.href} lang={item.lang} hreflang={item.lang}>{item.title} <span aria-hidden="true">↗</span></a></h3>
+        <p>{item.description[locale]}</p><small>Hugo Kubíček · SHAKE Magazine</small>
+      </div>
+    </li>)}
+  </ol>
+  <p class="journal-archive-link">
+    <a class="text-link" href="https://www.gymnazium-amazon.cz/zivot-ve-skole/reportaze-studentu/skolni-casopis">
+      {cs?"Archiv školního časopisu":"School magazine archive"} <Arrow size={17}/>
+    </a>
+  </p>
 </section>
-<section class="journal-published wrap" aria-labelledby="published-writing"><div class="journal-section-head"><h2 id="published-writing">{cs?'V časopisu SHAKE':'Published in SHAKE'}</h2><span class="eyebrow">{cs?'ONLINE VYDÁNÍ':'ONLINE ISSUES'}</span></div><p class="journal-published-intro">{cs?'Autorské texty v online časopisu Gymnázia Amazon. Odkazy vedou přímo k původním vydaným článkům.':'Writing published in Gymnázium Amazon’s online school magazine. Each link opens the original article.'}</p><ol class="journal-writing-list">{publishedWriting.map((item,index)=><li><span class="journal-writing-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><div><p class="eyebrow">{item.issue[locale]} · {item.language}</p><h3><a href={item.href} lang={item.lang}>{item.title} <span aria-hidden="true">↗</span></a></h3><p>{item.description[locale]}</p><small>Hugo Kubíček · SHAKE Magazine</small></div></li>)}</ol><p class="journal-archive-link"><a class="text-link" href="https://www.gymnazium-amazon.cz/zivot-ve-skole/reportaze-studentu/skolni-casopis">{cs?'Archiv školního časopisu':'School magazine archive'} ↗</a></p></section>
-<section class="journal-end wrap"><span class="eyebrow">{cs?'OD OTÁZEK K VLASTNÍ TVORBĚ':'FROM QUESTIONS TO MAKING'}</span><p>{cs?'Zajímá vás, co se stane, když myšlenku opravdu postavíme?':'What happens when we actually build the idea?'}</p><a class="text-link" href={cs?'/cs/projekty/':'/projects/'}>{cs?'Naše projekty':'Explore the projects'} ↗</a></section>
+<section class="journal-end wrap">
+  <span class="eyebrow">{cs?"OD OTÁZEK K VLASTNÍ TVORBĚ":"FROM QUESTIONS TO MAKING"}</span>
+  <p>{cs?"Zajímá vás, co se stane, když myšlenku opravdu postavíme?":"What happens when we actually build the idea?"}</p>
+  <a class="text-link" href={pagePath(locale,"projects")}>{cs?"Naše projekty":"Explore the projects"} <Arrow size={18}/></a>
+</section>
