@@ -2,6 +2,7 @@
 import { fieldPath } from "../../scripts/field";
 import type { Locale } from "../../i18n/routes";
 import Arrow from "./Arrow.astro";
+import { leap } from "../../data/leap";
 interface Props {locale: Locale}
 const cs = Astro.props.locale === "cs";
 const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound", "Standing wave", "Saddle surface"];
@@ -18,7 +19,10 @@ const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound
       </g>
     </svg>
     <div class="spot"></div>
-    <img class="leaper" src="/media/portfolio/leap-920.webp" srcset="/media/portfolio/leap-460.webp 460w, /media/portfolio/leap-920.webp 920w" sizes="(max-width: 760px) 57vw, (max-width: 1700px) 32vw, 550px" width="920" height="920" alt="" fetchpriority="high" />
+    <picture>
+      <source type="image/avif" srcset={leap.avif} sizes={leap.sizes} />
+      <img class="leaper" src="/media/portfolio/leap-920.webp" srcset={leap.webp} sizes={leap.sizes} width="920" height="920" alt="" fetchpriority="high" />
+    </picture>
   </div>
   <figcaption class="plate-controls">
     <span class="mono" aria-live="polite" aria-atomic="true">Fig. 01 &nbsp; / &nbsp; {modes[0]}</span>

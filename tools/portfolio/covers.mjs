@@ -15,3 +15,10 @@ for (const source of ["portfolio/letter-print","portfolio/energy-print","team-tr
     console.log(name,w,Math.round(size/1024),"KiB");
   }
 }
+
+for (const w of [460,920]) {
+  const base = "leap-"+w;
+  const {size} = await sharp(media+"portfolio/"+base+".webp").avif({quality:58,effort:5})
+    .toFile(media+"portfolio/responsive/"+base+".avif");
+  console.log(base,Math.round(size/1024),"KiB");
+}
