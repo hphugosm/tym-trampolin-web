@@ -1,0 +1,639 @@
+// npm test in tools/portfolio. All pages come from the packaged static files.
+// No live subscriber, telemetry, admin, game or third-party requests.
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {readFile, writeFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+import {join, resolve, sep} from "node:path";
+import {fileURLToPath} from "node:url";
+import {once} from "node:events";
+import {chromium, webkit} from "playwright";
+
+const root=fileURLToPath(new URL("../../",import.meta.url));
+const dist=join(root,"production-dist");
+const app=join(root,"tym-trampolin-astro");
+const readJSON=async file=>JSON.parse(await readFile(file,"utf8"));
+const paths=await readJSON(join(app,"src/i18n/paths.json"));
+const oldFiles=await readJSON(join(app,"src/i18n/legacy-files.json"));
+const redirects=await readJSON(join(root,"tym-trampolin-editorial/migration/legacy-routes.json"));
+const slugs=await readJSON(join(app,"src/i18n/blog-slugs.json"));
+const energy=await readJSON(join(app,"src/data/energy.json"));
+const sitemap=await readFile(join(dist,"sitemap-0.xml"),"utf8");
+const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+const axe=createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const engine=process.env.ENGINE||"chromium";
+const server=spawn(process.execPath,[join(root,"tools/serve-preview.mjs")],{
+  env:{...process.env,PORT:"0",AUDIT_HEADERS:"0"},stdio:["ignore","pipe","inherit"],
+});
+const ready=await Promise.race([
+  once(server.stdout,"data").then(([data])=>String(data)),
+  once(server,"exit").then(()=>{throw Error("Could not start local preview")}),
+]);
+const base=ready.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+assert(base,"Only loopback builds may be tested");
+const output={engine,pages:urls.length,groups:[],blocked:[],errors:[],mocks:[],axe:[]};
+let browser;
+const visible=(p,selector)=>p.locator(selector).waitFor({state:"visible"});
+const focusIs=(p,selector)=>p.waitForFunction(sel=>document.activeElement?.matches(sel),selector);
+const pathname=p=>new URL(p.url()).pathname;
+const viewport=width=>({width,height:width===320?640:width===390?844:width===820?1180:960});
+const goto=async(p,path,status=200)=>{
+  assert(path.startsWith("/")&&!path.startsWith("//"));
+  const r=await p.goto(base+path,{waitUntil:"load"});
+  assert.equal(r.status(),status,path);
+};
+async function scan(p,label) {
+  if(engine!=="chromium" || process.env.NO_AXE) return;
+  await p.addScriptTag({path:axe});
+  const result=await p.evaluate(async()=>{
+    await document.fonts.ready;
+    const run=await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}});
+    return {passes:run.passes.length,manual:run.incomplete.map(x=>x.id),
+      violations:run.violations.map(v=>[v.id,v.nodes.slice(0,4).map(n=>n.target)])};
+  });
+  output.axe.push({label,...result});
+  assert.deepEqual(result.violations,[],label);
+}
+function reportErrors(p){
+  p.on("pageerror",error=>output.errors.push({url:pathname(p),message:error.message.slice(0,190)}));
+  p.setDefaultTimeout(5200);
+  p.setDefaultNavigationTimeout(16000);
+}
+async function opened(width,extra={}){
+  const c=await browser.newContext({viewport:viewport(width),locale:"en-GB",reducedMotion:"reduce",
+    serviceWorkers:"block",acceptDownloads:true,...extra});
+  // Stubs keep the machine's actual clipboard unchanged. Exercise success
+  // and denial paths even on engines which lack Clipboard permissions.
+  await c.addInitScript(()=>{
+    Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{
+      if(window.denyCopy)throw new DOMException("Not allowed","NotAllowedError");
+      window.copiedForTest=text;
+    }}});
+  });
+  await c.route("**/*",route=>{
+    const r=route.request(), url=r.url();
+    if((url.startsWith(base+"/")||url.startsWith("blob:"+base+"/"))&&["GET","HEAD"].includes(r.method()))
+      return route.continue();
+    output.blocked.push([r.method(),new URL(url).pathname]);
+    return route.abort();
+  });
+  const p=await c.newPage();
+  reportErrors(p);
+  return p;
+}
+async function test(label,fn){
+  if(process.env.ONLY&&!label.includes(process.env.ONLY))return;
+  const before=output.errors.length, blocked=output.blocked.length;
+  try {
+    await fn();
+    assert.deepEqual(output.errors.slice(before),[],"Unhandled page errors");
+    assert.deepEqual(output.blocked.slice(blocked),[],"Unexpected network requests");
+    output.groups.push({label,ok:true});
+    console.log("PASS",label);
+  } catch(e) {
+    output.groups.push({label,ok:false,detail:e.stack?.slice(0,1000)});
+    console.error("FAIL",label,e.stack?.slice(0,700));
+    process.exitCode=1;
+  } finally {
+    for(const c of browser.contexts())await c.close();
+  }
+}
+
+async function routes() {
+  const p=await opened(1440);
+  for(const path of urls){
+    await goto(p,path);
+    const locale=path.startsWith("/cs/")?"cs":"en";
+    const other=locale==="cs"?"en":"cs";
+    const next=p.locator('.lang-link[hreflang="'+other+'"]');
+    if(!await next.count()) {
+      assert.equal(await p.locator('link[hreflang="'+other+'"]').count(),0);
+      continue;
+    }
+    const dest=await next.getAttribute("href");
+    await next.click();
+    await p.waitForURL(base+dest);
+    assert.equal(await p.locator("html").getAttribute("lang"),other);
+    assert.equal(await p.locator('.lang-link[hreflang="'+locale+'"]').getAttribute("href"),path);
+    assert.equal(await p.locator("h1").count(),1);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,dest);
+  }
+  for(const [old,target] of Object.entries({...redirects,"/landing/":"/",...Object.fromEntries(
+    Object.entries(oldFiles).map(([k,v])=>["/"+k,v])
+  )})){
+    await p.goto(base+old,{waitUntil:"commit"});
+    await p.waitForURL(base+target,{waitUntil:"load"});
+    assert.equal(p.url(),base+target);
+  }
+  await goto(p,"/does-not-exist/",404);
+  assert.equal(await p.locator("h1").innerText(),"Page not found");
+  assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
+}
+
+async function navigation(locale,width) {
+  const p=await opened(width,{hasTouch:width<=820,isMobile:width<=820});
+  await goto(p,paths.home[locale]);
+  // On macOS WebKit, Option+Tab includes links when full keyboard access
+  // is off. Test the browser's native traversal without overriding settings.
+  let tabKey="Tab";
+  await p.keyboard.press(tabKey);
+  if(engine==="webkit"&&process.platform==="darwin"&&!await p.locator(".skip-link").evaluate(el=>el===document.activeElement)){
+    tabKey="Alt+Tab";
+    await goto(p,paths.home[locale]);
+    await p.keyboard.press(tabKey);
+  }
+  await focusIs(p,".skip-link");
+  await p.keyboard.press("Enter");
+  await focusIs(p,"#main");
+  await p.locator("header .wordmark").first().focus();
+  if (width<=992) {
+    for (const selector of ['.lang-link[hreflang="en"]','.lang-link[hreflang="cs"]',".menu-switch"]){
+      await p.keyboard.press(tabKey); await focusIs(p,selector);
+    }
+    await p.keyboard.press("Enter");
+    await visible(p,"#mobile-menu");
+    await p.keyboard.press(tabKey);
+    await focusIs(p,"[data-desktop-nav] a:first-child");
+    await p.keyboard.press("Escape");
+    await focusIs(p,".menu-switch");
+    assert.equal(await p.locator("#mobile-menu").isVisible(),false);
+    await p.locator(".menu-switch").tap();
+    await p.locator("#hero h1").tap();
+    assert.equal(await p.locator("#mobile-menu").isVisible(),false);
+    await p.locator(".menu-switch").tap();
+    await p.locator('[data-desktop-nav] a').last().tap();
+    await p.waitForURL(base+paths.academics[locale]);
+    await p.setViewportSize(viewport(1150));
+    await visible(p,"#mobile-menu");
+    assert.equal(await p.locator(".menu-switch").isVisible(),false);
+    await p.setViewportSize(viewport(width));
+    await visible(p,".menu-switch");
+  } else {
+    await p.keyboard.press(tabKey); await focusIs(p,"[data-desktop-nav] a:first-child");
+    await p.keyboard.press("Enter");
+    await p.waitForURL(base+paths.projects[locale]);
+  }
+  await goto(p,paths.home[locale]);
+  const rank=p.locator(".rank").nth(1);
+  assert(await rank.evaluate(x=>x.scrollHeight<1.6*parseFloat(getComputedStyle(x).lineHeight)),"Rank wraps");
+  const mesh=p.locator(".grid-path");
+  const shape=()=>mesh.getAttribute("d");
+  const original=await shape();
+  const modes=p.locator(".modes button");
+  await modes.last().click();
+  const second=await shape();
+  assert.notEqual(second,original);
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await shape(),second);
+  await modes.last().click(); assert.notEqual(await shape(),second);
+  await modes.last().click(); assert.equal(await shape(),original);
+  await modes.first().click(); assert.notEqual(await shape(),original);
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  await p.locator("[data-effects-toggle]").click();
+  await p.reload();
+  assert.equal(await p.locator("html").getAttribute("data-effects"),"reduced");
+  await modes.last().click();
+  const still=await shape();
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await shape(),still);
+  await p.locator("[data-effects-toggle]").click();
+  assert.equal(await p.locator("html").getAttribute("data-effects"),"system");
+  await p.locator(".hero .button").click();
+  assert.equal(new URL(p.url()).hash,"#projects");
+  await p.locator(".selection a").first().click();
+  await p.waitForURL(base+paths.projects[locale]+"energomapa/");
+  assert(await p.evaluate(()=>window.__ttEvents.some(e=>e.name==="project_detail_view"&&e.meta.project==="energomapa")));
+}
+
+async function projects(locale){
+  const p=await opened(390,{hasTouch:true,isMobile:true});
+  const cs=locale==="cs", index=paths.projects[locale], alternate=cs?"en":"cs";
+  await goto(p,index);
+  const items=p.locator("[data-topics]");
+  assert.equal(await items.count(),11);
+  const filters=p.locator("[data-filter]");
+  for(const button of await filters.all()){
+    const topic=await button.getAttribute("data-filter");
+    await button.tap();
+    assert.equal(await button.getAttribute("aria-pressed"),"true");
+    const matching=await items.evaluateAll((els,topic)=>els.every(el=>
+      (el.dataset.topics.split(" ").includes(topic)||topic==="all")===!el.hidden),topic);
+    assert(matching,topic);
+    assert.equal(await p.locator("[data-topics]:visible").count(),Number(await p.locator("[data-count]").innerText()));
+  }
+  await p.locator('[data-filter=ai]').tap();
+  await p.goBack();
+  assert.equal(await p.locator('[data-filter=creative]').getAttribute("aria-pressed"),"true");
+  await p.goForward();
+  assert.equal(await p.locator('[data-filter=ai]').getAttribute("aria-pressed"),"true");
+  await p.locator('.lang-link[hreflang="'+alternate+'"]').tap();
+  await p.waitForURL(base+paths.projects[alternate]+"?topic=ai");
+  await visible(p,'[data-filter=ai][aria-pressed=true]');
+  await goto(p,index+"?topic=ai#tab-energomapa");
+  await visible(p,"#tab-energomapa");
+  assert.equal(new URL(p.url()).search,"");
+  await p.goto(base+"/projekty/?topic=data#panel-energomapa",{waitUntil:"commit"});
+  await p.waitForURL(base+paths.projects.cs+"?topic=data#panel-energomapa");
+  await visible(p,"#panel-energomapa");
+  await scan(p,"projects-filtered-"+locale);
+
+  await goto(p,index+"energomapa/");
+  await p.locator('.opening a[href="#explore"]').tap();
+  const choice=p.locator("#area-choice");
+  const display=p.locator("[data-number]");
+  await choice.selectOption("0");
+  if(engine==="chromium"){
+    await choice.press("ArrowDown");
+    assert.equal(await choice.inputValue(),"1");
+  }
+  const parse=n=>Number(n.replace(/\s+/g,"").replace(cs?",":/,/g,cs?".":""));
+  for(let layer=0;layer<3;layer++){
+    await p.locator(".metric-controls button").nth(layer).tap();
+    for(let i=0;i<energy.figures.length;i++){
+      await choice.selectOption(String(i));
+      const row=energy.figures[i];
+      const metric=row.stats[layer];
+      assert(Math.abs(parse(await display.innerText())-metric.value)<0.0051,"Map "+i+" layer "+layer);
+      const coverage=(await p.locator("[data-coverage]").innerText()).split("/").map(parse);
+      assert.deepEqual(coverage,[metric.available,row.count]);
+      const outline=await p.locator(".energy-map .chosen").getAttribute("d");
+      assert.equal(outline,i?await p.locator('[data-area="'+i+'"]').getAttribute("d"):"");
+    }
+  }
+  await p.locator('[data-area="11"]').tap();
+  assert.equal(await choice.inputValue(),"11");
+  await p.locator("#explore summary").tap();
+  assert.equal(await p.locator("#explore tbody tr:visible").count(),15);
+  await scan(p,"map-table-"+locale);
+  const [csv]=await Promise.all([p.waitForEvent("download"),p.locator('a[download][href$=".csv"]').tap()]);
+  assert((await readFile(await csv.path())).equals(await readFile(join(dist,"media/portfolio/energy-0.6.1.csv"))));
+  await p.locator(".atlas-hero").tap();
+  await visible(p,"#lightbox[open]");
+  assert.match(await p.locator("#lb-counter").innerText(),/01\s*\/\s*03/);
+  await p.locator("#lb-next").tap();
+  assert.match(await p.locator("#lightbox-img").getAttribute("src"),/atlas-flows/);
+  await p.locator("#lb-close").tap();
+  for(const id of ["clearmessage","tt-decin","nokitchen"]){
+    await goto(p,index+id+"/");
+    const buttons=p.locator(".choices button"), panels=p.locator(".scenario");
+    assert.equal(await buttons.count(),3);
+    for(let i=0;i<3;i++){
+      await buttons.nth(i).tap();
+      assert.equal(await buttons.nth(i).getAttribute("aria-pressed"),"true");
+      assert.equal(await p.locator(".scenario:visible").count(),1);
+      const panel=panels.nth(i);
+      if(id==="clearmessage"){
+        assert.equal(await panel.locator(".matrix i").count(),88);
+        assert.equal(await panel.locator('.matrix i[data-category="0"]').count(),[74,68,0][i]);
+        assert.equal(await panel.locator('.matrix i[data-category="1"]').count(),[11,20,88][i]);
+      }else{
+        const expected=id==="nokitchen"?[[297,297],[305,305],[309,310]]:
+          [[925.38,1087.62],[14.33,14.25],[11.62,11.18]];
+        assert.deepEqual((await panel.locator(".bar b").allTextContents()).map(s=>parse(s.split("/")[0])),expected[i]);
+      }
+    }
+    await scan(p,id+"-changed-"+locale);
+  }
+  await goto(p,paths.academics[locale]);
+  for(const a of await p.locator(".documents a[download]").all()){
+    const file=await a.getAttribute("href");
+    const [download]=await Promise.all([p.waitForEvent("download"),a.tap()]);
+    assert.equal(download.suggestedFilename(),file.split("/").pop());
+    assert((await readFile(await download.path())).equals(await readFile(join(dist,file))));
+  }
+  assert.equal(await p.locator(".documents a[download]").count(),4);
+}
+
+async function magazine(locale){
+  const p=await opened(820);
+  await p.clock.install();
+  const article=paths.blog[locale]+Object.values(slugs)[0][locale]+"/";
+  await goto(p,article);
+  const state=()=>p.locator("[data-study-challenge]").getAttribute("data-state");
+  const control=n=>p.locator("[data-"+n+"]");
+  assert.equal(await state(),"idle");
+  await control("start").click();
+  assert.equal(await state(),"running");
+  await p.clock.fastForward(31000);
+  assert.equal(await state(),"ready");
+  await control("submit").click();
+  await focusIs(p,'input[name="jacket-answer"]');
+  assert.equal(await state(),"ready");
+  await p.locator('input[value="yes"]').check();
+  await control("submit").click();
+  assert.equal(await state(),"attempted");
+  await focusIs(p,"[data-next-hint]");
+  for (const phase of ["hint1","hint2","complete"]){
+    await control("next-hint").press("Enter");
+    assert.equal(await state(),phase);
+  }
+  await focusIs(p,"[data-solution]");
+  assert.match(await control("solution").innerText(),/96/);
+  await control("reset").click();
+  assert.equal(await state(),"idle");
+  await control("skip-wait").click();
+  await p.locator('input[value="no"]').check();
+  await control("submit").click();
+  assert.equal(await state(),"attempted");
+  const tabs=control("tutor-tab");
+  await tabs.first().press("ArrowRight");
+  assert.equal(await tabs.nth(1).getAttribute("aria-selected"),"true");
+  assert.equal(await p.locator("[data-tutor-panel]:visible").count(),1);
+  await tabs.nth(1).press("Home");
+  assert.equal(await tabs.nth(0).getAttribute("tabindex"),"0");
+  await control("copy-prompt").click();
+  assert.equal(await p.evaluate(()=>window.copiedForTest),await p.locator("#study-prompt").inputValue());
+  await p.evaluate(()=>{window.denyCopy=true});
+  await control("copy-prompt").click();
+  await focusIs(p,"#study-prompt");
+  assert(await p.locator("#study-prompt").evaluate(t=>t.selectionStart===0&&t.selectionEnd===t.value.length));
+  await scan(p,"article-active-"+locale);
+}
+
+async function media(locale) {
+  const p=await opened(1280);
+  await goto(p,paths.gallery[locale]);
+  const photos=p.locator(".gallery-item");
+  assert.equal(await photos.count(),15);
+  await photos.first().focus();
+  await p.keyboard.press("Enter");
+  await focusIs(p,"#lb-close");
+  await p.keyboard.press("ArrowLeft");
+  assert.match(await p.locator("#lb-counter").innerText(),/15\s*\/\s*15/);
+  await p.keyboard.press("ArrowRight");
+  await p.locator("#lightbox-img").evaluate(img=>img.decode());
+  await scan(p,"gallery-open-"+locale);
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(()=>document.activeElement===document.querySelector(".gallery-item"));
+  await goto(p,paths.journey[locale]+"#milestone-03");
+  await visible(p,"#milestone-03[open]");
+  const count=await p.locator("#timeline details").count();
+  assert(count>4);
+  await p.locator("[data-see-all]").click();
+  assert.equal(await p.locator("#timeline details[open]").count(),count);
+  await p.locator("[data-see-all]").click();
+  assert.equal(await p.locator("#timeline details[open]").count(),0);
+  const videos=p.locator("#archive video");
+  assert.equal(await videos.count(),2);
+  for(const video of await videos.all()){
+    const response=await video.evaluate(async(v,locale)=>{
+      v.muted=true;
+      for(const t of v.textTracks)t.mode=t.language===locale?"showing":"hidden";
+      await v.play();
+      await new Promise((resolve,reject)=>{
+        if(v.currentTime>0.02) return resolve();
+        v.ontimeupdate=()=>{if(v.currentTime>0.02)resolve()};
+        setTimeout(()=>reject(Error("No video frames")),4500);
+      });
+      v.pause();
+      return {duration:v.duration,width:v.videoWidth,
+        captions:Array.from(v.textTracks,t=>[t.language,t.cues?.length])};
+    },locale);
+    assert(Math.abs(response.duration-8)<0.2 && response.width>0);
+    assert.deepEqual(response.captions.map(x=>x[0]).sort(),["cs","en"]);
+    assert(response.captions.every(([,n])=>n>0),"Empty video captions");
+  }
+  await goto(p,paths.music[locale]);
+  const tracks=p.locator(".track-item");
+  assert.equal(await tracks.count(),10);
+  await tracks.nth(1).click();
+  await visible(p,".track-item.playing");
+  await p.waitForFunction(()=>!document.getElementById("progress-bar").disabled);
+  assert(!await p.locator("#vinyl.spinning").count());
+  await p.locator("#btn-play").click();
+  assert(!await p.locator(".track-item.playing").count());
+  await p.locator("#progress-bar").press("ArrowRight");
+  await p.locator("#btn-next").click();
+  assert.equal(await p.locator("#now-subtitle").textContent(),"Phonk II");
+  await p.locator("#btn-prev").click();
+  assert.equal(await p.locator("#now-subtitle").textContent(),"Phonk I");
+  await scan(p,"audio-controls-"+locale);
+}
+
+async function contact(locale) {
+  const p=await opened(390);
+  await goto(p,paths.collaborate[locale]);
+  const email="team@tymtrampolin.cz";
+  const choices=p.locator(".choice");
+  assert.equal(await choices.count(),4);
+  await p.locator('[data-copy="team-email"]').click();
+  assert.equal(await p.evaluate(()=>window.copiedForTest),email);
+  for(const item of await choices.all()){
+    const template=await item.locator("details p").textContent();
+    const href=new URL(await item.locator('a[href^="mailto:"]').getAttribute("href"));
+    assert.equal(href.pathname,email);
+    assert(href.searchParams.get("subject").length);
+    assert.equal(href.searchParams.get("body").replaceAll("\r",""),template);
+    await item.locator("button[data-copy]").click();
+    assert.equal(await p.evaluate(()=>window.copiedForTest),template.trim());
+  }
+  await p.evaluate(()=>{window.denyCopy=true});
+  await choices.first().locator("button[data-copy]").click();
+  assert(await choices.first().locator("details").evaluate(el=>el.open));
+  assert((await p.evaluate(()=>getSelection().toString())).length>45);
+  const form=p.locator("#newsletter-form"), input=p.locator("#newsletter-email");
+  const copy=JSON.parse(await form.getAttribute("data-copy"));
+  await input.fill("wrong");
+  await input.press("Enter");
+  await focusIs(p,"#newsletter-email[aria-invalid=true]");
+  assert.equal(await p.locator("#newsletter-msg").innerText(),copy.newsletterInvalid);
+  await input.fill("qa@example.invalid");
+  await form.locator("button").click();
+  assert.equal(await p.locator("#newsletter-msg").innerText(),copy.preview);
+  assert(!await p.evaluate(()=>window.__ttEvents.some(e=>e.name==="newsletter_signup")));
+  await scan(p,"contact-preview-"+locale);
+}
+
+// Simulate only the two existing network contracts. The context is offline
+// before navigation. App, fonts, scripts and images are served from disk and
+// every other request fails closed. No client credentials are logged.
+async function offlineForms(locale) {
+  const site="https://tymtrampolin.cz";
+  const c=await browser.newContext({offline:true,serviceWorkers:"block",viewport:viewport(1440)});
+  const responses=[201,409,503], subscriber=[], events=[], rejected=[];
+  await c.route("**/*",async route=>{
+    const req=route.request(), url=new URL(req.url());
+    if(url.origin===site&&req.method()==="GET"){
+      const name=resolve(dist,"."+decodeURIComponent(url.pathname)+(url.pathname.endsWith("/")?"index.html":""));
+      if(name.startsWith(dist+sep))return route.fulfill({path:name});
+    }
+    const hdr={"access-control-allow-origin":site,"access-control-allow-methods":"POST, OPTIONS",
+      "access-control-allow-headers":"apikey, authorization, content-type, prefer"};
+    if(url.hostname.endsWith(".supabase.co")&&["/rest/v1/tt_events","/rest/v1/tt_subscribers"].includes(url.pathname)){
+      if(req.method()==="OPTIONS")return route.fulfill({status:204,headers:hdr});
+      if(req.method()==="POST"){
+        const body=req.postDataJSON();
+        assert.equal(req.headers().prefer,"return=minimal");
+        assert(req.headers().apikey&&req.headers().authorization);
+        if(url.pathname.endsWith("tt_events")){
+          events.push(body);
+          return route.fulfill({status:201,headers:hdr});
+        }
+        subscriber.push(body);
+        return route.fulfill({status:responses.shift()||500,headers:hdr});
+      }
+    }
+    rejected.push([req.method(),url.pathname]);
+    return route.abort();
+  });
+  const p=await c.newPage();
+  reportErrors(p);
+  await p.goto(site+paths.home[locale]);
+  assert.equal(await p.evaluate(()=>navigator.onLine),false);
+  const input=p.locator("#newsletter-email"), form=p.locator("#newsletter-form");
+  const labels=JSON.parse(await form.getAttribute("data-copy"));
+  await form.locator('[name=website]').evaluate(el=>el.value="honeypot");
+  await input.fill("blocked@example.invalid");
+  await input.press("Enter");
+  assert.equal(subscriber.length,0);
+  await form.locator('[name=website]').evaluate(el=>el.value="");
+  const values=["newsletterSuccess","newsletterExists","newsletterError"];
+  for(const status of values){
+    await input.fill("qa@example.invalid");
+    await form.locator("button").click();
+    await p.waitForFunction(expected=>document.querySelector("#newsletter-msg").textContent===expected,labels[status]);
+    assert.equal(await input.inputValue(),status==="newsletterError"?"qa@example.invalid":"");
+    assert(await form.locator("button").isEnabled());
+  }
+  assert.equal(subscriber.length,3);
+  assert(subscriber.every(s=>s.email==="qa@example.invalid"&&s.source==="web-footer"));
+  assert.deepEqual(events.map(x=>x.name),["page_view","newsletter_signup"]);
+  assert(!JSON.stringify(events).includes("@"),"Telemetry contains a subscriber address");
+  assert.deepEqual(rejected,[]);
+  output.mocks.push({locale,statuses:[201,409,503],events:events.map(x=>x.name),offline:true});
+}
+
+async function legacyGames() {
+  const p=await opened(1280);
+  await p.context().addInitScript(()=>{
+    for(const key of ["localStorage","sessionStorage"]){
+      Object.defineProperty(window,key,{get(){throw new DOMException("Disabled","SecurityError")}});
+    }
+  });
+  await goto(p,"/kilometry-jdes.html");
+  await visible(p,"#startBtn");
+  const skin=await p.locator("#skinValue").textContent();
+  await p.locator("#skinBtn").press("Space");
+  assert.notEqual(await p.locator("#skinValue").textContent(),skin);
+  await p.locator("#startBtn").press("Enter");
+  await focusIs(p,"canvas#game");
+  await p.keyboard.press("p");
+  await p.waitForFunction(()=>document.querySelector("#statusBox").textContent.includes("pozastaven"));
+  await p.keyboard.press("Escape");
+  assert.match(await p.locator("#statusBox").textContent(),/pokračuje/);
+  await p.keyboard.press("ArrowUp");
+  await goto(p,"/projects/doom-bounce/#dc-boss-2");
+  await visible(p,"#dc-boss-2");
+  const buttons=p.locator("[data-doom-boss]");
+  for(const button of await buttons.all()){
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"),"true");
+    await visible(p,"#"+await button.getAttribute("aria-controls"));
+  }
+  await buttons.last().press("ArrowRight");
+  assert.equal(await buttons.first().getAttribute("aria-pressed"),"true");
+  await p.locator("[data-doom-start]").click();
+  await focusIs(p,"[data-doom-stop]");
+  const frame=p.frameLocator("[data-doom-game-screen] iframe");
+  await frame.locator("#startBtn").waitFor({state:"visible"});
+  await frame.locator("#titleSettingsBtn").click();
+  const shake=frame.locator("#setShake");
+  assert(await shake.isDisabled());
+  assert(!await shake.isChecked());
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  await frame.locator("#setShake:enabled").waitFor();
+  await p.locator(".doom-page [data-effects-toggle]").click();
+  await frame.locator("#setShake:disabled").waitFor();
+  assert(await frame.locator("#setVibrate").isDisabled());
+  await p.locator("[data-doom-game-screen] iframe").scrollIntoViewIfNeeded();
+  await frame.locator("#settingsClose").click();
+  assert(!await frame.locator("#settingsOverlay").isVisible());
+  await p.locator("[data-doom-stop]").click();
+  await focusIs(p,"[data-doom-start]");
+  assert.equal(await p.locator("iframe").count(),0);
+}
+
+async function offlineGame() {
+  const p=await opened(1440,{serviceWorkers:"allow"});
+  await goto(p,"/tym_trampolin_doom.html");
+  await p.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>Boolean(r?.active)));
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const cached=await p.evaluate(async()=>{
+    const names=await caches.keys();
+    const cache=await caches.open(names.find(name=>name.startsWith("doom-bounce-")));
+    return (await cache.keys()).map(req=>new URL(req.url).pathname);
+  });
+  assert(cached.includes("/tym_trampolin_doom.html")&&cached.includes("/tracking.js")&&cached.includes("/doom.mp3"));
+  await p.context().setOffline(true);
+  const r=await p.reload();
+  assert(r.fromServiceWorker());
+  await visible(p,"#startBtn");
+}
+
+async function noJS(){
+  const p=await opened(390,{javaScriptEnabled:false});
+  for(const l of ["en","cs"]){
+    await goto(p,paths.home[l]);
+    await visible(p,"#mobile-menu");
+    assert.equal(await p.locator(".menu-switch").isVisible(),false);
+    assert.equal(await p.locator("#newsletter-form").isVisible(),false);
+    await visible(p,'.subscribe a[href^="mailto:"]');
+    await goto(p,paths.projects[l]);
+    assert.equal(await p.locator("[data-topics]:visible").count(),11);
+    await goto(p,paths.projects[l]+"energomapa/");
+    await p.locator("#explore summary").click();
+    assert.equal(await p.locator("#explore tbody tr:visible").count(),15);
+    assert(!await p.locator("#area-choice").isVisible());
+    await goto(p,paths.projects[l]+"nokitchen/");
+    assert.equal(await p.locator(".scenario:visible").count(),3);
+    await goto(p,paths.music[l]);
+    assert.equal(await p.locator("a.fallback:visible").count(),10);
+    await goto(p,paths.blog[l]+Object.values(slugs)[0][l]+"/");
+    await p.locator(".shake-noscript-solution details summary").first().click();
+    assert.match(await p.locator(".shake-noscript-solution details").first().innerText(),/96/);
+    await p.locator("[data-prompt-details] summary").click();
+    await visible(p,"#study-prompt");
+  }
+}
+
+async function admin(){
+  const p=await opened(1440);
+  for(const sub of ["","ai/","doom/","finance/","github/","infra/","logs/","projekty/","spoluprace/","uspechy/","web/"]){
+    await goto(p,"/admin/"+sub);
+    await visible(p,"#dash-gate");
+    const token=p.locator("#dash-token");
+    assert.equal(await token.getAttribute("type"),"password");
+    await token.press("Enter");
+    await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.includes("Zadej token"));
+    assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
+  }
+}
+
+try{
+  browser=engine==="webkit"
+    ? await webkit.launch(process.env.WEBKIT?{executablePath:process.env.WEBKIT}:{})
+    : await chromium.launch({...(process.env.PW_CHROMIUM?{}:{channel:"chrome"}),
+        args:["--mute-audio","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]});
+  await test("All published language switches and legacy URLs",routes);
+  for(const [lang,width] of [["en",1440],["cs",820],["en",390],["cs",320]]){
+    await test("Navigation, keyboard, touch and mesh · "+lang+" "+width,()=>navigation(lang,width));
+  }
+  for(const lang of ["en","cs"]){
+    await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
+    await test("Media, captions, audio and timeline · "+lang,()=>media(lang));
+    await test("Contact, clipboard fallback and preview form · "+lang,()=>contact(lang));
+    await test("Offline newsletter and analytics mocks · "+lang,()=>offlineForms(lang));
+  }
+  await test("Games, keyboard, blocked storage and motion preferences",legacyGames);
+  if(engine==="chromium") await test("Offline game service worker",offlineGame);
+  await test("Reading without JavaScript",noJS);
+  await test("Administrative gates without credentials",admin);
+} finally {
+  if(browser)await browser.close();
+  server.kill();
+  if(process.env.TEST_REPORT) await writeFile(process.env.TEST_REPORT,JSON.stringify(output,null,2));
+  console.log(output.groups.filter(x=>x.ok).length+"/"+output.groups.length+" passed,",output.errors.length,
+     "page errors,",output.blocked.length,"unexpected requests,",output.axe.length,"axe scans.");
+  if(!output.groups.length||output.errors.length||output.blocked.length) process.exitCode=1;
+}

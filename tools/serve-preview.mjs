@@ -17,8 +17,10 @@ const types={
   txt:'text/plain',md:'text/markdown',csv:'text/csv',webmanifest:'application/manifest+json',
 };
 const server=createServer(async(req,res)=>{
-  res.setHeader('X-Robots-Tag','noindex, nofollow');
-  res.setHeader('Cache-Control','no-store');
+  // By default every review URL opts out of indexing. Local audits may
+  // request the actual site's headers without opening a network listener.
+  if (process.env.AUDIT_HEADERS !== '1') res.setHeader('X-Robots-Tag','noindex, nofollow');
+  res.setHeader('Cache-Control',process.env.AUDIT_HEADERS === '1' ? 'public, max-age=600' : 'no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"connect-src 'self' data: blob:; frame-src 'self'; form-action 'self' mailto:; object-src 'none'");
   try {
@@ -68,4 +70,4 @@ const server=createServer(async(req,res)=>{
     res.end();
   }
 });
-server.listen(port,host,()=>console.log(`Preview: http://${host}:${port}/`));
+server.listen(port,host,()=>console.log(`Preview: http://${host}:${server.address().port}/`));
