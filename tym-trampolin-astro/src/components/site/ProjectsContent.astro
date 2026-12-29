@@ -11,7 +11,7 @@ const groups=[{title:cs?"Případové studie":"Case studies", entries:studies},{
 <div class="wrap">
   <header class="page-intro">
     <p class="eyebrow">{cs?"Software, data a experimenty":"Software, data and experiments"}</p>
-    <h1>{cs ? "Projekty" : "Projects"}<sup>{String(portfolio.length).padStart(2,"0")}</sup></h1>
+    <h1>{cs ? "Projekty" : "Projects"}<sup aria-hidden="true">{String(portfolio.length).padStart(2,"0")}</sup></h1>
     <p class="lede">{cs?"Od simulace potravinové pomoci po příběh na 3D glóbu. U každé práce uvádíme, kdo se na ní podílel a co se podařilo ověřit." : "From a food-bank simulation to a story on a 3D globe. Each project identifies who contributed and what the evidence supports."}</p>
   </header>
   <div id="project-index">

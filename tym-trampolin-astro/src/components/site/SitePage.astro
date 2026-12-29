@@ -36,17 +36,22 @@ const copy = pageCopy[locale][page];
 const title = page === "home" ? "Tým Trampolín — We take leaps." :
   (blogEntry?.data.title ?? project?.title[locale] ?? member?.name ?? copy.title) + " — Tým Trampolín";
 const description = blogEntry?.data.description ?? project?.summary[locale] ?? member?.bio[locale] ?? copy.description;
-const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) : undefined;
-const imageId = projectId ?? (["academics","olympiad","about","journey","blog","projects"].includes(page) ? page : "default");
+const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) :
+  page === "missing" ? {en:pagePath("en","missing"),cs:pagePath("cs","missing")} : undefined;
+const imageId = projectId ?? (blogEntry?.data.presentation === "shake-study" ? "shake" :
+  ["academics","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
 const ogImage = `/media/og/${imageId}-${locale}.png`;
-const url = new URL(Astro.url.pathname, Astro.site).href;
+const url = new URL(languagePaths?.[locale] ?? Astro.url.pathname, Astro.site).href;
+const creditedPeople = project?.people.map(name => ({ "@type":"Person", name }));
 const schema = {
   "@context": "https://schema.org",
   url, inLanguage: locale, description,
   image: new URL(ogImage, Astro.site).href,
   ...(project ? {
     "@type": "CreativeWork", name: project.title[locale],
-    author: project.people.length > 0 ? project.people.map(name => ({ "@type":"Person", name })) : { "@type":"Organization", name:"Tým Trampolín" },
+    ...(project.attribution === "published" ? {publisher: creditedPeople} : {
+      author: project.attribution === "team" ? { "@type":"Organization", name:"Tým Trampolín" } : creditedPeople,
+    }),
     keywords: project.stack.join(", "), citation: project.links.filter(link => link.kind === "proof").map(link => link.href),
   } : blogEntry ? {
     "@type":"BlogPosting", headline: blogEntry.data.title, mainEntityOfPage: url, datePublished:blogEntry.data.publishedAt,

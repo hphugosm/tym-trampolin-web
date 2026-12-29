@@ -36,6 +36,9 @@ export function initEnergy(root: HTMLElement) {
     write("min",domains[layer][0]);
     write("max",domains[layer][1]);
   }
+  root.dataset.ready = "true";
+  root.querySelector<HTMLElement>(".select-box")!.hidden = false;
+  root.querySelector<HTMLElement>(".map-guide")!.hidden = false;
   selector.disabled = false;
   selector.addEventListener("change",render);
   buttons.forEach((b,i)=>b.addEventListener("click",()=>{ layer=i; render(); }));

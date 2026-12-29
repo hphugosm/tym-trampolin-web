@@ -1,6 +1,6 @@
 ---
 import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
-import { members } from "../../data/evidence";
+import { members, tr } from "../../data/evidence";
 import { getStudy } from "../../data/portfolio";
 import Arrow from "./Arrow.astro";
 interface Props {locale:Locale; member:typeof members[number]}
@@ -11,8 +11,23 @@ const next=members[(at+1)%members.length];
 const initials=m.name.split(" ").map(w=>w[0]).join("");
 const key=[17,31,9,23][at];
 const marks=Array.from({length:42},(_,i)=>i);
+const examples = [
+  ["energomapa",tr("Keep unknowns visible","Nechat vyniknout chybějící údaje"),
+    tr("Hugo’s atlas reports how many areas have a record alongside each total. A missing registry entry cannot tell us whether a town has solar panels.",
+       "Hugův atlas uvádí vedle každého součtu počet území se záznamem. Když obec v registru chybí, nevíme, zda v ní jsou solární panely.")],
+  ["tt-decin",tr("Test the simpler forecast","Ověřit jednoduchou předpověď"),
+    tr("The Děčín comparison Hugo published includes a moving average. It had a lower error for regional net migration than the model selector.",
+       "Ve srovnání z Děčína, které Hugo zveřejnil, je i klouzavý průměr. Krajské saldo migrace předpověděl s menší chybou než postup vybírající z více modelů.")],
+  ["clearmessage",tr("Separate scores from warnings","Rozlišit skóre a varování"),
+    tr("Hugo evaluated the model and the app’s policy separately. When the language was unspecified, the app deferred every test case for review.",
+       "Hugo oddělil hodnocení modelu od kontroly pravidel aplikace. Bez určeného jazyka aplikace předala všechny testovací případy k posouzení.")],
+] as const;
+const participation:Record<string,string> = {
+  nokitchen:cs?"Podání projektu":"Submission", "silent-night":cs?"Vydání":"Publication",
+  "tt-decin":cs?"Zveřejnění kódu":"Published code", democraticon:at===2?(cs?"Pražské kolo":"Prague qualifier"):(cs?"Obě kola":"Both rounds"),
+};
 const entries=[
-  ...m.work.map(id=>({title:getStudy(id).title[l],href:projectPath(l,id),description:getStudy(id).status[l]})),
+  ...m.work.map(id=>({title:getStudy(id).title[l],href:projectPath(l,id),description:participation[id] ?? getStudy(id).status[l]})),
   ...(at<2 ? [{title:cs?"Energetická olympiáda":"Energy Olympiad",href:pagePath(l,"olympiad"),description:cs?"Týmová účast":"Team entry"}] : []),
   ...(at===0 ? [{title:cs?"Články a cvičení":"Writing and exercises",href:pagePath(l,"blog"),description:"SHAKE · TT Blog"}]:[]),
 ];
@@ -25,7 +40,7 @@ const entries=[
       <h1>{m.name}</h1>
       <p class="lede">{m.bio[l]}</p>
       <div class="actions">
-        {entries.length>0&&<a href="#member-contribution" class="button">{cs?"Příspěvky":"Contributions"} <Arrow dir="down" size={18}/></a>}
+        {entries.length>0&&<a href={at===0?"#work-samples":"#member-contribution"} class="button">{cs?"Příspěvky":"Contributions"} <Arrow dir="down" size={18}/></a>}
         <a href={pagePath(l,"collaborate")} class="text-link">{cs?"Napsat týmu":"Contact the team"} <Arrow size={18}/></a>
       </div>
     </div>
@@ -37,11 +52,22 @@ const entries=[
       <span>{initials}</span>
     </div>
   </header>
+  {at===0 && <section class="section samples" id="work-samples" aria-labelledby="sample-title">
+    <h2 id="sample-title">{cs?"Tři příklady z Hugovy práce":"Three examples from Hugo’s work"}</h2>
+    <ul>{examples.map(([id,title,copy])=><li><a href={projectPath(l,id)+"#explore"}>
+      <span class="mono">{getStudy(id).title[l]}</span>
+      <h3>{title[l]}</h3>
+      <p>{copy[l]}</p>
+      <span class="link">{cs?"Otevřít ukázku":"Explore the evidence"}<Arrow size={18}/></span>
+    </a></li>)}</ul>
+  </section>}
   <section class="section split" id="member-contribution" aria-labelledby="mp-contribution-title">
     <div id="mp-achievements-title">
       <h2 id="mp-contribution-title">{entries.length ? (cs?"Práce a účast":"Projects and participation") : (cs?"Členství v týmu":"Team membership")}</h2>
-      <p>{m.detail[l]}</p>
-      <a class="text-link" href={m.source||pagePath(l,"collaborate")}>{m.sourceLabel[l]} <Arrow size={17}/></a>
+      {m.source && <>
+        <p>{m.detail[l]}</p>
+        <a class="text-link" href={m.source}>{m.sourceLabel[l]} <Arrow size={17}/></a>
+      </>}
     </div>
     {entries.length ? <ul>
       {entries.map(item=><li><a href={item.href} class="project">
@@ -72,6 +98,16 @@ ul {list-style:none;padding:0}
 li:first-child a {padding-top:.6rem}
 .project span {font:560 clamp(1.25rem,2.1vw,2.35rem)/1.13 var(--display);letter-spacing:-.05em}
 .project small {margin-left:auto;color:var(--muted);text-align:right}
+.samples {border-top:1px solid var(--ink);padding-top:2rem}
+.samples h2 {font-size:clamp(2rem,3.55vw,3.8rem);margin-bottom:2rem}
+.samples ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.samples li {border-top:2px solid var(--blue)}
+.samples a {display:flex;flex-direction:column;height:100%;padding-top:1.55rem}
+.samples .mono,.samples .link {color:var(--blue)}
+.samples h3 {font-size:clamp(1.6rem,2.1vw,2.35rem);margin:.65em 0;letter-spacing:-.043em}
+.samples p {color:var(--muted);margin-bottom:1.45rem}
+.samples .link {margin-top:auto;display:inline-flex;align-items:center;gap:.45rem;font-weight:560}
+@media(max-width:54rem){.samples ul{grid-template-columns:1fr}.samples a{padding:.95rem 0}.samples p{margin-bottom:.8rem}}
 .next {padding-block:1.5rem;border-block:1px solid currentColor}
 .next span+span {margin-left:auto;font:540 clamp(1.6rem,3vw,3.25rem)/1 var(--display);letter-spacing:-.05em}
 a:hover {color:var(--blue)}

@@ -38,7 +38,17 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
         </div>
       </div>
       <figure>
-        <Cover id={p.id} locale={l} detail eager/>
+        {atlas ? <>
+          <a class="gallery-item atlas-hero" href="/media/portfolio/atlas-solar.webp"
+            aria-label={cs?"Zvětšit snímek EnergoMapy":"Enlarge the energy atlas screenshot"}>
+            <img src="/media/portfolio/atlas-solar.webp" width="1440" height="960" loading="eager" fetchpriority="high"
+              alt={cs?"EnergoMapa Česka se zobrazeným výkonem fotovoltaických elektráren.":"EnergoMapa Česka showing licensed solar capacity."}/>
+            <span aria-hidden="true">+</span>
+          </a>
+          <figcaption class="note">{cs?
+            "Výkon fotovoltaických elektráren k 1. říjnu 2026. Součet 3 142,9 MW zahrnuje 4 484 z 6 258 území s přiřazenými záznamy." :
+            "Licensed solar capacity on 1 October 2026. The 3,142.9 MW total covers 4,484 of 6,258 areas with matching records."}</figcaption>
+        </> : <Cover id={p.id} locale={l} detail eager/>}
         {migration && <figcaption class="note">
           {cs?"Migrační saldo za rok 2025 dělené počtem obyvatel 1. ledna. Modrá značí přírůstek, oranžová úbytek, bílá nulu. Tmavší barva značí větší změnu." :
           "2025 net migration relative to population on 1 January. Blue marks a gain, orange a loss and white zero. Darker shades indicate larger changes."}
@@ -54,6 +64,14 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <div><dt>{cs?"Nástroje":"Tools"}</dt><dd>{p.stack.join(" · ")}</dd></div>
       <div><dt>{cs?"Témata":"Topics"}</dt><dd>{p.topics.map(topic => <a href={pagePath(l,"projects")+"?topic="+topic}>{topics[topic][l]}</a>)}</dd></div>
     </dl>
+    {isStudy && <nav class="sections" aria-label={cs?"Obsah případové studie":"In this case study"}>
+      <a href="#method">{cs?"Metoda":"Method"}</a>
+      {(atlas||lab) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
+      <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
+      {atlas && <a href="#versions">{cs?"Verze":"Versions"}</a>}
+      <a href="#credits">{cs?"Autorství":"Credits"}</a>
+      <a href="#references">{cs?"Zdroje":"Sources"}</a>
+    </nav>}
   </header>
   <div id="method" class="case-row split">
     <div>
@@ -90,7 +108,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     </div>
     <div class="prose">
       <p>{p.role[l]}</p>
-      {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}<Arrow size={15}/></a>)}</div>}
+      {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}{p.id==="nokitchen" && (cs?" · podání projektu":" · submission")}{p.id==="silent-night" && (cs?" · zveřejnění verzí":" · release history")}<Arrow size={15}/></a>)}</div>}
       {atlas && <p><a href={pagePath(l,"olympiad")}>{cs?"Co tým skutečně řešil ve finále olympiády":"The team’s actual task in the Olympiad final"}</a></p>}
       {p.id==="ai-radio" && <p><a href={pagePath(l,"music")}>{cs?"Samostatný hudební archiv":"Explore the separate music archive"}</a></p>}
     </div>
@@ -115,12 +133,20 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
 .opening h1 {font-size:clamp(3rem,5.55vw,6.35rem);letter-spacing:-.061em;line-height:1.02;margin:.32em 0;hyphens:auto}
 .opening .lede {max-width:29em;color:#383c44}
 .opening .actions {margin-top:1.75rem}
-.opening figcaption {margin-top:.9rem;font-size:.83rem}
+.opening figcaption {margin-top:.9rem;font-size:.9rem}
+.atlas-hero {display:block;position:relative;cursor:zoom-in;background:#123d9b url(/media/portfolio/energy-print-sm.webp) center/cover;padding:5.7%}
+.atlas-hero img {width:100%;height:auto;box-shadow:0 .4rem 1.8rem #04194977}
+.atlas-hero span {position:absolute;bottom:3.6%;right:3.6%;display:grid;place-items:center;width:2.7rem;height:2.7rem;font-size:1.55rem;background:var(--ink);color:white;border-radius:50%}
+.atlas-hero:hover span {color:var(--ink);background:white}
+.sections {display:flex;flex-wrap:wrap;gap:0 clamp(1.2rem,2.4vw,2.6rem);padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--blue)}
+.sections a {display:inline-flex;align-items:center;min-height:44px;font-weight:550;gap:.45rem}
+.sections a::after {content:"↓";line-height:1;font-family:var(--body)}
+.sections a:hover {text-decoration:underline;text-underline-offset:.25em}
 .byline {margin-top:1.35rem;font-size:.96rem;font-weight:600}
 .facts {border-block:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.1fr 1.45fr 1fr;gap:var(--gap);margin-top:clamp(2.5rem,5vw,5.6rem);padding:1.5rem 0}
 dt {color:var(--muted);font:500 .75rem/1.45 var(--mono);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.6rem}
 dd {font-size:.98rem;font-weight:510}
-dd a {display:inline-block;margin-right:.65rem;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+dd a {display:inline-flex;align-items:center;min-height:30px;margin-right:.8rem;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
 .case-row {margin-block:clamp(3.2rem,6.25vw,6.75rem)}
 .split {grid-template-columns:minmax(0,4fr) minmax(0,6.2fr);gap:clamp(2.2rem,6.5vw,7.5rem)}
 .split h2 {font-size:clamp(2rem,3.2vw,3.65rem);letter-spacing:-.055em;line-height:1.12}

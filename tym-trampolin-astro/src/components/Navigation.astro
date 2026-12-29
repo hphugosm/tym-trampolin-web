@@ -39,6 +39,7 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
   const header = document.querySelector<HTMLElement>(".masthead");
   const button = header?.querySelector<HTMLButtonElement>(".menu-switch");
   const menu = document.getElementById("mobile-menu");
+  const languages = header?.querySelector<HTMLElement>(".languages");
   if (header && button && menu) {
     const compact = matchMedia("(max-width: 62rem)");
     function toggle(open: boolean, returnFocus = false) {
@@ -50,9 +51,18 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
       header.classList.toggle("menu-is-open", open);
       if (returnFocus) button.focus();
     }
-    toggle(false);
+    // Keep Tab order in reading order on both sides of the layout breakpoint.
+    function arrange() {
+      if (!button || !languages || !menu) return;
+      const focusedLink = languages.querySelector<HTMLAnchorElement>(":focus");
+      if (compact.matches) button.before(languages);
+      else menu.after(languages);
+      toggle(false);
+      focusedLink?.focus({preventScroll:true});
+    }
+    arrange();
     button.addEventListener("click", () => toggle(Boolean(menu.hidden)));
-    compact.addEventListener("change", () => toggle(false));
+    compact.addEventListener("change", arrange);
     header.addEventListener("keydown", event => {
       if (event.key === "Escape" && compact.matches && !menu.hidden) toggle(false, true);
     });
@@ -65,9 +75,9 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
     // Preserve shared deep links and the selected project topic across translations.
     for (const link of header.querySelectorAll<HTMLAnchorElement>(".lang-link")) {
       link.addEventListener("click", () => {
-        if (location.hash && document.getElementById(location.hash.slice(1))) link.hash = location.hash;
+        link.hash = location.hash && document.getElementById(location.hash.slice(1)) ? location.hash : "";
         const topic = new URLSearchParams(location.search).get("topic");
-        if (topic && /^[a-z]+$/.test(topic)) link.search = "?topic=" + topic;
+        link.search = topic && /^[a-z]+$/.test(topic) && document.getElementById("project-index") ? "?topic=" + topic : "";
       });
     }
   }

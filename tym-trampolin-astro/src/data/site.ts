@@ -120,7 +120,7 @@ export const pageCopy = {
     },
     home: {
       title: "Student Technology Team",
-      heading: "AI tools, browser games, and creative experiments.",
+      heading: "We take leaps.",
       description:
         "Four students in Prague exploring data, AI and creative technology. Try our projects, meet the team and check our national competition results.",
     },
@@ -128,7 +128,7 @@ export const pageCopy = {
       title: "Projects",
       heading: "Projects",
       description:
-        "Prototypes, client work, and creative experiments. See what we built, why we built it, and what works today.",
+        "Explore the Czech energy atlas, migration forecasts, AI experiments, educational work and interactive stories. View the methods, demos and sources.",
     },
     about: {
       title: "About",
@@ -140,7 +140,7 @@ export const pageCopy = {
       title: "Our Journey",
       heading: "Our journey",
       description:
-        "From a student competition to technology and creative projects. Completed milestones, competition results, and media coverage.",
+        "Check the 2026 Energy Olympiad, DemocraTICon and EVOHACKS results, then follow our timeline of projects, writing and experiments.",
     },
     collaborate: {
       title: "Collaborate",
@@ -202,7 +202,7 @@ export const pageCopy = {
     },
     home: {
       title: "Studentský technologický tým",
-      heading: "AI nástroje, hry v prohlížeči a kreativní experimenty.",
+      heading: "We take leaps.",
       description:
         "Čtyři studenti z Prahy zkoumají data, umělou inteligenci a kreativní technologie. Vyzkoušejte si projekty a ověřte si výsledky soutěží.",
     },
@@ -210,7 +210,7 @@ export const pageCopy = {
       title: "Projekty",
       heading: "Projekty",
       description:
-        "Prototypy, klientská tvorba a kreativní experimenty. Co jsme vytvořili, proč projekt vznikl a co dnes funguje.",
+        "EnergoMapa Česka, předpovědi migrace, pokusy s AI, vzdělávání a interaktivní příběhy. Prohlédněte si metodiku, ukázky a zdroje.",
     },
     about: {
       title: "O nás",
@@ -222,7 +222,7 @@ export const pageCopy = {
       title: "Naše cesta",
       heading: "Naše cesta",
       description:
-        "Od studentské soutěže k technologickým a kreativním projektům. Dokončené milníky, soutěžní výsledky a mediální ohlasy.",
+        "Výsledky Energetické olympiády, DemocraTIConu a EVOHACKS 2026. Časová osa projektů, článků a experimentů Týmu Trampolín.",
     },
     collaborate: {
       title: "Spolupráce",

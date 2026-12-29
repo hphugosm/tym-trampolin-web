@@ -1,6 +1,6 @@
 ---
 import "../styles/portfolio.css";
-import { alternatePath, localeForPath, type Locale } from "../i18n/routes";
+import { alternatePath, localeForPath, memberPath, type Locale } from "../i18n/routes";
 import { contact, pageCopy } from "../data/site";
 import { members } from "../data/evidence";
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 }
 const { title, ogImage, ogType = "website", locale = localeForPath(Astro.url.pathname), noindex = false } = Astro.props;
 const description = Astro.props.description ?? pageCopy[locale].home.description;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.props.languagePaths?.[locale] ?? Astro.url.pathname, Astro.site);
 const image = new URL(ogImage ?? `/media/og/default-${locale}.png`, Astro.site);
 const languagePaths = Astro.props.languagePaths ?? {
   en: alternatePath(Astro.url.pathname, "en"),
@@ -26,7 +26,7 @@ const org = {
   name: "Tým Trampolín", alternateName: "Team Trampolin",
   url: Astro.site?.href, logo: new URL("/brand/tt-symbol.webp", Astro.site).href,
   description: pageCopy[locale].home.description, email: contact.email,
-  member: members.map(({ name }) => ({ "@type": "Person", name })),
+  member: members.map(({ name, id }) => ({ "@type": "Person", name, url: new URL(memberPath(locale, id), Astro.site).href })),
   sameAs: [contact.instagram, contact.twitch],
 };
 ---

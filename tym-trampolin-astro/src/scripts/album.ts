@@ -61,7 +61,7 @@ function initAlbum() {
     tracks.forEach((item, i) => {
       const active = playing && currentIndex === i;
       item.classList.toggle("playing", active);
-      item.setAttribute("aria-label", item.dataset.subtitle + " · " + (active ? (cs?"Pozastavit":"Pause") : (cs?"Přehrát":"Play")));
+      item.querySelector<HTMLElement>(".track-action")!.textContent = active ? (cs?" · Pozastavit":" · Pause") : (cs?" · Přehrát":" · Play");
     });
     playIcon.classList.toggle("hidden", playing);
     pauseIcon.classList.toggle("hidden", !playing);

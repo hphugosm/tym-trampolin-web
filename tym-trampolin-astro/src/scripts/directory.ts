@@ -5,8 +5,21 @@ export function initDirectory(root: HTMLElement) {
   const entries = root.querySelectorAll<HTMLElement>("[data-topics]");
   const count = root.querySelector<HTMLElement>("[data-count]")!;
   function render() {
-    const param = new URLSearchParams(location.search).get("topic");
-    const topic = buttons.some(b => b.dataset.filter === param) ? param! : "all";
+    const url = new URL(location.href);
+    const param = url.searchParams.get("topic");
+    let topic = buttons.some(b => b.dataset.filter === param) ? param! : "all";
+    // A shared deep link takes priority over an incompatible topic.
+    const target = document.getElementById(url.hash.slice(1));
+    const group = target?.closest<HTMLElement>("[data-topics], .index-group");
+    const relevant = group?.matches("[data-topics]") ? [group] : group?.querySelectorAll<HTMLElement>("[data-topics]");
+    if (topic !== "all" && relevant && !Array.from(relevant).some(row => row.dataset.topics?.split(" ").includes(topic))) {
+      topic = "all";
+    }
+    if (topic === "all" && param !== null) {
+      url.searchParams.delete("topic");
+      history.replaceState(null, "", url);
+    }
+    const restoreTarget = target?.closest("[hidden]");
     let shown = 0;
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === topic));
     for (const item of entries) {
@@ -17,6 +30,7 @@ export function initDirectory(root: HTMLElement) {
       section.hidden = !section.querySelector("[data-topics]:not([hidden])");
     }
     count.textContent = String(shown);
+    if (restoreTarget) target?.scrollIntoView();
   }
   for(const button of buttons) {
     button.addEventListener("click", () => {
@@ -32,4 +46,5 @@ export function initDirectory(root: HTMLElement) {
   render();
   filters.hidden = false;
   window.addEventListener("popstate", render);
+  window.addEventListener("hashchange", render);
 }

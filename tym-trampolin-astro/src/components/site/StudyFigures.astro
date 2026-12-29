@@ -8,7 +8,6 @@ const {locale:l,id}=Astro.props;
 const cs=l==="cs";
 const examples: Record<string,[string,string,ReturnType<typeof tr>][]> = {
   energomapa: [
-    ["atlas-solar",sources.atlas,tr("Licensed solar capacity. The 3,142.9 MW total covers 4,484 of 6,258 areas with matched records.","Licencovaný výkon FVE. Součet 3 142,9 MW zahrnuje 4 484 z 6 258 území s přiřazenými záznamy.")],
     ["atlas-flows",sources.atlas,tr("The cross-border view replays historical electricity flows at each border.","Pohled přes hranice umožňuje přehrát historické toky elektřiny mezi sousedními státy.")],
     ["atlas-data",sources.atlas,tr("A separate library shows the series behind the charts and offers downloads.","Samostatná databanka zobrazuje časové řady a umožňuje jejich stažení.")],
   ],
@@ -23,19 +22,20 @@ const examples: Record<string,[string,string,ReturnType<typeof tr>][]> = {
   democraticon: [["elbot",sources.course,tr("The published course entry on ELBOT.","Zveřejněná stránka kurzu v systému ELBOT.")]],
 };
 const figures=examples[id];
+const offset = id==="energomapa" ? 1 : 0;
 ---
 {figures && <section class="section" aria-labelledby="gallery-title">
   <div class="section-top">
     <h2 id="gallery-title">{cs?"Z aplikace":"Inside the project"}</h2>
     <p class="mono muted">{cs?"Snímky obrazovky · prosinec 2026":"Screenshots · December 2026"}</p>
   </div>
-  <div class:list={["screens",{"atlas":figures.length===3,"single":figures.length===1}]}>
+  <div class:list={["screens",{"single":figures.length===1}]}>
     {figures.map(([name,href,caption],i)=><figure>
-      <a class="image gallery-item" href={`/media/portfolio/${name}.webp`} aria-label={`${cs?"Zvětšit snímek":"Enlarge screenshot"} ${i+1} · ${caption[l]}`}>
+      <a class="image gallery-item" href={`/media/portfolio/${name}.webp`} aria-label={`${cs?"Zvětšit snímek":"Enlarge screenshot"} ${i+offset+1} · ${caption[l]}`}>
         <img src={`/media/portfolio/${name}.webp`} alt={caption[l]} width="1440" height="960" loading="lazy" decoding="async" />
         <span aria-hidden="true">+</span>
       </a>
-      <figcaption><span class="mono">0{i+1}</span><p>{caption[l]} <a href={href}>{cs?"Zdroj":"Source"} <Arrow size={14}/></a></p></figcaption>
+      <figcaption><span class="mono">0{i+offset+1}</span><p>{caption[l]} <a href={href}>{cs?"Zdroj":"Source"} <Arrow size={14}/></a></p></figcaption>
     </figure>)}
   </div>
 </section>}
@@ -50,9 +50,6 @@ figcaption {display:flex;gap:.8rem;margin-top:1rem;font-size:.92rem;color:var(--
 figcaption .mono {color:var(--blue);padding-top:.14rem}
 figcaption a {color:var(--blue);white-space:nowrap;display:inline-flex;align-items:center;gap:.18rem}
 @media(min-width:55rem){
- .atlas {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
- .atlas figure:first-child {grid-row:span 2}
- .atlas figure:not(:first-child) .image {padding:1.2rem}
  .single figure {display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);grid-column:span 2;gap:var(--gap)}
 }
 @media(max-width:44rem){.screens{grid-template-columns:minmax(0,1fr);gap:2rem}}

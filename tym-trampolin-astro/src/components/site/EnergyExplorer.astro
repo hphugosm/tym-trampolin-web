@@ -48,6 +48,7 @@ const selected = 11;
 <section class="explorer" id="explore" aria-labelledby="map-title" data-energy={JSON.stringify({data, layers, domains:domains.map(r=>r.map(format))})}>
   <p class="eyebrow">{cs ? "Datová ukázka" : "Interactive data"} · v{energy.version}</p>
   <h2 id="map-title">{cs ? "Srovnání krajů" : "Compare the regions"}</h2>
+  <p class="map-guide" hidden>{cs?"Zvolte ukazatel a pak kraj na mapě nebo v seznamu. Celé Česko najdete v seznamu jako první.":"Choose a measure, then select a region on the map or from the list. The first option shows Czechia as a whole."}</p>
   <div class="metric-controls" role="group" aria-label={cs?"Ukazatel":"Indicator"} hidden>
     {layers.map((layer,i)=><button type="button" aria-pressed={i===0}>{layer.title}</button>)}
   </div>
@@ -66,10 +67,13 @@ const selected = 11;
       </figcaption>
     </figure>
     <div class="map-info">
+      <div class="select-box" hidden>
       <label class="mono" for="area-choice">{cs ? "Kraj nebo celé Česko" : "Region or national total"}</label>
       <select id="area-choice" disabled>
         {names.map((name,i)=><option value={i} selected={i === selected}>{name}</option>)}
       </select>
+      </div>
+      <p class="mono static-region">{names[selected]} · {layers[0].title}</p>
       <div role="status" aria-atomic="true">
         <span class="sr-only" data-result-name>{names[selected]} · {layers[0].title}</span>
         <strong class="metric" data-number>{data[selected].layers[0].value}</strong>
@@ -115,8 +119,11 @@ h2 {margin-top:.4em;font-size:clamp(2rem,4vw,4.4rem)}
 .metric-controls button:is([aria-pressed=true],:hover){background:var(--blue);border-color:var(--blue);color:white}
 .map-body {display:grid;grid-template-columns: minmax(0,1.8fr) minmax(16rem,1fr);align-items:center;gap:4%;margin:2rem 0}
 .energy-map {width:100%}
-.energy-map [data-area]{cursor:pointer;transition:fill .34s;stroke:#eff2fa}
-.energy-map [data-area]:hover {fill:#ff7955}
+.select-box:not([hidden]) + .static-region {display:none}
+.map-guide {margin-top:1rem;max-width:48rem}
+.static-region {margin-bottom:1rem}
+.explorer[data-ready] [data-area]{cursor:pointer;transition:fill .34s;stroke:#eff2fa}
+.explorer[data-ready] [data-area]:hover {fill:#ff7955}
 .legend,.swatches {display:flex;align-items:center;gap:.6rem;justify-content:center}
 .legend {font:.8rem var(--mono);margin-top:.8rem}
 .swatches {gap:0;max-width:45%;width:12rem}

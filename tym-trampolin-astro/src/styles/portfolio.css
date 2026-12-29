@@ -100,7 +100,7 @@ main:focus { outline: 0; box-shadow: none }
 .masthead [data-desktop-nav] a::after { content:""; position: absolute; inset: auto 0 .4rem; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .2s }
 .masthead [data-desktop-nav] a:is(:hover,.active) { color: var(--blue) }
 .masthead [data-desktop-nav] a:is(:hover,.active)::after { transform: scaleX(1) }
-.contact-link { order: 2; border: 1px solid var(--ink); padding: .6rem 1.17rem; min-height: 2.73rem; font-size: .9rem; border-radius: 30rem; gap: .7rem; margin-left: -1.5vw }
+.contact-link { border: 1px solid var(--ink); padding: .6rem 1.17rem; min-height: 2.73rem; font-size: .9rem; border-radius: 30rem; gap: .7rem; margin-right: -1.5vw }
 .languages { display: flex; align-items: center; gap: .1rem }
 .languages a { color: var(--muted); justify-content: center; padding-inline: .35rem; font-size: .8125rem; letter-spacing: .025em; font-weight: 500 }
 .languages a + a { position: relative; margin-left: .35rem }

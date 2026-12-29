@@ -39,6 +39,7 @@ const cs = l === "cs";
             <div class="work-meta mono"><span>0{i+1} &nbsp; / &nbsp; {study.status[l]}</span><span>2026</span></div>
             <h3>{study.title[l]} <Arrow size={28}/></h3>
           </a>
+          <p class="byline">{study.credit[l]}</p>
           <p>{study.summary[l]}</p>
         </article>;
       })}
@@ -97,6 +98,7 @@ const cs = l === "cs";
   .selection article > a { display:block }
   .selection h3 { font-size:clamp(1.75rem,2.7vw,3rem); display:flex; align-items:center; gap:.3em; justify-content:space-between }
   .selection p { margin-top:.65rem; max-width:39em; color:var(--muted); font-size:clamp(1rem,1.17vw,1.24rem) }
+  .selection p.byline {font-size:.92rem;font-weight:570;color:var(--blue);line-height:1.35;margin-top:.7rem}
   .selection article a:hover {color:var(--blue)}
   .selection article a:hover :global(.arrow) { transform:translate(3px,-3px) }
   .work-meta { display:flex; justify-content:space-between; color:var(--muted); margin:1.35rem 0 .75rem; font-size:.74rem; gap:.75rem }

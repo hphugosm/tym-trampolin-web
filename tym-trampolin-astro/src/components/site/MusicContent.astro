@@ -59,8 +59,8 @@ const copy=pageCopy[l].music;
       <ol id="track-list">
         {tracks.map((track,i)=><li>
           <button type="button" class="track-item" data-title={track.title} data-genre={track.genre} data-subtitle={track.subtitle} data-src={track.file} hidden>
-            <span class="mono">{String(i+1).padStart(2,"0")}</span>
-            <span>{track.subtitle}</span>
+            <span class="mono">{String(i+1).padStart(2,"0")}</span>{" "}
+            <span>{track.subtitle}</span><span class="sr-only track-action"></span>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-start" d="M6 4l14 8-14 8Z"/><path class="p-stop" d="M5 4h5v16H5Zm9 0h5v16h-5Z"/></svg>
           </button>
           <a class="fallback" href={track.file}>{track.title} · {track.subtitle} (MP3)</a>
