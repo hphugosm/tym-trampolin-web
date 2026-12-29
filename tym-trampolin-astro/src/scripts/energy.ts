@@ -1,4 +1,4 @@
-type Observation = {value:string; coverage:string; fill:string};
+type Observation = {value:string; comparison:string; coverage:string; fill:string};
 type Explorer = {
   data: {name:string; layers:Observation[]}[];
   layers: {title:string; unit:string; description:string; label:string}[];
@@ -31,6 +31,8 @@ export function initEnergy(root: HTMLElement) {
     write("number",value.value);
     write("unit",metric.unit);
     write("measure",metric.description);
+    write("comparison",value.comparison);
+    root.querySelector<HTMLElement>("[data-mpo]")!.hidden = layer!==2;
     write("coverage",value.coverage);
     write("period",metric.label);
     write("min",domains[layer][0]);

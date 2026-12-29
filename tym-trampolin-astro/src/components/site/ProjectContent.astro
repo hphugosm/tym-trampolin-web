@@ -50,8 +50,8 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
             "Licensed solar capacity on 1 October 2026. The 3,142.9 MW total covers 4,484 of 6,258 areas with matching records."}</figcaption>
         </> : <Cover id={p.id} locale={l} detail eager/>}
         {migration && <figcaption class="note">
-          {cs?"Migrační saldo za rok 2025 dělené počtem obyvatel 1. ledna. Modrá značí přírůstek, oranžová úbytek, bílá nulu. Tmavší barva značí větší změnu." :
-          "2025 net migration relative to population on 1 January. Blue marks a gain, orange a loss and white zero. Darker shades indicate larger changes."}
+          {cs?"Saldo stěhování v roce 2025 v poměru k počtu obyvatel 1. ledna. Přírůstek mělo 226 obcí (modrá), úbytek 116 (oranžová), nulové saldo 12 (bílá). Nejsytější odstín značí změnu o 2,125 % a více." :
+          "2025 net migration as a share of the population on 1 January. There were 226 gains (blue), 116 losses (orange) and 12 municipalities with no net change (white). The darkest shade starts at a change of 2.125% in either direction."}
           {" "}<a href={decinSource+"data/radar-provenance.md"}>{cs?"Přepočet dat ČSÚ":"Derived from CZSO data"}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ČÚZK / RÚIAN.
         </figcaption>}
         {p.id==="real-estate-video" && <figcaption class="note">{cs?"Ilustrační vizualizace. Klientská videa nejsou součástí tohoto portfolia.":"Illustrative concept. Client footage is excluded from this portfolio."}</figcaption>}
@@ -158,7 +158,7 @@ dd a {display:inline-flex;align-items:center;min-height:30px;margin-right:.8rem;
 .references ul {list-style:none;padding:0}
 .reference {display:flex;align-items:center;gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--line);font-size:clamp(1rem,1.3vw,1.4rem);font-weight:550;line-height:1.35}
 li:first-child .reference {padding-top:.55rem}
-.reference small {margin-left:auto;color:var(--muted);font-size:.66rem}
+.reference small {margin-left:auto;color:var(--muted);font-size:.75rem}
 .reference:hover {color:var(--blue)}
 .next {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--wash);padding:clamp(1.5rem,3.5vw,4rem);margin-top:var(--space);gap:1.2rem;color:var(--blue)}
 .next:hover {background:#dce4ff}
@@ -181,7 +181,7 @@ li:first-child .reference {padding-top:.55rem}
   .opening :global(.clearmessage.detail) {aspect-ratio:1.25}
   .facts {margin-top:2rem;gap:1.25rem}
   dd {font-size:.89rem}
-  dt {font-size:.69rem}
+  dt {font-size:.75rem}
   .next :global(.arrow){width:1.75rem}
 }
 </style>

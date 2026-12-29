@@ -77,10 +77,10 @@ const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? ki
     </div>
     <p class="note">{cs?"Políčka jsou seřazená podle počtu v každé skupině. Veřejná zpráva uvádí součty, takže nelze sledovat jednotlivou SMS mezi kroky.":"Squares are grouped by count at each stage. The report gives totals, so a square cannot be followed as an individual message across stages."}</p>
   </> : <>
-    <p>{isKitchen ? (cs ? "Zvolte počet balení cizrny po 200 g. Porovnejte dva způsoby rozdělení zásob při stejné poptávce." :
-      "Choose the number of 200 g chickpea packs. Compare two allocation strategies against the same demand.") :
-      (cs ? "Podle chyb z dřívějších let může výběr modelu upřednostnit i jednoduchou metodu. Porovnejte jeho průměrnou absolutní chybu v počtu osob s klouzavým průměrem. Nižší hodnota je lepší." :
-      "The selector can choose a simple baseline if it performed well in earlier years. Compare its mean absolute error with a moving average, in people. Lower is better.")}</p>
+    <p>{isKitchen ? (cs ? "Vyberte jeden ze tří zveřejněných scénářů. Mění se počet 200g balení cizrny. Poptávka je u obou způsobů rozdělení stejná." :
+      "Choose one of three published scenarios. Vary the number of 200 g chickpea packs and compare two allocation methods against the same demand.") :
+      (cs ? "Porovnejte zveřejněné výsledky tří testů. Podle chyb z dřívějších let mohl výběr modelu upřednostnit i jednoduchou metodu. Graf ukazuje průměrnou absolutní chybu v počtu osob. Nižší je lepší." :
+      "Compare three published tests. The selector could choose a simple baseline if it performed well in earlier years. The bars show mean absolute error in people. Lower is better.")}</p>
     <div class="choices" role="group" aria-label={title[l]} hidden>
       {scenarios.map((option,i)=><button type="button" aria-pressed={i===initial}>{option.title[l]}</button>)}
     </div>

@@ -266,6 +266,14 @@ async function projects(locale){
       const row=energy.figures[i];
       const metric=row.stats[layer];
       assert(Math.abs(parse(await display.innerText())-metric.value)<0.0051,"Map "+i+" layer "+layer);
+      const compare=await p.locator("[data-comparison]").innerText();
+      if(i){
+        const pct=parse(compare.match(/[0-9.,]+(?=\s*%)/)?.[0]??"NaN");
+        const ratio=metric.value/energy.figures[0].stats[layer].value;
+        assert(Math.abs(pct-100*Math.abs(ratio-(layer===0?1:0)))<0.0051,"Comparison for "+row.name+" on "+layer);
+        if(!layer)assert(compare.includes(ratio>1?(cs?"nad":"above"):(cs?"pod":"below")));
+      }else assert.match(compare,/14/);
+      assert.equal(await p.locator("[data-mpo]").isVisible(),layer===2);
       const coverage=(await p.locator("[data-coverage]").innerText()).split("/").map(parse);
       assert.deepEqual(coverage,[metric.available,row.count]);
       const outline=await p.locator(".energy-map .chosen").getAttribute("d");

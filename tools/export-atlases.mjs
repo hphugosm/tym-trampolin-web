@@ -77,21 +77,31 @@ const paths = Object.fromEntries(regions.map(f => [f.id,shape(f)]));
 assert.ok(figures.slice(1).every(row => paths[row.id]));
 const output = { version: catalog.version, sha:energySHA, layers:layers.map(({id,source,date}) => ({id, source, date})), figures, paths };
 fs.writeFileSync(path.join(app, 'src/data/energy.json'), JSON.stringify(output)+'\n');
-const csv = [['area','code','source_areas','pvgis_kWh_per_kWp_year_2005_2023','pvgis_coverage','eru_pv_MW_2026_10_01','eru_coverage','mpo_charge_points_2026_09_30','mpo_coverage'],
-  ...figures.map(row => [row.name,row.id,row.count,...row.stats.flatMap(s=>[s.value,s.available])])];
-fs.writeFileSync(path.join(app, 'public/media/portfolio/energy-0.6.1.csv'), csv.map(row => row.join(',')).join('\n')+'\n');
+const csv = [['area','code','source_areas','pvgis_kWh_per_kWp_year_2005_2023','pvgis_coverage','eru_pv_MW_2026_10_01','eru_coverage','mpo_charge_points_2026_09_30','mpo_coverage',
+    'atlas_version','source_manifest','charging_method','pvgis_source','eru_source','mpo_source'],
+  ...figures.map(row => [row.name,row.id,row.count,...row.stats.flatMap(s=>[s.value,s.available]),
+    catalog.version, `https://github.com/hphugosm/energomapa-cr/blob/${energySHA}/public/data/manifest.json`,
+    `https://github.com/hphugosm/energomapa-cr/blob/${energySHA}/docs/charging-methodology.md`,
+    ...layers.map(layer=>layer.source)])];
+const csvValue = field => /[",\r\n]/.test(String(field)) ? '"'+String(field).replaceAll('"','""')+'"' : String(field);
+fs.writeFileSync(path.join(app, 'public/media/portfolio/energy-0.6.1.csv'), csv.map(row => row.map(csvValue).join(',')).join('\n')+'\n');
 
 const {records} = json(migration, 'data/radar-data.json');
 const {features} = json(migration, 'data/radar-geography.json');
 assert.equal(records.length, 9204);
 assert.equal(features.length,354);
 const balances = new Map(records.filter(r => r.year === 2025).map(r => [r.code, (r.incoming - r.outgoing)/r.populationStart]));
+// The accessible summary alongside the map is an assertion about this snapshot.
+const rates = [...balances.values()];
+assert.deepEqual([rates.filter(v=>v>0).length, rates.filter(v=>v<0).length, rates.filter(v=>v===0).length], [226,116,12]);
+const cutoff = .02125;
+assert.equal(rates.filter(v=>Math.abs(v)>=cutoff).length,95);
 const geography = project(features, 1200, 735, 65);
 const poster = features.map(f => {
   const v=balances.get(f.properties.code);
   assert.ok(Number.isFinite(v));
   const color = v===0 ? '#f6f7ff' : v<0 ? '#ff5726' : '#173da5';
-  const opacity = v===0 ? 1 : Math.min(1,.32+Math.abs(v)*32);
+  const opacity = v===0 ? 1 : Math.min(1,.32+.68*Math.abs(v)/cutoff);
   return `<path d="${geography(f)}" fill="${color}" fill-opacity="${opacity.toFixed(2)}"/>`;
 });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 735">

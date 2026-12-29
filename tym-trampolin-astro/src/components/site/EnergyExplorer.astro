@@ -38,9 +38,22 @@ function shade(value: number, i: number) {
   const [min,max] = domains[i];
   return colours[Math.round((value-min)/(max-min) * (colours.length-1))];
 }
+function compare(region: number, layer: number, value: number) {
+  if (!region) return cs ? "Souhrn za všech 14 krajů." : "All 14 regions combined.";
+  const ratio = value / energy.figures[0].stats[layer].value;
+  if (layer === 0) {
+    const difference = format(Math.abs(ratio - 1) * 100);
+    return cs
+      ? `O ${difference} % ${ratio >= 1 ? "nad" : "pod"} průměrem Česka váženým rozlohou.`
+      : `${difference}% ${ratio >= 1 ? "above" : "below"} the area-weighted national average.`;
+  }
+  const share = format(ratio * 100);
+  if (layer === 1) return cs ? `${share} % přiřazeného výkonu v Česku.` : `${share}% of the mapped capacity in Czechia.`;
+  return cs ? `${share} % evidovaných bodů v Česku.` : `${share}% of all recorded charging points in Czechia.`;
+}
 const data = energy.figures.map((r,j) => ({
   id: r.id, name: names[j], layers: r.stats.map(({value,available},i)=> ({
-    value:format(value), coverage:format(available)+" / "+format(r.count), fill:shade(value,i),
+    value:format(value), comparison:compare(j,i,value), coverage:format(available)+" / "+format(r.count), fill:shade(value,i),
   })),
 }));
 const selected = 11;
@@ -78,6 +91,7 @@ const selected = 11;
         <span class="sr-only" data-result-name>{names[selected]} · {layers[0].title}</span>
         <strong class="metric" data-number>{data[selected].layers[0].value}</strong>
         <span data-unit>{layers[0].unit}</span>
+        <p data-comparison>{data[selected].layers[0].comparison}</p>
         <p data-measure>{layers[0].description}</p>
         <p class="coverage">{cs?"Území s daty":"Areas with data"} <b data-coverage>{data[selected].layers[0].coverage}</b></p>
         <p class="mono" data-period>{layers[0].label}</p>
@@ -86,6 +100,11 @@ const selected = 11;
   </div>
   <p class="note">{cs ? "Odstíny značí rozsah od nejnižší po nejvyšší krajskou hodnotu. Chybějící údaje mají neznámou hodnotu. Celostátní přehled uvádí u solární výroby vážený průměr." :
     "The colour scale runs from the lowest to highest regional value. Missing records are unknown. The national figure for solar yield is a weighted average."}</p>
+  <p class="note" data-mpo hidden>
+    {cs ? "Součet podrobných řádků MPO za celé Česko je 6 601 dobíjecích bodů. V záhlaví souboru je 6 591. Mapa používá řádky." :
+      "The itemised MPO register adds up to 6,601 points nationwide. The file header lists 6,591. We use the itemised records."}
+    {" "}<a href={energySource+"docs/charging-methodology.md"}>{cs?"Jak vznikl součet":"How the count was derived"}</a>
+  </p>
   <details>
     <summary>{cs ? "Tabulka všech hodnot a pokrytí" : "All values and coverage in a table"}</summary>
     <div class="table-wrap" role="region" aria-label={cs?"Tabulka podle krajů":"Regional data table"} tabindex="0">
@@ -100,6 +119,10 @@ const selected = 11;
         </tbody>
       </table>
     </div>
+    <p class="note">{cs ? "U dobíjení sčítáme řádky MPO (6 601 bodů). Záhlaví registru uvádí 6 591." :
+      "Charging totals use the individual MPO records (6,601 points). The registry header shows 6,591."}
+      {" "}<a href={energySource+"docs/charging-methodology.md"}>{cs?"Metoda":"Method"}</a>
+    </p>
   </details>
   <div class="data-sources">
     <p>{cs?"Odvozeno z dat":"Derived from"} <a href={energySource+"public/data/manifest.json"}>EnergoMapa 0.6.1</a> · {energy.layers.map((m,i)=><><a href={m.source}>{["JRC PVGIS","ERÚ","MPO"][i]}</a> · </>)}{cs?"hranice":"boundaries"} <a href={energySource+"public/data/geo/overview.geojson"}>ČÚZK / RÚIAN</a>.</p>
@@ -132,6 +155,10 @@ h2 {margin-top:.4em;font-size:clamp(2rem,4vw,4.4rem)}
 select {padding:.6rem .5rem;margin:.5rem 0 1.5rem;border:1px solid #8a93a9;width:100%;min-height:44px;background:white;font-size:1rem}
 .metric {display:block;color:var(--blue);font:580 clamp(2.5rem,4vw,4.6rem)/1 var(--display);letter-spacing:-.07em;font-variant-numeric:tabular-nums}
 [data-unit] {display:block;color:var(--blue);font-size:1rem;font-weight:600;margin:.3rem 0 1.1rem}
+[data-comparison] {font-size:1rem;font-weight:600;line-height:1.45;margin-bottom:.6rem}
+[data-mpo] {border-left:3px solid var(--blue);padding-left:1rem}
+details .note {margin:1rem 0}
+[data-mpo]:not([hidden]) + details .note {display:none}
 [data-measure],.coverage {font-size:.94rem;line-height:1.5}
 .coverage {border-top:1px solid var(--line);margin:1rem 0;padding-top:.85rem;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between}
 details {margin-top:1.4rem;border-block:1px solid #b2b9cd}

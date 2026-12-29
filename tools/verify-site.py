@@ -277,11 +277,16 @@ def check_media():
     for file in (DIST / 'media/og').glob('*.png'):
         assert struct.unpack('>II', file.read_bytes()[16:24]) == (1200, 630), f'Wrong OG dimensions: {file.name}'
     with (DIST / 'media/portfolio/energy-0.6.1.csv').open() as f:
-        rows = list(csv.reader(f))[1:]
-    energy = json.loads((APP / 'src/data/energy.json').read_text())['figures']
+        header, *rows = csv.reader(f)
+    dataset = json.loads((APP / 'src/data/energy.json').read_text())
+    energy = dataset['figures']
+    base = 'https://github.com/hphugosm/energomapa-cr/blob/' + dataset['sha'] + '/'
+    assert header[9:] == ['atlas_version', 'source_manifest', 'charging_method', 'pvgis_source', 'eru_source', 'mpo_source']
     assert len(rows) == len(energy) == 15
     for row, area in zip(rows, energy):
-        assert row[1] == area['id'] and int(row[2]) == area['count']
+        assert row[0] == area['name'] and row[1] == area['id'] and int(row[2]) == area['count']
+        assert row[9:12] == [dataset['version'], base + 'public/data/manifest.json', base + 'docs/charging-methodology.md']
+        assert row[12:] == [layer['source'] for layer in dataset['layers']]
         for n, metric in enumerate(area['stats']):
             assert abs(float(row[3 + 2*n]) - metric['value']) < .00001
             assert int(row[4 + 2*n]) == metric['available']
