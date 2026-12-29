@@ -1,30 +1,45 @@
 ---
 import SitePage from "../components/site/SitePage.astro";
-import { portfolio } from "../data/portfolio";
+import ProjectsContent from "../components/site/ProjectsContent.astro";
+import JourneyContent from "../components/site/JourneyContent.astro";
+import CollaborateContent from "../components/site/CollaborateContent.astro";
+import GalleryContent from "../components/site/GalleryContent.astro";
+import BlogContent from "../components/site/BlogContent.astro";
+import OlympiadContent from "../components/site/OlympiadContent.astro";
+import AboutContent from "../components/site/AboutContent.astro";
+import MemberProfile from "../components/site/MemberProfile.astro";
+import LegalContent from "../components/site/LegalContent.astro";
 import { members } from "../data/evidence";
-import { locales, pagePaths, projectPath, memberPath, type PageKey, type Locale } from "../i18n/routes";
-import { blogIdentity, blogHref, publishedBlogEntries, type BlogEntry } from "../data/blog";
+import { locales, pagePaths, memberPath, type PageKey, type Locale } from "../i18n/routes";
 interface Props {
   locale: Locale;
   page: PageKey;
-  projectId?: string;
   memberId?: string;
-  blogEntry?: BlogEntry;
 }
-export async function getStaticPaths() {
+// Heavy templates (case studies, game, articles) and entry pages have their own
+// Astro routes. Only their visitors need to load the relevant styles.
+export function getStaticPaths() {
   const page = (url: string, props: Props) => ({
     params: { path: url.replace(/^\/|\/$/g, "") }, props,
   });
-  const entries = await publishedBlogEntries();
+  const special = new Set<PageKey>(["home","academics","music","privacy","cookies","missing"]);
   return locales.flatMap(locale => [
     ...(Object.keys(pagePaths) as PageKey[])
-      .filter(key => locale === "cs" || !["home", "music", "privacy", "cookies", "missing"].includes(key))
+      .filter(key => !special.has(key))
       .map(key => page(pagePaths[key][locale], { locale, page: key })),
-    ...portfolio.map(({ id }) => page(projectPath(locale, id), { locale, page: "projects", projectId: id })),
     ...members.map(({ id }) => page(memberPath(locale, id), { locale, page: "about", memberId: id })),
-    ...entries.filter(entry => blogIdentity(entry).locale === locale)
-      .map(blogEntry => page(blogHref(locale, blogIdentity(blogEntry).slug), { locale, page: "blog", blogEntry })),
   ]);
 }
+const {locale,page,memberId}=Astro.props;
+const member=members.find(person=>person.id===memberId);
 ---
-<SitePage {...Astro.props} />
+<SitePage {...Astro.props}>
+  {page === "projects" && <ProjectsContent locale={locale} />}
+  {page === "journey" && <JourneyContent locale={locale} />}
+  {page === "collaborate" && <CollaborateContent locale={locale} />}
+  {page === "gallery" && <GalleryContent locale={locale} />}
+  {page === "blog" && <BlogContent locale={locale} />}
+  {page === "olympiad" && <OlympiadContent locale={locale} />}
+  {page === "about" && (member ? <MemberProfile locale={locale} member={member}/> : <AboutContent locale={locale} />)}
+  {page === "accessibility" && <LegalContent page={page} locale={locale} />}
+</SitePage>

@@ -17,6 +17,10 @@ const covers: Record<string, string> = {
 };
 const width = id === "energomapa" ? 1330 : id === "clearmessage" ? 1254 : 0;
 const srcset = width ? `${covers[id].replace(".webp", "-sm.webp")} 640w, ${covers[id]} ${width}w` : undefined;
+const optimized = ["energomapa","clearmessage","democraticon"].includes(id);
+const base = covers[id]?.split("/").pop()?.replace(".webp","");
+const sources = (widths: number[]) => widths.map(w=>`/media/portfolio/responsive/${base}-${w}.avif ${w}w`).join(", ");
+const sizes = (eager ? "" : "auto, ") + "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw";
 const description = {
   energomapa: tr("Illustration of the power grid", "Ilustrace elektrické sítě"),
   clearmessage: tr("Illustration of a sealed message", "Ilustrace zapečetěné zprávy"),
@@ -37,7 +41,13 @@ const description = {
       return <path stroke={i%13===0 ? "#fd673e" : "#b2c8ff"} stroke-width="4" d={`M${48+i*8},${230-h}v${2*h}`}/>;
     })}
   </svg> :
-    <img alt={detail ? description[id as keyof typeof description]?.[l] : ""} src={covers[id]} srcset={srcset} sizes={srcset ? "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw" : undefined} loading={eager?"eager":"lazy"} decoding="async" width="1200" height="800" />
+    <picture>
+      {optimized && <>
+        <source type="image/avif" media="(max-width: 760px)" srcset={sources([480,760])} sizes={sizes} />
+        <source type="image/avif" srcset={sources([480,760,1160])} sizes={sizes} />
+      </>}
+      <img alt={detail ? description[id as keyof typeof description]?.[l] : ""} src={covers[id]} srcset={srcset} sizes={srcset ? sizes : undefined} loading={eager?"eager":"lazy"} decoding="async" width="1200" height="800" />
+    </picture>
   }
 </div>
 <style>

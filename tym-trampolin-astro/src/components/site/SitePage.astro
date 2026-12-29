@@ -2,23 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Navigation from "../Navigation.astro";
 import Footer from "../Footer.astro";
-import HomeContent from "./HomeContent.astro";
-import ProjectsContent from "./ProjectsContent.astro";
-import ProjectContent from "./ProjectContent.astro";
-import DoomContent from "./DoomContent.astro";
-import MemberProfile from "./MemberProfile.astro";
-import AboutContent from "./AboutContent.astro";
-import JourneyContent from "./JourneyContent.astro";
-import CollaborateContent from "./CollaborateContent.astro";
-import GalleryContent from "./GalleryContent.astro";
-import MusicContent from "./MusicContent.astro";
-import BlogContent from "./BlogContent.astro";
-import BlogArticle from "./BlogArticle.astro";
 import { blogAlternates, publishedBlogEntries, type BlogEntry } from "../../data/blog";
-import OlympiadContent from "./OlympiadContent.astro";
-import AcademicsContent from "./AcademicsContent.astro";
-import LegalContent from "./LegalContent.astro";
-import { pageCopy, projectById, ui } from "../../data/site";
+import { pageCopy, ui } from "../../data/site";
 import { members } from "../../data/evidence";
 import { getStudy } from "../../data/portfolio";
 import { pagePath, type Locale, type PageKey } from "../../i18n/routes";
@@ -68,19 +53,7 @@ const schema = {
   languagePaths={languagePaths} ogType={blogEntry ? "article" : "website"} noindex={page === "missing"}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />
   <Navigation slot="navigation" active={page} locale={locale} languagePaths={languagePaths} />
-  {page === "home" && <HomeContent locale={locale} />}
-  {page === "blog" && (blogEntry ? <BlogArticle locale={locale} entry={blogEntry} /> : <BlogContent locale={locale} />)}
-  {page === "projects" && (project ? (project.id === "doom-bounce" ?
-    <DoomContent project={projectById("doom-bounce")!} locale={locale} /> :
-    <ProjectContent project={project} locale={locale} />) : <ProjectsContent locale={locale} />)}
-  {page === "about" && (member ? <MemberProfile locale={locale} member={member}/> : <AboutContent locale={locale} />)}
-  {page === "olympiad" && <OlympiadContent locale={locale} />}
-  {page === "academics" && <AcademicsContent locale={locale} />}
-  {page === "journey" && <JourneyContent locale={locale} />}
-  {page === "collaborate" && <CollaborateContent locale={locale} />}
-  {page === "gallery" && <GalleryContent locale={locale} />}
-  {page === "music" && <MusicContent locale={locale} />}
-  {(page === "privacy" || page === "cookies" || page === "accessibility") && <LegalContent page={page} locale={locale} />}
+  <slot />
   {page === "missing" && <div class="page-intro wrap">
     <p class="eyebrow">404</p><h1>{copy.heading}</h1>
     <p class="lede">{copy.description}</p>

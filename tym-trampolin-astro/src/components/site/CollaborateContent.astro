@@ -27,7 +27,7 @@ const hint=cs?"Text je označený. Použijte příkaz Kopírovat.":"The text is 
     <div>
       <p class="eyebrow">{cs?"Kontakt a spolupráce":"Contact and collaboration"}</p>
       <h1>{cs?"Napište":"Get in"} <em class="accent">{cs?"nám":"touch"}</em></h1>
-      <a class="address" href={`mailto:${contact.email}`} data-track="partner_cta_click" id="team-email">{contact.email} <Arrow size={32}/></a>
+      <a class="address" href={`mailto:${contact.email}`} data-track="partner_cta_click" id="team-email"><span>{contact.email.split("@")[0]}@<wbr/>{contact.email.split("@")[1]}</span> <Arrow size={32}/></a>
       <div class="copy-row">
         <button type="button" class="text-link" data-copy="team-email" hidden>{cs?"Zkopírovat e-mail":"Copy email address"}</button>
         <span class="note" role="status"></span>
@@ -94,7 +94,8 @@ const hint=cs?"Text je označený. Použijte příkaz Kopírovat.":"The text is 
 </script>
 <style>
 header.split {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
-.address {display:inline-flex;align-items:center;gap:.45em;font:550 clamp(1.48rem,3.8vw,4.35rem)/1.2 var(--display);letter-spacing:-.065em}
+.address span {min-width:0;overflow-wrap:anywhere}
+.address {max-width:100%;display:inline-flex;align-items:center;gap:.45em;font:550 clamp(1.48rem,3.8vw,4.35rem)/1.2 var(--display);letter-spacing:-.065em}
 .address:hover {color:var(--blue)}
 .copy-row {display:flex;align-items:center;gap:.3rem 1rem;flex-wrap:wrap;margin-top:.7rem}
 aside {padding:clamp(1.6rem,3.6vw,4rem);background:var(--wash);max-width:38rem}

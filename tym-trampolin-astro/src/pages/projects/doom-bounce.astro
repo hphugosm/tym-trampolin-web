@@ -1,0 +1,8 @@
+---
+import SitePage from "../../components/site/SitePage.astro";
+import DoomContent from "../../components/site/DoomContent.astro";
+import { projectById } from "../../data/site";
+---
+<SitePage locale="en" page="projects" projectId="doom-bounce">
+  <DoomContent locale="en" project={projectById("doom-bounce")!} />
+</SitePage>

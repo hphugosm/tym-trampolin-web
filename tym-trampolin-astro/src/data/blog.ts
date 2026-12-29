@@ -154,3 +154,12 @@ export const publishedWriting = [
     description: {en: 'A first-person report on the team’s final-round energy design challenge. Official round-specific results are documented separately in the portfolio.', cs: 'Autorská reportáž o finálové výzvě při navrhování energetiky modelového ostrova. Přesné výsledky jednotlivých kol dokládá samostatně portfolio.'},
   },
 ];
+
+export async function publishedBlogRoutes(locale: Locale) {
+  const entries = await publishedBlogEntries();
+  return entries.filter(entry => blogIdentity(entry).locale === locale).map(entry => {
+    const path = blogHref(locale, blogIdentity(entry).slug);
+    const post = path.split("/").filter(Boolean).at(-1)!;
+    return { params: { post }, props: { entry } };
+  });
+}

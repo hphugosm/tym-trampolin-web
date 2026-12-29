@@ -64,7 +64,10 @@ const cs = l === "cs";
     </div>
     <div class="home-team">
       <figure>
-        <img src="/media/team-coding.webp" alt={cs ? "Studenti pracují na počítači ve finále DemocraTIConu" : "Students working at a laptop during the DemocraTICon final"} loading="lazy" width="1200" height="1200" />
+        <picture>
+          <source type="image/avif" srcset="/media/portfolio/responsive/team-coding-480.avif 480w, /media/portfolio/responsive/team-coding-760.avif 760w, /media/portfolio/responsive/team-coding-1024.avif 1024w" sizes="auto, (max-width:760px) 90vw, 42vw" />
+          <img src="/media/team-coding.webp" alt={cs ? "Studenti pracují na počítači ve finále DemocraTIConu" : "Students working at a laptop during the DemocraTICon final"} loading="lazy" width="1024" height="1024" />
+        </picture>
         <figcaption class="mono">DemocraTICon &nbsp; / &nbsp; Olomouc, 2026</figcaption>
       </figure>
       <div>
@@ -83,12 +86,12 @@ const cs = l === "cs";
 </div>
 <style>
   .hero { display:grid;grid-template-columns: 46% 54%; align-items:center; padding:clamp(2rem,3.3vw,4.2rem) 0 clamp(2.15rem,3.8vw,4.35rem); min-height:min(45.75vw,810px) }
-  .hero-copy { position:relative; z-index:1; pointer-events:none }
+  .hero-copy { min-width:0; position:relative; z-index:1; pointer-events:none }
   .hero-copy > * { pointer-events:auto }
   .hero-copy .eyebrow {color:var(--ink);font-weight:500;letter-spacing:.045em;font-size:clamp(.65rem,.86vw,.89rem)}
   .hero-copy .eyebrow::before {border-radius:50%;background:var(--blue);width:.68rem;height:.68rem}
   .hero-copy .eyebrow span {color:#787a7e}
-  .hero h1 { font-size:clamp(5rem,10.6vw,11.4rem); line-height:.92; letter-spacing:-.065em; font-weight:620; margin:.23em 0 .18em -.05em; white-space:nowrap; text-wrap:nowrap }
+  .hero h1 { font-size:clamp(5rem,10.6vw,11.4rem); line-height:.92; letter-spacing:-.065em; font-weight:620; margin:.23em 0 .18em -.05em; text-wrap:wrap }
   .hero h1 em { font-size:1.13em; display:inline-block; line-height:.85; letter-spacing:-.056em; margin:.08em 0 0 .027em; font-weight:490 }
   .intro { font-size:clamp(1.05rem,1.43vw,1.57rem); letter-spacing:-.031em; line-height:1.47; max-width:23em; text-wrap:balance }
   .hero .actions { margin-top:clamp(1.45rem,2.1vw,2.6rem); gap:1rem clamp(1.35rem,2.3vw,2.5rem) }
@@ -113,7 +116,7 @@ const cs = l === "cs";
   .academic-banner {display:block; background:var(--blue); color:white; padding:clamp(1.5rem,4.2vw,5rem)}
   .academic-banner:hover {background:#0d2f91}
   .academic-banner .eyebrow {color:white}
-  .academic-banner span + span {display:flex;align-items:center;justify-content:space-between;font:540 clamp(2.3rem,5.7vw,6.6rem)/1.07 var(--display);letter-spacing:-.075em;margin:.65em 0 .25em}
+  .academic-banner span + span {display:flex;flex-wrap:wrap;gap:.22em;align-items:center;overflow-wrap:anywhere;justify-content:space-between;font:540 clamp(2.3rem,5.7vw,6.6rem)/1.07 var(--display);letter-spacing:-.075em;margin:.65em 0 .25em}
   .academic-banner p {font-size:clamp(1rem,1.32vw,1.4rem)}
   @media (max-width:62rem){
     .hero {grid-template-columns:48% 52%;padding-block:3.5rem}
@@ -127,7 +130,7 @@ const cs = l === "cs";
     .work-meta {font-size:.67rem}
   }
   @media(max-width:47.5rem) {
-    .hero {grid-template-columns:1fr; padding:2.7rem 0 1.65rem; gap:1.4rem}
+    .hero {grid-template-columns:minmax(0,1fr); padding:2.7rem 0 1.65rem; gap:1.4rem}
     .hero h1 {font-size:clamp(4.4rem,20.5vw,7.7rem);margin:.32em 0 .25em -.05em}
     .hero-copy .eyebrow {font-size:clamp(.57rem,2.45vw,.72rem);letter-spacing:.01em}
     .intro {font-size:1.04rem;max-width:26em}
@@ -143,6 +146,7 @@ const cs = l === "cs";
   }
   @media(max-width:23.8rem) {
     .hero .actions a {font-size:.8rem}
+    .academic-banner span + span {font-size:clamp(1.85rem,9vw,2.3rem)}
     .hero .actions {gap:.6rem}
     .hero .button {padding:.65rem .82rem}
   }

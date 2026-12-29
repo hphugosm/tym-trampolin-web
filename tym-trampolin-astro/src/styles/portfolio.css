@@ -68,7 +68,7 @@ main:focus { outline: 0; box-shadow: none }
 }
 .button { min-height: 3.2rem; background: var(--blue); color: #fff; padding: .8rem 1.42rem; gap: 1rem; border-radius: 30rem }
 .button.outline { color: var(--ink); background: none; border: 1px solid var(--ink) }
-.text-link { position: relative; gap: .45rem; color: var(--ink) }
+.text-link { position: relative; padding-block: .5rem; gap: .45rem; color: var(--ink) }
 .text-link::after { content: ""; position: absolute; inset: auto 0 .45rem 0; height: 1px; background: currentColor; transform-origin: left; transition: transform .24s }
 .button:hover, .contact-link:hover { background: var(--ink); color: white }
 .text-link:hover, .under:hover, .prose a:hover, p > a:hover { color: var(--blue) }
@@ -127,6 +127,10 @@ main:focus { outline: 0; box-shadow: none }
 .effect-toggle::before { content:""; width: .74rem; height: .74rem; border-radius: 50%; border: 1px solid var(--ink) }
 .effect-toggle[aria-pressed=true]::before { background: var(--blue); border-color: var(--blue) }
 
+@media (62rem < width <= 70rem) {
+  .masthead { gap: 1.3rem }
+  .masthead [data-desktop-nav] { gap: 1.12rem }
+}
 @media (max-width: 62rem) {
   .masthead { gap: 1.35rem; min-height: 4.7rem; flex-wrap: wrap }
   .masthead .wordmark { margin-right: auto }

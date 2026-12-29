@@ -1,0 +1,11 @@
+---
+import SitePage from "../../components/site/SitePage.astro";
+import BlogArticle from "../../components/site/BlogArticle.astro";
+import { publishedBlogRoutes, type BlogEntry } from "../../data/blog";
+interface Props {entry:BlogEntry}
+export async function getStaticPaths() { return publishedBlogRoutes("en"); }
+const {entry}=Astro.props;
+---
+<SitePage locale="en" page="blog" blogEntry={entry}>
+  <BlogArticle locale="en" entry={entry} />
+</SitePage>
