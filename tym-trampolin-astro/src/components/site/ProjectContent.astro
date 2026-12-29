@@ -13,6 +13,8 @@ const {locale:l, project:p} = Astro.props;
 const cs = l === "cs";
 const isStudy = studies.includes(p);
 const atlas = p.id === "energomapa";
+const atlasDescription = cs ? "EnergoMapa Česka se zobrazeným výkonem fotovoltaických elektráren." :
+  "EnergoMapa Česka showing licensed solar capacity.";
 const migration = p.id === "tt-decin";
 const lab = ["tt-decin","nokitchen","clearmessage"].includes(p.id);
 const primary = p.links.find(item => item.kind==="demo");
@@ -40,9 +42,9 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <figure>
         {atlas ? <>
           <a class="gallery-item atlas-hero" href="/media/portfolio/atlas-solar.webp"
-            aria-label={cs?"Zvětšit snímek EnergoMapy":"Enlarge the energy atlas screenshot"}>
+            aria-label={(cs?"Zvětšit snímek":"Enlarge screenshot") + " 1 · " + atlasDescription}>
             <img src="/media/portfolio/atlas-solar.webp" width="1440" height="960" loading="eager" fetchpriority="high"
-              alt={cs?"EnergoMapa Česka se zobrazeným výkonem fotovoltaických elektráren.":"EnergoMapa Česka showing licensed solar capacity."}/>
+              alt={atlasDescription}/>
             <span aria-hidden="true">+</span>
           </a>
           <figcaption class="note">{cs?

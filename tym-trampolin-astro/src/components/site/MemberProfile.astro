@@ -45,7 +45,7 @@ const entries=[
       </div>
     </div>
     <div class="monogram" aria-hidden="true">
-      <svg viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#7993f5" stroke-width="1.25">
+      <svg viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#5c77d1" stroke-width="1.25">
         {marks.map(i=><ellipse cx={320+112*Math.sin(Math.PI*(i+key)/55)} cy="240" rx={160+3*i} ry={242-i*2.7} transform={`rotate(${(key-12)*4+i*(1.9+at*.75)} 320 240)`}/>)}
         <path stroke="white" stroke-width="2" d="M25 42h32M41 26v32m543 380h32m-16-16v32"/>
       </svg>
@@ -89,6 +89,7 @@ header .lede {max-width:27em}
 .actions {margin-top:1.6rem}
 .monogram {position:relative;background:var(--blue);display:grid;place-items:center}
 .monogram svg {width:100%;height:auto}
+@media (forced-colors: active) { .monogram svg { visibility:hidden } }
 .monogram span {position:absolute;font:italic 540 clamp(7rem,15.5vw,17rem)/1 var(--serif);letter-spacing:-.08em;color:white;text-shadow:0 2px 14px #072691;margin:.14em .11em 0 0}
 .split {border-top:1px solid var(--ink);padding-top:2rem;gap:clamp(1.7rem,6.3vw,7.5rem)}
 .split h2 {margin-bottom:1.4rem;font-size:clamp(2rem,3.55vw,3.8rem)}

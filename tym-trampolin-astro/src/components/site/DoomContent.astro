@@ -95,11 +95,11 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
         </div>
         <figure id="dc-cutscene-title" class="doom-cutscene doom-panel">
           <div class="doom-panel-label doom-mono"><span>{tr("Cutscene preview", "Ukázka animace")}</span><span>cmd</span></div>
-          <video controls muted playsinline preload="none" poster="/media/previews/doom-cmd.webp" aria-label={tr("DOOM Bounce: AI-animated introduction of cmd", "DOOM Bounce: AI animovaný úvod bosse cmd")}>
+          <video controls muted playsinline preload="none" poster="/media/previews/doom-cmd.webp" aria-describedby="cmd-description" aria-label={tr("DOOM Bounce: AI-animated introduction of cmd", "DOOM Bounce: AI animovaný úvod bosse cmd")}>
             <source src="/media/previews/doom-cmd.mp4" type="video/mp4" />
             <a href="/media/previews/doom-cmd.mp4">{tr("Watch the animation", "Přehrát animaci")}</a>
           </video>
-          <figcaption><span class="doom-kicker">{tr("From code to cutscene", "Od kódu k animaci")}</span><p>{tr("In this silent four-second clip, cmd types on a glowing keyboard. The view closes in on the green reflections in the character’s glasses.", "V této čtyřsekundové ukázce bez zvuku píše cmd na zářící klávesnici. Záběr se přiblíží k zeleným odleskům v brýlích postavy.")}</p></figcaption>
+          <figcaption><span class="doom-kicker">{tr("From code to cutscene", "Od kódu k animaci")}</span><p id="cmd-description">{tr("In this silent four-second clip, cmd types on a glowing keyboard. The view closes in on the green reflections in the character’s glasses.", "V této čtyřsekundové ukázce bez zvuku píše cmd na zářící klávesnici. Záběr se přiblíží k zeleným odleskům v brýlích postavy.")}</p></figcaption>
         </figure>
       </div>
     </section>
