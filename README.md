@@ -1,26 +1,41 @@
-# Tým Trampolín web
+# Tým Trampolín • We take leaps.
 
-Prezentační web studentského technologického týmu z Prahy. Portfolio zahrnuje ClearMessage, realitní AI videa, ukázkové weby, DOOM Bounce, školní nástroje a pozastavené MVP AI rádia. Web slouží zájemcům o spolupráci, univerzitám, nadacím a novým členům týmu.
+Dvojjazyčné portfolio studentského technologického týmu založeného v Praze. Anglické stránky začínají na [tymtrampolin.cz](https://tymtrampolin.cz/), české pod [adresou /cs/](https://tymtrampolin.cz/cs/). Hlavní aplikace je v [tym-trampolin-astro](tym-trampolin-astro/README.md).
 
-## Aktuální web
+## Místní náhled před vydáním
 
-Publikovaná aplikace se sestavuje v `tym-trampolin-astro/` pomocí Astro 7 a Tailwind CSS. Angličtina je výchozí jazyk, čeština je dostupná pod `/cs/`. Oba jazyky používají společná obsahová data a stejnou šablonu projektových stránek.
-
-Hlavní navigace: Projects, About, Journey, Collaborate. Dokončené soutěže a média jsou součástí historie. E-shop a analytický systém jsou vyřazené z veřejného portfolia. Podrobnosti a příkazy pro lokální spuštění jsou v `tym-trampolin-astro/README.md`.
+Použijte Node.js 22.12 nebo novější, npm a Python 3. Pro vývoj stačí po instalaci spustit `npm run dev`. Následující příkazy zkontrolují i výslednou složku pro GitHub Pages.
 
 ```sh
 cd tym-trampolin-astro
 npm ci
-npm run dev
 npm run check
 npm run build
 npm run verify:site
+npm run package:site
+npm run verify:production
+npm run preview:production
 ```
 
-GitHub Actions ověří build, typy, jazykové páry, odkazy a sitemapu a nasadí `tym-trampolin-astro/dist` na GitHub Pages. Push do `main` spouští produkční nasazení na `tymtrampolin.cz`.
+Na [127.0.0.1:4392](http://127.0.0.1:4392/) uvidíte lokálně připravený web. Pro správný výsledek otevírejte stránky přes HTTP. Náhled vypíná indexaci, odběry a odesílání událostí do produkce. Odkazy na e-mail jen otevřou rozepsanou zprávu.
 
-## Původní části
+Na počítači s prohlížečem Google Chrome spustíte z kořene repozitáře také praktické testy nad již sestavenou složkou `production-dist`.
 
-HTML stránky v kořeni a `archive/html/` uchovávají historii projektu. Původní hry a hudební soubory zůstávají v Astro `public/`. Staré veřejné adresy přesměrovávají na odpovídající nový obsah. Interní dashboard používá Svelte islands; veřejná obsahová migrace nemění jeho finanční integraci.
+```sh
+cd tools/portfolio
+npm ci --ignore-scripts
+npm test
+```
 
-Repozitář obsahuje i původní analytický klient `tracking.js`, Google Apps Script collector a provozní dokumentaci v `docs/`. Aktuální Astro web používá samostatný klient v `src/scripts/track.ts` a Supabase pro události a odběr novinek. Podrobnosti původní analytické vrstvy jsou v `docs/SECURITY.md` a `backend/google-apps-script/README.md`.
+## Kde co upravit
+
+- [Aplikace a pracovní postup](tym-trampolin-astro/README.md) vysvětlují projekty, soutěže, profily členů, přepínání jazyků a přípravu materiálů.
+- [Datové podklady](docs/portfolio-data.md) obsahují přesné revize obou atlasů a postup přepočtu. [Výtvarný směr](docs/portfolio-design.md) popisuje tři posuzované přístupy a zvolenou kompozici.
+- [Publikování na TT Blogu](tym-trampolin-astro/BLOG.md) a [interaktivní článek SHAKE](tym-trampolin-astro/SHAKE-ARTICLE.md) mají samostatné návody.
+- [Provoz](docs/OPERATIONS.md) popisuje načtení artefaktu, správu, integrace, vydání a návrat k předchozí verzi. [Mapa repozitáře](docs/REPOSITORY_STRUCTURE.md) odlišuje aplikaci od starších souborů.
+
+## Vydání
+
+[GitHub Actions](.github/workflows/deploy.yml) sestaví větev pull requestu a spustí kontroly. Na GitHub Pages se dostane jen ověřený výstup `production-dist/` z větve `main`. Sloučení do `main` spustí nasazení na vlastní doménu. Před sloučením zkontrolujte obsah, práva k médiím, výsledky testů a souhlas s publikací.
+
+Statické HTML v kořeni a složky `archive/` a `tym-trampolin-editorial/` dokumentují dřívější verze. Sestavení přebírá jen chybějící historické soubory z povolených umístění. Stránky, články, metadata, PDF, přesměrování a sitemapu vytváří nebo dodává hlavní aplikace.
