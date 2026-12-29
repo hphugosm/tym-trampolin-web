@@ -178,6 +178,33 @@ main:focus { outline: 0; box-shadow: none }
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }
 html[data-effects="reduced"] *,html[data-effects="reduced"] *::before,html[data-effects="reduced"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+/* System palettes erase ordinary background fills. Leave text and controls
+   in system colours, and make selected states recognisable by shape as well. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px }
+  .menu-switch i::before, .menu-switch i::after {
+    height: 0;
+    border-top: 2px solid ButtonText;
+  }
+  .wordmark img { forced-color-adjust: none; background: white }
+  .button, .contact-link { border: 1px solid LinkText }
+  .text-link, .masthead a[aria-current], .masthead nav a.active,
+  button[aria-pressed=true], button[aria-selected=true] {
+    text-decoration: underline;
+    text-decoration-thickness: .12em;
+    text-underline-offset: .2em;
+  }
+  .effect-toggle[aria-pressed=true]::before { border: .38rem solid ButtonText }
+  .skip-link:focus { background: Canvas; border: 2px solid LinkText }
+  .leap-plate { forced-color-adjust: none; background: var(--paper) }
+  .shake-chart .shake-bar-track { border: 1px solid CanvasText }
+  .shake-chart .shake-bar, .shake-reading-progress span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .shake-timer .shake-ring { stroke: CanvasText }
+  .shake-timer .shake-ring-track { stroke: GrayText }
+}
 @media print {
   :root { --paper:white; --gutter:0 }
   .masthead nav,.languages,.site-footer,.menu-switch,.skip-link { display:none !important }

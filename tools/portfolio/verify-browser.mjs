@@ -616,6 +616,34 @@ async function noJS(){
   }
 }
 
+async function contrast(){
+  for (const colorScheme of ["dark","light"]) {
+    const p=await opened(390,{forcedColors:"active",colorScheme});
+    await goto(p,"/");
+    assert(await p.evaluate(()=>matchMedia("(forced-colors: active)").matches));
+    const lines=await p.locator(".menu-switch i").evaluate(el=>
+      ["::before","::after"].map(part=>parseFloat(getComputedStyle(el,part).borderTopWidth)));
+    assert(lines.every(width=>width>=2),"menu icon against the system background");
+    await goto(p,"/projects/clearmessage/");
+    const choices=p.locator(".choices button");
+    await choices.nth(1).press("Enter");
+    await focusIs(p,'.choices button[aria-pressed="true"]');
+    assert(await choices.nth(1).evaluate(el=>getComputedStyle(el).textDecorationLine.includes("underline")));
+    await choices.first().press("Enter");
+    const keys=await p.locator(".scenario:not([hidden]) .key b").evaluateAll(items=>items.map(el=>{
+      const s=getComputedStyle(el,"::before");
+      return [s.backgroundColor,s.backgroundImage,s.borderWidth].join(" ");
+    }));
+    assert.equal(new Set(keys).size,3,"distinct matrix patterns");
+    await goto(p,"/results/energy-olympiad-2026/");
+    const marks=p.locator(".ranks .marks i");
+    assert.equal(await p.locator("#online .marks i").count(),384);
+    assert.equal(await p.locator("#final .marks i").count(),26);
+    assert(await marks.first().evaluate(el=>getComputedStyle(el).backgroundColor!==getComputedStyle(document.body).backgroundColor));
+    await p.context().close();
+  }
+}
+
 async function finance(){
   const p=await opened(1280);
   // App-side fixture, separate from the network restriction on the context.
@@ -741,7 +769,10 @@ try{
     await test("Offline newsletter and analytics mocks · "+lang,()=>offlineForms(lang));
   }
   await test("Games, keyboard, blocked storage and motion preferences",legacyGames);
-  if(engine==="chromium") await test("Offline game service worker",offlineGame);
+  if(engine==="chromium"){
+    await test("Offline game service worker",offlineGame);
+    await test("High contrast menus, rankings and matrix",contrast);
+  }
   await test("Reading without JavaScript",noJS);
   await test("Administrative gates without credentials",admin);
   await test("Finance dialogs with an isolated ledger",finance);

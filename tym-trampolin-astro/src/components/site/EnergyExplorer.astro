@@ -178,4 +178,10 @@ small {display:block;font-weight:450;font-size:.8rem;color:var(--muted);white-sp
  .map-info select{margin-bottom:1rem}
  .metric {font-size:clamp(2rem,10.6vw,2.5rem)}
 }
+/* Treat the map and its key as a single colour scale. The full value table,
+   controls and selected-region text follow the user's system palette. */
+@media (forced-colors: active) {
+  .energy-map, .swatches { forced-color-adjust: none; background: #eef2fb }
+  .swatches { outline: 1px solid CanvasText }
+}
 </style>

@@ -136,4 +136,17 @@ const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? ki
 .bar i{display:block;width:var(--value);background:var(--blue);height:1.25rem}
 .bar+.bar i{background:#242635}
 @media(max-width:40rem){.matrix{grid-template-columns:repeat(11,1fr)}.bar > div:first-child{font-size:.88rem}}
+@media (forced-colors: active) {
+  .matrix i, .key b::before, .bar i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .matrix [data-category="1"], .key [data-category="1"]::before {
+    border-color: CanvasText;
+    background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 6px);
+  }
+  .matrix [data-category="2"], .key [data-category="2"]::before { border-color: CanvasText }
+  .bar > div + div { border: 1px solid CanvasText }
+  .bar + .bar i { background: CanvasText }
+}
 </style>
