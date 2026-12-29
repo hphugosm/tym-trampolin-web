@@ -2,17 +2,25 @@ TÝM TRAMPOLÍN   /   PODKLADY PRO MÉDIA   /   29. 12. 2026
 We take leaps.
 https://tymtrampolin.cz/cs/   •   team@tymtrampolin.cz
 
-Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Dnes má tým čtyři členy. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi.
+Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Čtyři členové týmu dnes studují v Praze a Děčíně. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi.
 
 ČLENOVÉ
 Hugo Kubíček · Vedoucí týmu
-Hugo zveřejnil kód EnergoMapy a migračního atlasu z Děčína. S vlastním prototypem ClearMessage získal druhé místo na EVOHACKS.
+Hugo vytvořil EnergoMapu a YEZAM, laboratoř pro rozpoznávání hudby v nahrávce. S klasifikátorem zpráv ClearMessage získal druhé místo na EVOHACKS.
+https://tymtrampolin.cz/cs/tym/hugo-kubicek/
 Daniel Voženílek · Člen týmu
-Daniel si s Hugem vyzkoušel programování s pomocí AI při tvorbě prvního webu pro podporovatele. Společně reprezentovali tým ve finále DemocraTIConu v Olomouci.
+Daniel s Hugem vytvořil pomocí AI první web pro podporovatele. Společně představili dvě videa ve finále DemocraTIConu a přihlásili se do Tour de App.
+https://tymtrampolin.cz/cs/tym/daniel-vozenilek/
 Vojtěch Čakrt · Člen týmu
 Vojtěch patří k trojici, která založila Tým Trampolín na Gymnáziu Amazon. Škola ho spolu s Hugem a Danielem uvádí na soupisce DemocraTIConu.
-Honza Smrz · Člen týmu
-Honza je čtvrtým členem Týmu Trampolín.
+https://tymtrampolin.cz/cs/tym/vojtech-cakrt/
+Honza Smrž · Člen týmu
+Jan „Honza“ Smrž učí děti v Technickém klubu ČVUT v Děčíně programovat, stavět roboty a pracovat s 3D tiskem. V roce 2026 se tam s Hugem zúčastnil hackathonu ML/AI.
+https://tymtrampolin.cz/cs/tym/honza-smrz/
+V roce 2024 vyhrál Honza hackathon s Robinem Jánosem Morvaiem. V roce 2026 se na akci vrátil s Hugem. U této dvojice umístění neuvádíme.
+https://czv.cvut.cz/b86f231a-1536-4f68-8af4-a78235e56fed-ovladame-roboty-2/
+https://polar.cz/zpravy/ostrava/ostrava-poruba/11000050804/deti-z-porubskych-zs-stavely-porubu-z-lega-chtely-by-parky-a-kolotoce
+https://www.ksi.fjfi.cvut.cz/informacni-deska/hackathon-mlai-2024-zna-sve-viteze
 
 SOUTĚŽE
 2026-11-13 · Energetická olympiáda · Celostátní finále · FEL ČVUT · 19. místo · 26 finalistů · Tým
@@ -44,8 +52,8 @@ Přiřazený výkon · ERÚ · https://github.com/hphugosm/energomapa-cr/blob/94
 
 YEZAM · Listopad 2026
 Laboratoř rozpoznávání hudby ukazuje cestu od zvukové vlny ke shodě i to, proč někdy vyhraje tišší nahrávka.
-Dokumentace YEZAM 1.0 uvádí společné autorství Týmu Trampolín. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Týmový testovací protokol ani kód nejsou veřejné. Cvičení na této stránce používá nová, umělá časová data.
-V týmovém testu se 40 dotazy laboratoř správně odmítla všech 34 vstupů bez očekávané shody. U pěti ze šesti známých úryvků našla nahrávku v popředí i správný posun. V poslední směsi vybrala druhou, tišší nahrávku. Kvůli tomuto případu test neprošel.
+YEZAM je samostatný projekt Huga Kubíčka. Ve verzi 1.0 je uveden název týmu. Hugo potvrdil, že byl jediným studentským autorem. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Kód i protokol testů jsou neveřejné. Cvičení zde používá nová, umělá časová data.
+V Hugově testu se 40 dotazy laboratoř správně odmítla všech 34 vstupů bez očekávané shody. U pěti ze šesti známých úryvků našla nahrávku v popředí i správný posun. V poslední směsi vybrala druhou, tišší nahrávku. Kvůli tomuto případu test neprošel.
 Mezi 34 zápornými příklady bylo 20 generovaných ukázek mimo index, 12 kontrol se šumem, směsmi či přeskupeným zvukem a dva upravené úryvky. Místní testy se simulovaným zkreslením nevypovídají o úspěšnosti v rušné místnosti. Skóre překryvu udává podíl otisků a nelze je číst jako pravděpodobnost správné odpovědi.
 https://tymtrampolin.cz/cs/projekty/yezam/
 Párování vrcholů · A. Wang, ISMIR 2003 · PDF · https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf
@@ -82,7 +90,7 @@ Metal · časové značky zobrazení · https://developer.apple.com/documentatio
 
 Atlas migrace · 23.–24. 10. 2026
 Příchody a odchody obyvatel 354 obcí Ústeckého kraje v průběhu 26 let. Mapa a test předpovědí pro rok 2022.
-Hugo zveřejnil TT-Decin během hackathonu ML/AI pořádaného FJFI ČVUT v Děčíně. Veřejná historie uvádí jeho commity. Z výsledků pořadatele nelze určit všechny spoluautory této práce.
+Podle údajů týmu se Hugo Kubíček a Honza Smrž společně zúčastnili hackathonu ML/AI na ČVUT v Děčíně v roce 2026. Hugo zveřejnil TT-Decin. Rozdělení práce ani umístění dvojice veřejné zdroje nedokládají.
 Veřejná data zahrnují 9 204 záznamů za jednotlivé obce a roky 2000–2025. Složitější modely v historických testech nepřekonávaly jednoduché předpovědi soustavně.
 Součty neukazují, kdo se stěhoval mezi konkrétními obcemi, ani neurčují příčinu odchylky v roce 2022. Zveřejněné zprávy obsahují výstupy. K opakování tréninku chybějí skripty a uložené stavy modelů.
 https://tymtrampolin.cz/cs/projekty/tt-decin/
@@ -116,8 +124,8 @@ https://tymtrampolin.cz/cs/pro-instituce/migrace-2023-2025/
 
 PROBÍHAJÍCÍ SOUTĚŽ
 Tour de App · Ročník 2026/27
-V nominačním kole vývojářské soutěže pro středoškolské týmy připravujeme webovou aplikaci.
-Účast popisuje náš tým. Odkazy dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme.
+Hugo s Danielem připravují webovou aplikaci do nominačního kola vývojářské soutěže pro středoškolské týmy.
+Složení dvojice a dosavadní průběh potvrzuje tým. Veřejné odkazy níže dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme.
 Výsledek našeho týmu zatím není známý.
 https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
 https://www.hackmania.cz/hackathony/tour-de-app-2026-27

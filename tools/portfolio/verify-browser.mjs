@@ -386,6 +386,20 @@ async function projects(locale){
   assert.equal(await p.locator(".documents .doc[download]").count(),5);
   assert.equal(await p.locator('.documents a[download][href="/press/press-kit.zip"]').count(),1);
   assert.equal(await p.locator("#reproduce a[download]").count(),1);
+  // Follow the teacher’s path from the home page to both independent activities.
+  for(const [button,target,selector] of [
+    [".button","democraticon/#explore","#club-title"],
+    [".text-link","energomapa/#lesson","#lesson-title"],
+  ]){
+    await goto(p,paths.home[locale]);
+    await p.locator('.course a[href$="#teaching"]').tap();
+    await p.waitForURL(base+paths.academics[locale]+"#teaching");
+    await visible(p,"#teaching-title");
+    assert.equal(await p.locator('#teaching a[href^="https://"]').count(),3);
+    await p.locator("#teaching "+button).tap();
+    await p.waitForURL(base+paths.projects[locale]+target);
+    await visible(p,selector);
+  }
 }
 
 async function magazine(locale){
@@ -865,11 +879,10 @@ async function members(locale) {
   for (const [i,name] of names.entries()){
     await goto(p,links[locale]+name+"/");
     const print=p.locator("[data-print-profile]");
-    assert.equal(await p.locator(".sample").count(),[3,3,2,0][i]);
-    if(i===3) {
-      assert.equal(await print.count(),0);
-      assert.equal(await p.locator(".project").count(),0);
-      continue;
+    assert.equal(await p.locator(".sample").count(),[3,3,2,3][i]);
+    for(const [project,indices] of [["tt-decin",[0,3]],["tour-de-app",[0,1]],["yezam",[0]]]){
+      const target=paths.projects[locale]+project+"/";
+      assert.equal(await p.locator('.project[href="'+target+'"]').count(),Number(indices.includes(i)));
     }
     await p.evaluate(()=>{window.print=()=>window.printInvoked=true;});
     await print.focus();
@@ -908,7 +921,19 @@ async function members(locale) {
       await scan(p,"member-card-"+locale);
       await turn.click();
       assert.equal(await p.locator(".reverse").isVisible(),false);
+    } else {
+      assert.ok((await p.locator(".profile h1").textContent()).includes("Smrž"));
+      assert.equal(await p.locator('.sample a[href*="hackathon-mlai-2024"]').count(),1);
+      assert.equal(await p.locator('.sample a[href*="czv.cvut.cz/"]').count(),1);
+      assert.equal(await p.locator('.sample a[href*="polar.cz/"]').count(),1);
+      assert.equal(await p.locator('.sample a[href$="/honza-smrz-portfolio/"]').count(),1);
+      await scan(p,"member-honza-"+locale);
     }
+  }
+  for(const [project,indices] of [["tt-decin",[0,3]],["tour-de-app",[0,1]],["yezam",[0]]]){
+    await goto(p,paths.projects[locale]+project+"/");
+    const actual=await p.locator(".people a").evaluateAll(anchors=>anchors.map(a=>a.pathname));
+    assert.deepEqual(actual,indices.map(i=>links[locale]+names[i]+"/"));
   }
   await p.context().close();
 }

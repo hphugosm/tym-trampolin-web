@@ -20,7 +20,9 @@ export type Study = {
   credit: Dual;
   /** Linked credit profiles. Attribution distinguishes authorship from submitting or publishing. */
   people: string[];
-  attribution: "individual" | "team" | "published";
+  /** A teammate may have attended an event without a public code or publishing credit. */
+  attendees?: string[];
+  attribution: "individual" | "pair" | "team" | "published";
   topics: Topic[];
   stack: string[];
   question: Dual;
@@ -81,12 +83,11 @@ const entries: Study[] = [
       "Laboratoř rozpoznávání hudby ukazuje cestu od zvukové vlny ke shodě i to, proč někdy vyhraje tišší nahrávka."),
     status: tr("Lab prototype · 1.0", "Laboratorní prototyp · 1.0"),
     date: tr("November 2026", "Listopad 2026"),
-    credit: tr("Team · Tým Trampolín", "Týmová práce · Tým Trampolín"),
-    attribution: "team", people: [], topics: ["engineering", "education", "creative"],
+    credit: individual, attribution: "individual", people: [hugo], topics: ["engineering", "education", "creative"],
     stack: ["TypeScript", "Web Audio", "IndexedDB"],
-    question: tr("Can we show why an excerpt matches?", "Jak ukázat, proč se úryvek shoduje?"),
-    motivation: tr("Imagine recording two songs playing at once. Finding one of them is a different task from identifying the louder one. We built a lab where a visitor can stop at each step and see what the recogniser is actually counting.",
-      "Představte si, že nahráváte dvě skladby, které hrají zároveň. Poznat jednu z nich je jiný úkol než určit tu hlasitější. V laboratoři se dá každý krok zastavit a prohlédnout si, co algoritmus vlastně počítá."),
+    question: tr("Why does an excerpt match?", "Jak ukázat, proč se úryvek shoduje?"),
+    motivation: tr("Imagine recording two songs playing at once. Finding one of them is a different task from identifying the louder one. Hugo built a lab where a visitor can stop at each step and see what the recogniser is actually counting.",
+      "Představte si, že nahráváte dvě skladby, které hrají zároveň. Poznat jednu z nich je jiný úkol než určit tu hlasitější. V Hugově laboratoři se dá každý krok zastavit a prohlédnout si, co algoritmus vlastně počítá."),
     method: [
       tr("YEZAM converts an excerpt to one channel at 11,025 samples per second. It analyses overlapping windows of 2,048 samples, moving 256 samples at a time. A Hann window softens the edges before each Fourier transform. The resulting spectrogram shows how the frequencies change over time.",
         "YEZAM převede úryvek na jeden kanál s 11 025 vzorky za sekundu. Zpracovává překrývající se úseky po 2 048 vzorcích s posunem o 256 vzorků. Před Fourierovou transformací ztlumí okraje každého úseku Hannovým oknem. Vzniklý spektrogram ukazuje, jak se v čase mění zastoupení frekvencí."),
@@ -95,14 +96,14 @@ const entries: Study[] = [
       tr("A cluster of similar offsets is useful evidence. The recogniser also checks how distinctive the pairs are, how widely they span the excerpt and whether many share a single anchor. When the evidence is weak or ambiguous, it can decline to name a recording.",
         "Shluk podobných posunů podporuje shodu. Rozhoduje také vzácnost dvojic, jejich rozložení v úryvku a to, zda více dvojic nesdílí jediný výchozí vrchol. Při slabých nebo nejednoznačných důkazech může algoritmus odpověď odmítnout."),
     ],
-    finding: tr("In a 40-query team test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.",
-      "V týmovém testu se 40 dotazy laboratoř správně odmítla všech 34 vstupů bez očekávané shody. U pěti ze šesti známých úryvků našla nahrávku v popředí i správný posun. V poslední směsi vybrala druhou, tišší nahrávku. Kvůli tomuto případu test neprošel."),
+    finding: tr("In Hugo’s 40-query test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.",
+      "V Hugově testu se 40 dotazy laboratoř správně odmítla všech 34 vstupů bez očekávané shody. U pěti ze šesti známých úryvků našla nahrávku v popředí i správný posun. V poslední směsi vybrala druhou, tišší nahrávku. Kvůli tomuto případu test neprošel."),
     limit: tr("The 34 negatives were 20 unindexed generated examples, 12 noise, mixture or rearrangement controls and two processed excerpts. These are local results with simulated distortions. They do not measure performance in a crowded room. An overlap score is a fraction of fingerprints, not the probability of a correct answer.",
       "Mezi 34 zápornými příklady bylo 20 generovaných ukázek mimo index, 12 kontrol se šumem, směsmi či přeskupeným zvukem a dva upravené úryvky. Místní testy se simulovaným zkreslením nevypovídají o úspěšnosti v rušné místnosti. Skóre překryvu udává podíl otisků a nelze je číst jako pravděpodobnost správné odpovědi."),
     next: tr("Vary the level of each source in a controlled mix. Report whether the system finds any source, the intended foreground, or neither. Then repeat with a physical microphone.",
       "Ve směsi postupně měnit hlasitost obou zdrojů. Zvlášť vyhodnotit rozpoznání libovolného zdroje, požadovaného popředí a odmítnutí. Pak totéž zopakovat s mikrofonem v místnosti."),
-    role: tr("YEZAM 1.0 credits Tým Trampolín collectively. OpenAI Codex assisted with implementation, tests and documentation. Recognition uses deterministic signal processing. The team’s local test report and source are unpublished. The exercise here uses new, synthetic timing data.",
-      "Dokumentace YEZAM 1.0 uvádí společné autorství Týmu Trampolín. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Týmový testovací protokol ani kód nejsou veřejné. Cvičení na této stránce používá nová, umělá časová data."),
+    role: tr("Hugo Kubíček built YEZAM as an individual project. The 1.0 release carries the team name. Hugo confirmed he was the sole student author. OpenAI Codex helped with implementation, tests and documentation. Recognition uses deterministic signal processing. The code and test log are private. This exercise uses new, synthetic timings.",
+      "YEZAM je samostatný projekt Huga Kubíčka. Ve verzi 1.0 je uveden název týmu. Hugo potvrdil, že byl jediným studentským autorem. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Kód i protokol testů jsou neveřejné. Cvičení zde používá nová, umělá časová data."),
     links: [
       source("https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf", "Landmark matching · A. Wang, ISMIR 2003 · PDF", "Párování vrcholů · A. Wang, ISMIR 2003 · PDF"),
       source("https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API", "Audio processing in a browser · MDN", "Zpracování zvuku v prohlížeči · MDN"),
@@ -215,7 +216,8 @@ const entries: Study[] = [
     summary: tr("Twenty-six years of arrivals and departures in 354 municipalities of the Ústí nad Labem Region. A map and a test of forecasts for 2022.",
       "Příchody a odchody obyvatel 354 obcí Ústeckého kraje v průběhu 26 let. Mapa a test předpovědí pro rok 2022."),
     status: tr("Hackathon study", "Hackathonová studie"), date: tr("23–24 Oct 2026", "23.–24. 10. 2026"),
-    credit: tr("Published by Hugo Kubíček", "Zveřejnil Hugo Kubíček"), attribution: "published", people: [hugo],
+    credit: tr("Hackathon · Hugo Kubíček and Honza Smrž", "Hackathon · Hugo Kubíček a Honza Smrž"),
+    attribution: "published", people: [hugo], attendees: ["Honza Smrž"],
     topics: ["data", "ai"], stack: ["Python", "JavaScript", "GeoJSON", "CSV"],
     question: tr("Would a more complicated model have forecast migration better?", "Předpověděl by složitější model migraci lépe?"),
     motivation: tr("A regional total can mask very different changes in neighbouring towns. The project makes local changes visible and asks how much of 2022 could have been anticipated from earlier years.",
@@ -232,8 +234,8 @@ const entries: Study[] = [
       "Součty neukazují, kdo se stěhoval mezi konkrétními obcemi, ani neurčují příčinu odchylky v roce 2022. Zveřejněné zprávy obsahují výstupy. K opakování tréninku chybějí skripty a uložené stavy modelů."),
     next: tr("Package the training steps and run the same comparison across additional held-out years.",
       "Zveřejnit postup trénování a zopakovat srovnání na dalších předem odložených letech."),
-    role: tr("Hugo published TT-Decin during the FJFI CTU ML/AI hackathon in Děčín. The public history credits his commits. The organiser’s results do not identify the full set of contributors to this repository.",
-      "Hugo zveřejnil TT-Decin během hackathonu ML/AI pořádaného FJFI ČVUT v Děčíně. Veřejná historie uvádí jeho commity. Z výsledků pořadatele nelze určit všechny spoluautory této práce."),
+    role: tr("The team confirms Hugo Kubíček and Honza Smrž entered the 2026 Děčín hackathon together. Hugo published TT-Decin. Public records do not show how they split the work or where they placed.",
+      "Podle údajů týmu se Hugo Kubíček a Honza Smrž společně zúčastnili hackathonu ML/AI na ČVUT v Děčíně v roce 2026. Hugo zveřejnil TT-Decin. Rozdělení práce ani umístění dvojice veřejné zdroje nedokládají."),
     links: [
       source(sources.migration, "Open the map (Czech)", "Otevřít mapu", "demo"),
       source(repo + "TT-Decin", "Code and data", "Kód a data", "repo"),
@@ -318,12 +320,12 @@ export const ongoing: Study[] = [
   {
     id: "tour-de-app",
     title: tr("Tour de App", "Tour de App"),
-    summary: tr("We are building a web app in the qualifying round of a competition for secondary school teams.",
-      "V nominačním kole vývojářské soutěže pro středoškolské týmy připravujeme webovou aplikaci."),
+    summary: tr("Hugo and Daniel are building a web app in the qualifying round of a competition for secondary school teams.",
+      "Hugo s Danielem připravují webovou aplikaci do nominačního kola vývojářské soutěže pro středoškolské týmy."),
     status: tr("Qualifying round", "Nominační kolo"),
     date: tr("2026/27 season", "Ročník 2026/27"),
-    credit: tr("Team entry · Tým Trampolín", "Soutěžní tým · Tým Trampolín"),
-    attribution: "team", people: [], topics: ["engineering"], stack: [],
+    credit: tr("Hugo Kubíček and Daniel Voženílek", "Hugo Kubíček a Daniel Voženílek"),
+    attribution: "pair", people: [hugo, "Daniel Voženílek"], topics: ["engineering"], stack: [],
     question: tr("How far have we got?", "Kam jsme zatím došli?"),
     motivation: tr("In the online round, teams of two or three students work from a common brief. The organisers offer material on version control, containers and the two sides of a web app, the browser and the server.",
       "V online kole vyvíjejí dvoučlenné nebo tříčlenné týmy webovou aplikaci podle zadání. Pořadatel nabízí materiály k verzování, kontejnerům i vývoji v prohlížeči a na serveru."),
@@ -334,8 +336,8 @@ export const ongoing: Study[] = [
       "Výsledek našeho týmu zatím není známý."),
     next: tr("If we qualify, the next round in February will involve working with a client.",
       "Pokud postoupíme do únorového kola, čeká nás i jednání s klientem."),
-    role: tr("The participation update comes from the team. The links document the competition format and dates. The entry and the division of work remain private during the round.",
-      "Účast popisuje náš tým. Odkazy dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme."),
+    role: tr("The team confirms the pair’s participation and progress. The public sources below describe the competition and its dates. The solution and the division of work remain private during the round.",
+      "Složení dvojice a dosavadní průběh potvrzuje tým. Veřejné odkazy níže dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme."),
     links: [
       source("https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027", "Format and eligibility · GoHigher", "Formát soutěže a účast · GoHigher"),
       source("https://www.hackmania.cz/hackathony/tour-de-app-2026-27", "2026/27 schedule · Hackmania", "Harmonogram ročníku 2026/27 · Hackmania"),

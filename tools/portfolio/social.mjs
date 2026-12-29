@@ -1,5 +1,5 @@
 import {join} from "node:path";
-import {mkdir,copyFile} from "node:fs/promises";
+import {mkdir,copyFile,readFile} from "node:fs/promises";
 import sharp from "sharp";
 import {fieldPath} from "../../tym-trampolin-astro/src/scripts/field.ts";
 import {escape} from "./books.mjs";
@@ -37,11 +37,12 @@ const style=`
 export async function renderCards({catalogue:d,render,tab,root}){
   const out=join(root,"media","og");
   await mkdir(out,{recursive:true});
+  const robot=await readFile(join(root,"../src/assets/images/robot.webp"),"base64");
   const covers={
     default:["portfolio/responsive/island-880.webp","island"],yezam:["portfolio/yezam.webp"],
     "triple-t":["portfolio/triple-t.webp","plate"],"tour-de-app":["portfolio/tour-de-app.webp"],
     "hugo-kubicek":["team-coding.webp"],"daniel-vozenilek":["team-consultation.webp"],
-    "vojtech-cakrt":["dekovna-karticka-1.webp","plate"],
+    "vojtech-cakrt":["dekovna-karticka-1.webp","plate"],"honza-smrz":["data:image/webp;base64,"+robot],
     forecast:["portfolio/migration-print.svg","map"],
     energomapa:["portfolio/solar-print.webp","map"],clearmessage:["portfolio/clear-example.webp","work"],
     democraticon:["team-trio.webp"],"tt-decin":["portfolio/migration-print.svg","map"],
@@ -66,10 +67,10 @@ export async function renderCards({catalogue:d,render,tab,root}){
     for(const {id,title,caption} of entries){
       const cover=covers[id];
       const field=`<svg class="mesh" viewBox="0 0 700 560" fill="none" stroke="#214bea" stroke-width="1.7"><path d="${fieldPath(id==="projects"?2:1)}"/></svg>`;
-      const image=cover?`${cover[1]==="island"?'<div class="sun"></div>':""}<img src="/media/${cover[0]}" class="photo ${cover[1]||""}">`:
+      const image=cover?`${cover[1]==="island"?'<div class="sun"></div>':""}<img src="${cover[0].startsWith("data:")?cover[0]:"/media/"+cover[0]}" class="photo ${cover[1]||""}">`:
         ["blog","shake"].includes(id)?`<div class="clock">30s</div>`:`<div class="disc"></div>${field}`;
       const html=`<div class="card ${id}">
-        <header><div class="lockup"><img src="/brand/tt-symbol.webp">Tým Trampolín</div><span>${t("Prague, CZ","Praha, CZ")} &nbsp; / &nbsp; 2026</span></header>
+        <header><div class="lockup"><img src="/brand/tt-symbol.webp">Tým Trampolín</div><span>${t("Prague & Děčín, CZ","Praha a Děčín, CZ")} &nbsp; / &nbsp; 2026</span></header>
         <div class="opening"><div><div class="topic">${escape(caption)}</div><h1>${title}</h1></div>
         <div class="art ${cover?"":"field"}">${image}</div></div>
         <footer><span>tymtrampolin.cz</span><span>${l.toUpperCase()} &nbsp; / &nbsp; ${id==="default"?t("Portfolio","Portfolio"): "We take leaps."}</span></footer>

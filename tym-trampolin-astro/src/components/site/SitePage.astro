@@ -51,7 +51,7 @@ const schema = {
     citation:[sources.csoData,sources.csoMethods,sources.municipalPanel],
     about:"Ústecký kraj · 2023–2025",
   } : member ? {
-    "@type":"ProfilePage", mainEntity:{ "@type":"Person", name: member.name, memberOf:{"@type":"Organization",name:"Tým Trampolín"} },
+    "@type":"ProfilePage", mainEntity:{ "@type":"Person", name: member.name, alternateName: member.fullName, sameAs: member.portfolio, memberOf:{"@type":"Organization",name:"Tým Trampolín"} },
   } : { "@type":"WebPage", name:title }),
 };
 ---

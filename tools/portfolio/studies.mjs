@@ -78,8 +78,8 @@ export function studyPages(data,l,t,page,title) {
         "Do editoru putují snímky JPEG. Přímý výstup přes Metal pracuje s texturou. Zápis do plátna prohlížeče, předání textury a rozsvícení projekční plochy jsou různé okamžiky."),
     ] : p.method.map(para=>para[l]);
     const role=p.id==="yezam"?t(
-      "YEZAM 1.0 credits Tým Trampolín. Codex assisted with development, testing and documentation. The test log and code are unpublished. The web exercise uses new synthetic data.",
-      "YEZAM 1.0 uvádí jako autora Tým Trampolín. S vývojem, testy a dokumentací pomáhal Codex. Protokol ani kód nejsou veřejné. Cvičení na webu používá nová umělá data."
+      "Hugo Kubíček confirms YEZAM was his individual project. Codex assisted with development, testing and documentation. The code and log are private. The exercise uses synthetic data.",
+      "Hugo Kubíček potvrdil, že YEZAM byl jeho samostatný projekt. S vývojem, testy a dokumentací pomáhal Codex. Protokol ani kód nejsou veřejné. Cvičení používá umělá data."
     ):p.role[l];
     const text=contents+title(escape(p.date[l])+" &nbsp; / &nbsp; "+escape(p.status[l]),escape(p.title[l]),escape(p.question[l]))+`
       <figure class="figure-block">

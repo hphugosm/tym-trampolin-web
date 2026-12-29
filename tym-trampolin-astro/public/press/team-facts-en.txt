@@ -2,17 +2,25 @@ TÝM TRAMPOLÍN   /   PRESS FACTS   /   29. 12. 2026
 We take leaps.
 https://tymtrampolin.cz/   •   team@tymtrampolin.cz
 
-Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the team has four members. They build software, analyse public data, design educational materials and experiment with creative technology.
+Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the four members study in Prague and Děčín. They build software, analyse public data, design educational materials and experiment with creative technology.
 
 PEOPLE
 Hugo Kubíček · Team lead
-Hugo published the code for EnergoMapa and the Děčín migration atlas. His own research prototype, ClearMessage, placed second at EVOHACKS.
+Hugo built the EnergoMapa atlas and YEZAM, a lab for identifying music in a recording. His message classifier, ClearMessage, placed second at EVOHACKS.
+https://tymtrampolin.cz/team/hugo-kubicek/
 Daniel Voženílek · Team member
-Daniel and Hugo practised coding with AI by building the team’s first fundraising website. Together they represented the team at the DemocraTICon final in Olomouc.
+Daniel and Hugo used AI to build the team’s first fundraising site, presented two films at the DemocraTICon final and entered Tour de App together.
+https://tymtrampolin.cz/team/daniel-vozenilek/
 Vojtěch Čakrt · Team member
 Vojtěch was one of the three students who formed Tým Trampolín at Gymnázium Amazon. The school lists him alongside Hugo and Daniel on the DemocraTICon roster.
-Honza Smrz · Team member
-Honza is the fourth member of Tým Trampolín.
+https://tymtrampolin.cz/team/vojtech-cakrt/
+Honza Smrž · Team member
+Jan “Honza” Smrž teaches programming, robotics and 3D printing to schoolchildren at the CTU technical club in Děčín. He and Hugo took part in the 2026 ML/AI hackathon there.
+https://tymtrampolin.cz/team/honza-smrz/
+At the 2024 hackathon Honza won first place with Robin János Morvai. He returned with Hugo in 2026. No placement is claimed for that pair.
+https://czv.cvut.cz/b86f231a-1536-4f68-8af4-a78235e56fed-ovladame-roboty-2/
+https://polar.cz/zpravy/ostrava/ostrava-poruba/11000050804/deti-z-porubskych-zs-stavely-porubu-z-lega-chtely-by-parky-a-kolotoce
+https://www.ksi.fjfi.cvut.cz/informacni-deska/hackathon-mlai-2024-zna-sve-viteze
 
 COMPETITIONS
 2026-11-13 · Energy Olympiad · National final · CTU Prague · 19th · 26 finalists · Team
@@ -44,8 +52,8 @@ Solar data · ERÚ · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f3
 
 YEZAM · November 2026
 A music recognition lab that lets you follow a sound from a wave to a match, and see why a quieter recording can win.
-YEZAM 1.0 credits Tým Trampolín collectively. OpenAI Codex assisted with implementation, tests and documentation. Recognition uses deterministic signal processing. The team’s local test report and source are unpublished. The exercise here uses new, synthetic timing data.
-In a 40-query team test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.
+Hugo Kubíček built YEZAM as an individual project. The 1.0 release carries the team name. Hugo confirmed he was the sole student author. OpenAI Codex helped with implementation, tests and documentation. Recognition uses deterministic signal processing. The code and test log are private. This exercise uses new, synthetic timings.
+In Hugo’s 40-query test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.
 The 34 negatives were 20 unindexed generated examples, 12 noise, mixture or rearrangement controls and two processed excerpts. These are local results with simulated distortions. They do not measure performance in a crowded room. An overlap score is a fraction of fingerprints, not the probability of a correct answer.
 https://tymtrampolin.cz/projects/yezam/
 Landmark matching · A. Wang, ISMIR 2003 · PDF · https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf
@@ -82,7 +90,7 @@ Metal · presentation timestamps · https://developer.apple.com/documentation/me
 
 Děčín Migration Atlas · 23–24 Oct 2026
 Twenty-six years of arrivals and departures in 354 municipalities of the Ústí nad Labem Region. A map and a test of forecasts for 2022.
-Hugo published TT-Decin during the FJFI CTU ML/AI hackathon in Děčín. The public history credits his commits. The organiser’s results do not identify the full set of contributors to this repository.
+The team confirms Hugo Kubíček and Honza Smrž entered the 2026 Děčín hackathon together. Hugo published TT-Decin. Public records do not show how they split the work or where they placed.
 The public data contain 9,204 municipality-year records from 2000 to 2025. In historical tests, more complex models did not consistently outperform the simple baselines.
 Counts cannot reveal individual routes between towns or isolate a cause for the 2022 gap. The reports share the outputs, but the training scripts and checkpoints needed to refit the models are absent.
 https://tymtrampolin.cz/projects/tt-decin/
@@ -116,8 +124,8 @@ https://tymtrampolin.cz/academics/migration-2023-2025/
 
 IN PROGRESS
 Tour de App · 2026/27 season
-We are building a web app in the qualifying round of a competition for secondary school teams.
-The participation update comes from the team. The links document the competition format and dates. The entry and the division of work remain private during the round.
+Hugo and Daniel are building a web app in the qualifying round of a competition for secondary school teams.
+The team confirms the pair’s participation and progress. The public sources below describe the competition and its dates. The solution and the division of work remain private during the round.
 Our result is still open.
 https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
 https://www.hackmania.cz/hackathony/tour-de-app-2026-27

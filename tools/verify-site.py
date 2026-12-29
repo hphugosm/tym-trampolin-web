@@ -172,13 +172,22 @@ def check_public(page, pair, locale, article):
     assert item['inLanguage'] == locale and item['url'] == ORIGIN + path
     if path.startswith(MEMBERS[locale]):
         assert item['@type'] == 'ProfilePage' and item['mainEntity']['@type'] == 'Person'
+        if path.endswith('/honza-smrz/'):
+            assert item['mainEntity']['name'] == 'Honza Smrž'
+            assert item['mainEntity']['alternateName'] == 'Jan Smrž'
+            assert item['mainEntity']['sameAs'] == 'https://hphugosm.github.io/honza-smrz-portfolio/'
+            assert 'Robin János Morvai' in text and 'Microsoft MakeCode' in text
     if path.startswith(PATHS['projects'][locale]) and path != PATHS['projects'][locale]:
         assert item['@type'] == 'CreativeWork' and item['name']
-        if path.endswith(('/nokitchen/', '/silent-night/', '/democraticon/', '/yezam/', '/triple-t/', '/tour-de-app/')):
+        if path.endswith(('/nokitchen/', '/silent-night/', '/democraticon/', '/triple-t/')):
             assert item['author']['@type'] == 'Organization', f'Incorrect individual attribution: {path}'
         if path.endswith('/tt-decin/'):
             assert 'publisher' in item and 'author' not in item
-        if path.endswith(('/clearmessage/', '/energomapa/')):
+            assert [person['name'] for person in item['publisher']] == ['Hugo Kubíček']
+            assert 'Honza Smrž' in text
+        if path.endswith('/tour-de-app/'):
+            assert [person['name'] for person in item['author']] == ['Hugo Kubíček', 'Daniel Voženílek']
+        if path.endswith(('/clearmessage/', '/energomapa/', '/yezam/')):
             assert [author['name'] for author in item['author']] == ['Hugo Kubíček']
         assert not re.search(r'e-shop|e‑shop|analytický systém|analytics pipeline', text, re.I), path
     if article:

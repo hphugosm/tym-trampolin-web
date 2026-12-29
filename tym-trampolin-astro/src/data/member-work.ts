@@ -93,6 +93,32 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
         context:[sources.ceremony,t("School report on the final","Školní zpráva z finále")],
       },
     ];
+    case "honza-smrz": return [
+      {
+        date:t("Spring 2026","Jaro 2026"),project:t("CTU · Robotics","ČVUT · Robotika"),
+        title:t("Programming a moving robot","Od programu k pohybu robota"),
+        text:t("Honza was one of four instructors on CTU’s Ovládáme roboty 2 course. The class introduced programming to lower secondary pupils using robot kits and Microsoft MakeCode.",
+          "Honza patřil ke čtyřem lektorům kroužku Ovládáme roboty 2 na ČVUT. Žáci druhého stupně se učili základům programování na robotických stavebnicích s využitím prostředí Microsoft MakeCode."),
+        href:sources.robotics,label:t("Course and instructors · CTU","Kroužek a lektoři · ČVUT"),
+        context:[sources.instructor,t("Teaching · Gymnázium Děčín","O lektorství · Gymnázium Děčín")],
+      },
+      {
+        date:t("September 2025","Září 2025"),project:"Build the Change",
+        title:t("What would you build in your neighbourhood?","Co byste postavili ve své čtvrti?"),
+        text:t("At a free workshop in Ostrava, children from three schools built proposals for their district from toy bricks. Their ideas included a recycling theme park. Honza, one of the instructors, explained on local TV how the workshop gave children a say.",
+          "Na bezplatné dílně v Ostravě-Porubě stavěly děti ze tří škol z kostek návrhy pro svou čtvrť. Vymyslely třeba recyklační zábavní park. Honza jako lektor v reportáži vysvětluje, jak dílna dává dětem prostor říct, co jim ve městě chybí."),
+        href:sources.workshop,label:t("Workshop report · POLAR","Reportáž z dílny · POLAR"),
+        context:[sources.honza,t("Honza’s portfolio · Czech","Honzovo osobní portfolio")],
+      },
+      {
+        date:t("11–12 October 2024","11.–12. října 2024"),project:"ML/AI · Děčín",
+        title:t("Can energy use identify a building?","Co prozradí spotřeba o budově?"),
+        text:t("Honza and Robin János Morvai had 22 hours to infer the type of a building from its energy consumption and present their solution. They won first place as Robin & Honza, before Tým Trampolín was formed.",
+          "Honza a Robin János Morvai měli 22 hodin na to, aby ze spotřeby energie poznali typ budovy a představili řešení. Pod názvem Robin & Honza získali první místo. Tým Trampolín tehdy ještě neexistoval."),
+        href:sources.ml2024,label:t("Task 5 and results · CTU","Úloha 5 a výsledky · ČVUT"),
+        context:[sources.school2024,t("School report · Gymnázium Děčín","Školní zpráva · Gymnázium Děčín")],
+      },
+    ];
     default: return [];
   }
 }

@@ -14,10 +14,13 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
       "TÝM TRAMPOLÍN   /   "+t("PRESS FACTS","PODKLADY PRO MÉDIA")+"   /   29. 12. 2026",
       "We take leaps.",
       t("https://tymtrampolin.cz/","https://tymtrampolin.cz/cs/")+"   •   "+d.contact.email,"",
-      t("Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the team has four members. They build software, analyse public data, design educational materials and experiment with creative technology.",
-        "Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Dnes má tým čtyři členy. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi."),
+      t("Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the four members study in Prague and Děčín. They build software, analyse public data, design educational materials and experiment with creative technology.",
+        "Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Čtyři členové týmu dnes studují v Praze a Děčíně. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi."),
       "",t("PEOPLE","ČLENOVÉ"),
-      ...d.team.map(m=>m.name+" · "+m.role[l]+"\n"+m.bio[l]),
+      ...d.team.map(m=>m.name+" · "+m.role[l]+"\n"+m.bio[l]+"\n"+"https://tymtrampolin.cz/"+t("team/","cs/tym/")+m.id+"/"),
+      t("At the 2024 hackathon Honza won first place with Robin János Morvai. He returned with Hugo in 2026. No placement is claimed for that pair.",
+        "V roce 2024 vyhrál Honza hackathon s Robinem Jánosem Morvaiem. V roce 2026 se na akci vrátil s Hugem. U této dvojice umístění neuvádíme."),
+      d.sources.robotics,d.sources.workshop,d.sources.ml2024,
       "",t("COMPETITIONS","SOUTĚŽE"),
       ...d.results.map(r=>[r.date,r.event[l],r.round[l],r.value[l]+(l==="cs"?" místo":""),r.scope[l],r.kind[l]].join(" · ")+"\n"+r.href),
       "",t("410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The public calculator documents an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.",
@@ -56,7 +59,7 @@ All ten documents are A4 PDFs with selectable text, linked sources and QR codes 
 • team-facts — plain-text summaries, credits and public links.
 • partner-onepager.pdf — the Czech team profile at its historical filename.
 
-Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. Attribute ClearMessage and its EVOHACKS placement to Hugo Kubíček. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements. The team reports the YEZAM and Triple T test results. The illustrations in those two studies were created for the portfolio. The team has no published Tour de App result.
+Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. Attribute ClearMessage and its EVOHACKS placement to Hugo Kubíček. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements. YEZAM is Hugo’s individual project. The YEZAM and Triple T test results come from unpublished logs. The illustrations in those two studies were created for the portfolio. Hugo and Daniel are taking part in Tour de App. Their result is pending.
 
 Logo.png is the supplied original. Logo-web.webp is its approved transparent web export. The SVG files use the same raster mask. The dark-background version includes a white field. The geometric mark stays unchanged. Contact the team before reusing the logo or requesting other media. No client footage or standalone portrait collection is included. Screenshots identify the published projects. Their inclusion grants no general reuse rights. Font licenses are enclosed.
 
@@ -72,7 +75,7 @@ Všech deset dokumentů je ve formátu A4 s označitelným textem, odkazy a QR k
 • team-facts — stručné údaje pro redakce, autorství a veřejné odkazy.
 • partner-onepager.pdf — český profil týmu pod původním názvem.
 
-Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. Projekt ClearMessage a umístění na EVOHACKS připisujte Hugovi Kubíčkovi. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny. Výsledky testů YEZAM a Triple T uvádí tým. Ilustrace k těmto dvěma studiím vznikly pro portfolio. U Tour de App zatím není zveřejněný výsledek týmu.
+Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. Projekt ClearMessage a umístění na EVOHACKS připisujte Hugovi Kubíčkovi. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny. YEZAM je samostatný projekt Huga Kubíčka. Výsledky testů YEZAM a Triple T vycházejí z neveřejných protokolů. Ilustrace k těmto dvěma studiím vznikly pro portfolio. Tour de App se účastní Hugo a Daniel. Výsledek dosud není znám.
 
 Logo.png je dodaný originál. Logo-web.webp je schválený průhledný export. Soubory SVG obsahují stejnou rastrovou masku. Varianta pro tmavé pozadí má bílý podklad. Geometrie znaku se nemění. Před dalším použitím loga nebo při zájmu o jiné materiály kontaktujte tým. Balíček neobsahuje klientská videa ani samostatnou sadu portrétů. Snímky obrazovky ilustrují zveřejněné projekty. Zařazení do balíčku neuděluje obecné oprávnění k dalšímu užití. Licence písem jsou přiložené.
 `;

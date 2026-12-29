@@ -5,6 +5,7 @@ import { members, tr } from "../../data/evidence";
 import { workSamples } from "../../data/member-work";
 import { getStudy } from "../../data/portfolio";
 import { contact } from "../../data/site";
+import robot from "../../assets/images/robot.webp";
 import atWork from "../../assets/images/gallery/finale-07.jpg";
 import onStage from "../../assets/images/gallery/finale-02.jpg";
 import cardFront from "../../assets/images/gallery/finale-14.jpg";
@@ -20,7 +21,9 @@ const founding = m.id === "vojtech-cakrt";
 const [first,...rest]=m.name.split(" ");
 const samples=workSamples(m.id,l);
 const url=new URL(memberPath(l,m.id),Astro.site);
-const photos:Record<string,{src:ImageMetadata;alt:ReturnType<typeof tr>;caption:ReturnType<typeof tr>}>={
+const illustrations:Record<string,{src:ImageMetadata;alt:ReturnType<typeof tr>;caption:ReturnType<typeof tr>}>={
+  "honza-smrz":{src:robot,alt:tr("A little blue robot with two wheels and two sensors following a dark line","Modrý robot se dvěma koly a dvojicí snímačů sleduje tmavou čáru"),
+    caption:tr("Teaching robot · Illustration for this portfolio","Výukový robot · Ilustrace pro toto portfolio")},
   "hugo-kubicek":{src:atWork,alt:tr("Two students working together with a laptop and paper notes","Dvojice studentů pracuje s notebookem a poznámkami na papíře"),
     caption:tr("At the work table · Olomouc, April 2026","U pracovního stolu · Olomouc, duben 2026")},
   "daniel-vozenilek":{src:onStage,alt:tr("Two students presenting a video to the judges at DemocraTICon","Dvojice studentů ukazuje porotě na DemocraTIConu své video"),
@@ -28,10 +31,13 @@ const photos:Record<string,{src:ImageMetadata;alt:ReturnType<typeof tr>;caption:
   "vojtech-cakrt":{src:cardFront,alt:tr("A red team card with three portraits and signatures","Červená týmová kartička s trojicí portrétů a podpisy"),
     caption:tr("Thank-you card for supporters · 2026","Poděkování podporovatelům · 2026")},
 };
-const photo=photos[m.id];
+const photo=illustrations[m.id];
 const participation:Record<string,string> = {
   nokitchen:cs?"Podání projektu":"Submission", "silent-night":cs?"Vydání":"Publication",
-  "tt-decin":cs?"Zveřejnění kódu":"Published code", democraticon:founding?(cs?"Pražská soupiska":"Prague roster"):(cs?"Finálová dvojice":"Finalist pair"),
+  "tt-decin":hugo?(cs?"Zveřejnění kódu":"Published code"):(cs?"Účast na hackathonu":"Hackathon participant"),
+  "tour-de-app":cs?"Společná účast":"Joint entry",
+  yezam:cs?"Samostatný projekt":"Individual project",
+  democraticon:founding?(cs?"Pražská soupiska":"Prague roster"):(cs?"Finálová dvojice":"Finalist pair"),
   "triple-t":cs?"Vývoj s pomocí AI":"AI-assisted development",
   energomapa:cs?"Kód a metodika":"Code and methods",
   clearmessage:cs?"Individuální projekt":"Individual project",
@@ -42,7 +48,7 @@ const entries=[
   ...(hugo ? [{title:cs?"Články a cvičení":"Writing and exercises",href:pagePath(l,"blog"),description:"SHAKE · TT Blog"}]:[]),
 ];
 ---
-<article class:list={["wrap","profile",{"with-samples":samples.length}]}>
+<article class="wrap profile">
   <a class="back" href={pagePath(l,"about")+"#team-profiles"}><Arrow dir="left" size={18}/>{cs?"Všichni členové":"All members"}</a>
   <div class="paper-label"><b><img src="/brand/tt-symbol.webp" width="36" height="27" alt=""/>Tým Trampolín</b><span>{cs?"Osobní profil":"Member profile"} · 2026</span></div>
   <header id="mp-personal-title">
@@ -51,13 +57,12 @@ const entries=[
       <h1>{first}{" "}<br/><em class="accent">{rest.join(" ")}</em></h1>
       <p class="lede">{m.bio[l]}</p>
       <div class="actions">
-        {samples.length>0&&<a href="#work-samples" class="button">{cs?"Výběr dokladů":"Selected evidence"} <Arrow dir="down" size={18}/></a>}
-        {samples.length>0&&<button class="text-link print-profile" data-print-profile hidden>{cs?"Vytisknout profil":"Print profile"}
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v8H6zM17 11.5h2"/></svg></button>}
-        {!samples.length&&<a href={pagePath(l,"collaborate")} class="button">{cs?"Napsat týmu":"Contact the team"} <Arrow size={18}/></a>}
+        <a href="#work-samples" class="button">{cs?"Ukázky a zdroje":"Work and sources"} <Arrow dir="down" size={18}/></a>
+        <button class="text-link print-profile" data-print-profile hidden>{cs?"Vytisknout profil":"Print profile"}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v8H6zM17 11.5h2"/></svg></button>
       </div>
     </div>
-    {photo ? <figure>
+    <figure>
       <Image src={photo.src} alt={photo.alt[l]} widths={[480,760,1100,1500]} sizes="(max-width:760px) 90vw, 45vw" format="webp" quality={82} loading="eager" />
       {founding&&<Image class="reverse" src={cardBack} alt={cs?"Poděkování za podporu cesty na finále, podepsané Hugo, Dan a Vojta":"Thanks for supporting the trip to the final, signed Hugo, Dan and Vojta"} widths={[480,760,1100,1500]} sizes="(max-width:760px) 90vw, 45vw" format="webp" quality={82} loading="lazy" hidden/>}
       <figcaption>
@@ -65,13 +70,12 @@ const entries=[
         {founding&&<button type="button" class="under" data-turn-card hidden
           data-back={cs?"Ukázat rub":"Show back"} data-front={cs?"Ukázat líc":"Show front"}>{cs?"Ukázat rub":"Show back"}</button>}
       </figcaption>
-    </figure> : <div class="symbol" aria-hidden="true">
-      <img src="/brand/tt-symbol.webp" width="240" height="240" alt="" />
-    </div>}
+    </figure>
   </header>
-  {samples.length>0 && <section id="work-samples" aria-labelledby="sample-title">
+  <section id="work-samples" aria-labelledby="sample-title">
     <h2 id="sample-title">{hugo ? (cs?"Kód, experiment a článek":"Code, an experiment and an article") :
-      daniel ? (cs?"Od přípravy k finále":"From practice to the final") : (cs?"Začátky týmu":"The original team")}</h2>
+      daniel ? (cs?"Od přípravy k finále":"From practice to the final") : founding ? (cs?"Začátky týmu":"The original team") :
+      (cs?"Výuka a vlastní zkušenosti":"Teaching and problem solving")}</h2>
     <ul>{samples.map(item=><li class="sample">
       <div class="when"><span class="mono">{item.project}</span><small>{item.date}</small></div>
       <h3 class:list={{quote:item.quote}}>{item.title}</h3>
@@ -84,22 +88,22 @@ const entries=[
       </div>
     </li>)}</ul>
     <p class="print-only">{cs?"Profil a zdroje":"Full profile and sources"} · <a href={url.href}>{url.host+url.pathname}</a> <br/>
-      Tým Trampolín · {cs?"Praha, Česko":"Prague, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · 29. 12. 2026</p>
-  </section>}
+      Tým Trampolín · {cs?"Praha a Děčín, Česko":"Prague and Děčín, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · 29. 12. 2026</p>
+  </section>
   <section class="section split" id="member-contribution" aria-labelledby="mp-contribution-title">
     <div id="mp-achievements-title">
-      <h2 id="mp-contribution-title">{entries.length ? (cs?"Práce a účast":"Projects and participation") : (cs?"Členství v týmu":"Team membership")}</h2>
-      {m.source && <p>{m.detail[l]}</p>}
-      {entries.length>0&&<a class="text-link" href={pagePath(l,founding?"gallery":"collaborate")}>{founding ? (cs?"Otevřít fotogalerii":"Open the photo gallery") : (cs?"Napsat týmu":"Contact the team")} <Arrow size={17}/></a>}
+      <h2 id="mp-contribution-title">{cs?"Práce a účast":"Projects and participation"}</h2>
+      <p>{m.detail[l]}</p>
+      <a class="text-link" href={m.portfolio ?? pagePath(l,founding?"gallery":"collaborate")}>
+        {m.portfolio ? (cs?"Honzovo osobní portfolio":"Honza’s portfolio in Czech") :
+          founding ? (cs?"Otevřít fotogalerii":"Open the photo gallery") : (cs?"Napsat týmu":"Contact the team")} <Arrow size={17}/>
+      </a>
     </div>
-    {entries.length ? <ul>
+    <ul>
       {entries.map(item=><li><a href={item.href} class="project">
         <span>{item.title}</span><small>{item.description}</small><Arrow size={22}/>
       </a></li>)}
-    </ul> : <div class="prose">
-      <p>{m.detail[l]}</p>
-      <a class="under" href={pagePath(l,"projects")}>{cs?"Prohlédnout projekty":"Browse the projects"}</a>
-    </div>}
+    </ul>
   </section>
   <a href={memberPath(l,next.id)} class="next"><span class="mono">{cs?"Další člen":"Next member"}</span><span>{next.name}</span><Arrow size={36}/></a>
 </article>
@@ -131,8 +135,6 @@ header .lede {max-width:27em}
 figure img {width:100%;height:auto}
 figcaption {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;color:var(--muted);gap:.25rem .75rem;margin-top:.7rem}
 figcaption button {color:var(--blue);font-size:.92rem;min-height:36px}
-.symbol {background:var(--wash);aspect-ratio:4/3;display:grid;place-items:center}
-.symbol img {width:35%;height:auto}
 #work-samples,.split {border-top:1px solid var(--ink);padding-top:2rem}
 #work-samples {margin-top:clamp(3rem,5.75vw,6.7rem)}
 .split {gap:clamp(1.7rem,6.3vw,7.5rem)}
@@ -183,7 +185,7 @@ a:not(.button):hover {color:var(--blue)}
 @media print{
  @page {size:A4;margin:16mm 17mm}
  :global(body:has(.profile) .masthead) {display:none}
- .back,.next,.symbol,.actions,figure,.with-samples .split,.links .on-screen,.links :global(svg) {display:none}
+ .back,.next,.actions,figure,.split,.links .on-screen,.links :global(svg) {display:none}
  header,.sample,#work-samples ul {display:block}
  article {width:100%}
  .eyebrow {font-size:9pt;color:var(--blue)}

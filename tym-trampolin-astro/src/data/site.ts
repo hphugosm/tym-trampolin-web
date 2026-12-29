@@ -52,7 +52,7 @@ export const ui = {
     playGame: "Play the game",
     gameNote: "The original game interface is in Czech.",
     footer:
-      "Student technology team in Prague. AI, cybersecurity, education, and creative projects.",
+      "Student technology team in Prague and Děčín. AI, cybersecurity, education, and creative projects.",
     newsletter: "Project updates",
     email: "Your email",
     subscribe: "Subscribe",
@@ -99,7 +99,7 @@ export const ui = {
     playGame: "Zahrát si hru",
     gameNote: "Původní rozhraní hry je v češtině.",
     footer:
-      "Studentský technologický tým z Prahy. AI, kyberbezpečnost, vzdělávání a kreativní projekty.",
+      "Studentský technologický tým z Prahy a Děčína. AI, kyberbezpečnost, vzdělávání a kreativní projekty.",
     newsletter: "Novinky z projektů",
     email: "Váš e-mail",
     subscribe: "Odebírat",
@@ -134,7 +134,7 @@ export const pageCopy = {
       title: "About",
       heading: "The people behind the projects",
       description:
-        "Meet Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt and Honza Smrz. Explore their profiles and documented contributions.",
+        "Meet Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt and Honza Smrž. Explore their profiles and documented contributions.",
     },
     journey: {
       title: "Our Journey",
@@ -221,7 +221,7 @@ export const pageCopy = {
       title: "O nás",
       heading: "Lidé za projekty",
       description:
-        "Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt a Honza Smrz. Poznejte členy a jejich podíl na práci týmu.",
+        "Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt a Honza Smrž. Poznejte členy a jejich podíl na práci týmu.",
     },
     journey: {
       title: "Naše cesta",

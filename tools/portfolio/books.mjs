@@ -36,7 +36,7 @@ export function books(data,l) {
       </header>
       <main class="paper-content">${body}</main>
       <footer class="print-footer">
-        <div><small>${t("Prague, Czechia","Praha, Česko")} · 29. 12. 2026</small>${link("mailto:"+contact.email,contact.email)}</div>
+        <div><small>${t("Prague & Děčín, CZ","Praha a Děčín, CZ")} · 29. 12. 2026</small>${link("mailto:"+contact.email,contact.email)}</div>
         <div class="ref"><small>${escape(action)}</small>${link(href,short)}</div>
         ${qr(href,action)}
       </footer>
@@ -44,16 +44,16 @@ export function books(data,l) {
   };
   const title=(kicker,main,lead)=>`<div class="kicker">${kicker}</div><h1>${main}</h1><p class="intro">${lead}</p>`;
   const profileRoles=[
-    t("Team lead. Published EnergoMapa and the Děčín atlas. Built ClearMessage and wrote for SHAKE.","Vede tým. Zveřejnil EnergoMapu a atlas z Děčína. Vytvořil ClearMessage a píše do časopisu SHAKE."),
-    t("Built the team’s first website with Hugo using AI. They competed in the DemocraTICon final.","S Hugem vytvořil pomocí AI první web týmu. Spolu reprezentovali tým ve finále DemocraTIConu."),
+    t("Team lead. Built EnergoMapa, ClearMessage and YEZAM. Published the migration atlas.","Vede tým. Vytvořil EnergoMapu, ClearMessage a YEZAM. Zveřejnil atlas migrace."),
+    t("Built the first team site with Hugo using AI. Competed with him at DemocraTICon and entered Tour de App.","S Hugem vytvořil pomocí AI první web týmu. Společně soutěžili v DemocraTIConu a přihlásili se do Tour de App."),
     t("Founding member listed on the Prague roster for DemocraTICon.","Zakládající člen uvedený na soupisce pražského kola DemocraTIConu."),
-    t("Member of the team. No individual project credit is specified.","Člen týmu. Konkrétní podíl na projektu zatím neuvádíme."),
+    t("Teaches robotics at CTU Děčín. Took part in the 2026 ML/AI hackathon there with Hugo.","Učí děti robotiku na ČVUT v Děčíně. V roce 2026 se tam s Hugem zúčastnil hackathonu ML/AI."),
   ];
   const summary=[
     t("National online round · 384 teams ranked","Online kolo ČR · 384 hodnocených týmů"),t("National final · 26 teams","Celostátní finále · 26 týmů"),
     t("National final · 11 teams","Celostátní finále · 11 týmů"),"Hugo Kubíček",
   ];
-  const profile=page("profile",title(t("Student technology team  /  Prague","Studentský technologický tým  /  Praha"),
+  const profile=page("profile",title(t("Student technology team  /  Prague & Děčín","Studentský technologický tým  /  Praha a Děčín"),
     t("Team Academic <em>Profile</em>","Akademický <em>profil týmu</em>"),
     t("Three students at Anglicko-české gymnázium Amazon formed our team for DemocraTICon in January 2026. Today there are four of us. Our work spans software, experiments with public data and learning materials.",
       "V lednu 2026 jsme na Anglicko-českém gymnáziu Amazon ve třech založili tým pro soutěž DemocraTICon. Dnes jsme čtyři. Vyvíjíme software, testujeme modely na veřejných datech a tvoříme výukové materiály."))+
