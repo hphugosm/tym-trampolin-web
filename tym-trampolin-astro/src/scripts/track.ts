@@ -73,6 +73,8 @@ export function track(
 }
 
 function wire() {
+  // A missing path can contain arbitrary personal text. Keep it out of analytics.
+  if (document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes("noindex")) return;
   window.__ttTrack = track;
   if (!document.body.dataset.pageTracked) {
     document.body.dataset.pageTracked = "1";

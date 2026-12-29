@@ -125,9 +125,21 @@ async function routes() {
     await p.waitForURL(base+target,{waitUntil:"load"});
     assert.equal(p.url(),base+target);
   }
-  await goto(p,"/does-not-exist/",404);
-  assert.equal(await p.locator("h1").innerText(),"Page not found");
-  assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
+  for (const locale of ["en","cs"]){
+    const missing=paths.home[locale]+"does-not-exist/";
+    await p.setViewportSize(viewport(locale==="en"?1440:320));
+    await goto(p,missing,404);
+    assert.equal(p.url(),base+missing);
+    assert.equal(await p.locator("html").getAttribute("lang"),locale);
+    assert.equal(await p.locator("h1").innerText(),locale==="en"?"Page not found":"Stránka nenalezena");
+    assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
+    assert.equal(await p.locator(".actions .text-link:visible").getAttribute("href"),paths.projects[locale]);
+    assert.equal(await p.locator(".lang-link[aria-current]").getAttribute("hreflang"),locale);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&!window.__ttEvents?.length),true);
+    await scan(p,locale+" missing page");
+    await p.locator(".actions .button:visible").click();
+    await p.waitForURL(base+paths.home[locale]);
+  }
 }
 
 async function navigation(locale,width) {

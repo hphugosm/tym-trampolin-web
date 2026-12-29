@@ -3,10 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Navigation from "../Navigation.astro";
 import Footer from "../Footer.astro";
 import { blogAlternates, publishedBlogEntries, type BlogEntry } from "../../data/blog";
-import { pageCopy, ui } from "../../data/site";
+import { pageCopy } from "../../data/site";
 import { members } from "../../data/evidence";
 import { getStudy } from "../../data/portfolio";
-import { pagePath, type Locale, type PageKey } from "../../i18n/routes";
+import { type Locale, type PageKey } from "../../i18n/routes";
 interface Props {
   locale: Locale;
   page: PageKey;
@@ -21,8 +21,7 @@ const copy = pageCopy[locale][page];
 const title = page === "home" ? "Tým Trampolín — We take leaps." :
   (blogEntry?.data.title ?? project?.title[locale] ?? member?.name ?? copy.title) + " — Tým Trampolín";
 const description = blogEntry?.data.description ?? project?.summary[locale] ?? member?.bio[locale] ?? copy.description;
-const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) :
-  page === "missing" ? {en:pagePath("en","missing"),cs:pagePath("cs","missing")} : undefined;
+const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) : undefined;
 const imageId = projectId ?? (blogEntry?.data.presentation === "shake-study" ? "shake" :
   ["academics","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
 const ogImage = `/media/og/${imageId}-${locale}.png`;
@@ -50,15 +49,9 @@ const schema = {
 };
 ---
 <BaseLayout title={title} description={description} ogImage={ogImage} locale={locale}
-  languagePaths={languagePaths} ogType={blogEntry ? "article" : "website"} noindex={page === "missing"}>
+  languagePaths={languagePaths} ogType={blogEntry ? "article" : "website"}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />
   <Navigation slot="navigation" active={page} locale={locale} languagePaths={languagePaths} />
   <slot />
-  {page === "missing" && <div class="page-intro wrap">
-    <p class="eyebrow">404</p><h1>{copy.heading}</h1>
-    <p class="lede">{copy.description}</p>
-    <div class="actions"><a href={pagePath(locale, "home")} class="button">{ui[locale].home}</a>
-    <a class="text-link" href={pagePath(locale,"projects")}>{ui[locale].projects}</a></div>
-  </div>}
   <Footer slot="footer" locale={locale} />
 </BaseLayout>

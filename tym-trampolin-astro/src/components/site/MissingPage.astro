@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { locales, pagePath, pagePaths, type Locale } from "../../i18n/routes";
+import { pageCopy, ui } from "../../data/site";
+import { fieldPath } from "../../scripts/field";
+import Arrow from "./Arrow.astro";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const titles = Object.fromEntries(locales.map(l => [l, pageCopy[l].missing.title + " — Tým Trampolín"]));
+---
+<BaseLayout locale={locale} title={titles[locale]} description={pageCopy[locale].missing.description}
+  languagePaths={pagePaths.missing} noindex>
+  {/* Pages serves a single 404.html for every unknown path. Pick the language
+      locally before painting. Preserve the server's 404 and the typed URL. */}
+  <script slot="head" define:vars={{ titles }}>
+    if (location.pathname.startsWith("/cs/")) {
+      document.documentElement.lang = "cs";
+      document.title = titles.cs;
+    }
+  </script>
+  <Fragment slot="skip">
+    <span data-copy="en">Skip to content</span>
+    <span data-copy="cs">Přejít na obsah</span>
+  </Fragment>
+  <header slot="navigation" class="masthead wrap">
+    {locales.map(l => <a data-copy={l} href={pagePath(l,"home")} class="wordmark">
+      <img src="/brand/tt-symbol-small.webp" alt="" width="112" height="84"/>
+      <span>Tým Trampolín</span>
+    </a>)}
+    <div class="languages" role="group" aria-label="EN / CS">
+      <a href={pagePaths.missing.en} class="lang-link" lang="en" hreflang="en" aria-label="EN · Switch to English">EN</a>
+      <a href={pagePaths.missing.cs} class="lang-link" lang="cs" hreflang="cs" aria-label="CS · Přepnout do češtiny">CS</a>
+    </div>
+  </header>
+  <div class="wrap lost">
+    <div>
+      <p class="eyebrow">404</p>
+      <h1>{locales.map(l => <span data-copy={l}>{pageCopy[l].missing.heading}</span>)}</h1>
+      {locales.map(l => <div data-copy={l}>
+        <p class="lede">{pageCopy[l].missing.description}</p>
+        <div class="actions">
+          <a class="button" href={pagePath(l,"home")}><Arrow dir="left" />{ui[l].home}</a>
+          <a class="text-link" href={pagePath(l,"projects")}>{ui[l].projects}<Arrow dir="right" /></a>
+        </div>
+      </div>)}
+    </div>
+    <svg viewBox="0 0 700 560" aria-hidden="true" fill="none">
+      <circle cx="488" cy="320" r="127" fill="var(--vermilion)"/>
+      <path d={fieldPath(2)} stroke="var(--bright)" stroke-width="1.8" />
+      <path d="M66 158Q248 -85 442 118L602 212" stroke="currentColor" stroke-width="1.7" stroke-dasharray="6 6"/>
+      <path d="m585 216 17-4-4-17" stroke="currentColor" stroke-width="2"/>
+    </svg>
+  </div>
+  <script is:inline>
+    document.querySelector('.languages [hreflang="'+document.documentElement.lang+'"]')?.setAttribute('aria-current','true');
+  </script>
+</BaseLayout>
+<style>
+  :global(html[lang="en"]) [data-copy="cs"], :global(html[lang="cs"]) [data-copy="en"] {display:none}
+  .masthead {justify-content:space-between}
+  .lost {display:grid;grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:var(--gap);padding-block:var(--space)}
+  .lost svg {width:100%;height:auto}
+  h1 {font-size:clamp(2.65rem,6.35vw,6.5rem);margin:.35em 0;hyphens:auto}
+  .lede {max-width:29em;color:var(--muted)}
+  .actions {margin-top:2rem}
+  @media(max-width:48rem) {
+    .lost{grid-template-columns:minmax(0,1fr);padding-block:3rem}
+    .lost svg{width:min(100%,25rem);margin:auto}
+  }
+</style>
