@@ -18,6 +18,7 @@ const oldFiles=await readJSON(join(app,"src/i18n/legacy-files.json"));
 const redirects=await readJSON(join(root,"tym-trampolin-editorial/migration/legacy-routes.json"));
 const slugs=await readJSON(join(app,"src/i18n/blog-slugs.json"));
 const energy=await readJSON(join(app,"src/data/energy.json"));
+const population=await readJSON(join(app,"src/data/solar-population.json"));
 const sitemap=await readFile(join(dist,"sitemap-0.xml"),"utf8");
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 const axe=createRequire(import.meta.url).resolve("axe-core/axe.min.js");
@@ -300,8 +301,42 @@ async function projects(locale){
   await p.locator("#explore summary").tap();
   assert.equal(await p.locator("#explore tbody tr:visible").count(),15);
   await scan(p,"map-table-"+locale);
-  const [csv]=await Promise.all([p.waitForEvent("download"),p.locator('a[download][href$=".csv"]').tap()]);
+  const [csv]=await Promise.all([p.waitForEvent("download"),p.locator('a[download][href$="energy-0.6.1.csv"]').tap()]);
   assert((await readFile(await csv.path())).equals(await readFile(join(dist,"media/portfolio/energy-0.6.1.csv"))));
+  await p.locator(".metric-controls button").nth(3).tap();
+  const mapRange=()=>p.locator("[data-min], [data-max]").allTextContents();
+  const range=await mapRange();
+  for(const [d,denominator] of ["known","all"].entries()){
+    await p.locator(".normalise button").nth(d).tap();
+    assert.deepEqual(await mapRange(),range);
+    for(const [i,row] of energy.figures.entries()){
+      await choice.selectOption(String(i));
+      const residents=population[row.id][denominator];
+      const result=row.stats[1].value*1000/residents;
+      assert(Math.abs(parse(await display.innerText())-result)<0.000501);
+      assert.equal(parse((await p.locator("[data-formula]").innerText()).split("÷")[1]),residents);
+      const params=new URL(p.url()).searchParams;
+      assert.equal(params.get("population"),denominator);
+      assert.equal(params.get("area"),row.id);
+      if(i){
+        const position=Number((await p.locator("[data-comparison]").innerText()).split("·")[1].match(/\d+/)[0]);
+        assert.equal(position,population[row.id][denominator+"Rank"]);
+      }
+    }
+    const leaders=p.locator(".leaders button:visible");
+    assert.deepEqual(await leaders.evaluateAll(els=>els.map(e=>e.dataset.place)),d?
+      ["CZ032","CZ064","CZ031"]:["CZ031","CZ032","CZ064"]);
+    await leaders.first().tap();
+    assert.equal(await choice.inputValue(),d?"4":"3");
+  }
+  await scan(p,"solar-"+locale);
+  await p.locator("#lesson summary").tap();
+  assert.equal(await p.locator("#lesson .math:visible").count(),2);
+  for(const name of ["solar-population.csv","solar-method-"+locale+".pdf"]){
+    const link=p.locator('a[download][href$="'+name+'"]');
+    const [download]=await Promise.all([p.waitForEvent("download"),link.tap()]);
+    assert((await readFile(await download.path())).equals(await readFile(join(dist,await link.getAttribute("href")))));
+  }
   await p.locator(".atlas-hero").tap();
   await visible(p,"#lightbox[open]");
   assert.match(await p.locator("#lb-counter").innerText(),/01\s*\/\s*03/);
@@ -633,6 +668,15 @@ async function experiments(locale) {
   await p.locator("#calculator [data-reset]").tap();
   assert.equal(await price.inputValue(),"150");
   assert.equal(await p.locator('[data-id=F24] [data-lcc]').innerText(),next==="cs"?"235,327":"235.327");
+
+  await goto(p,study("energomapa")+"?area=bad&metric=oops&population=none#explore");
+  assert.equal(await p.locator(".metric-controls button").first().getAttribute("aria-pressed"),"true");
+  await goto(p,study("energomapa")+"?metric=per-person&area=CZ031&population=known&unrelated=secret#explore");
+  await p.locator(".normalise button").last().tap();
+  await p.locator("#explore .share-study button").tap();
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+study("energomapa")+"?metric=per-person&area=CZ031&population=all#explore");
+  await jump(paths.projects[next]+"energomapa/?metric=per-person&area=CZ031&population=all#explore");
+  assert.equal(await p.locator("[data-number]").innerText(),next==="cs"?"0,469":"0.469");
 
   await goto(p,study("yezam")+"?shift=23&sample=other#explore");
   const chosen=()=>p.locator('[name=offset]:checked').inputValue();

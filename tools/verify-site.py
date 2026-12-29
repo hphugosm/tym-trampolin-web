@@ -263,7 +263,7 @@ def check_media():
         expected.update('FONT-LICENSE-' + name + '.txt' for name in ('inter', 'newsreader', 'space-grotesk'))
         for lang in ('cs', 'en'):
             expected.add('team-facts-' + lang + '.txt')
-            for doc in ('team-profile', 'selected-projects', 'achievements'):
+            for doc in ('team-profile', 'selected-projects', 'achievements', 'solar-method'):
                 expected.add(doc + '-' + lang + '.pdf')
         assert set(archive.namelist()) == expected, 'Unexpected or missing material in press kit'
         for file in expected:

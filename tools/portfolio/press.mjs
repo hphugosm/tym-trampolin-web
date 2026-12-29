@@ -20,11 +20,19 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
       ...d.team.map(m=>m.name+" · "+m.role[l]+"\n"+m.bio[l]),
       "",t("COMPETITIONS","SOUTĚŽE"),
       ...d.results.map(r=>[r.date,r.event[l],r.round[l],r.value[l]+(l==="cs"?" místo":""),r.scope[l],r.kind[l]].join(" · ")+"\n"+r.href),
-      "",t("410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The team's report describes an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.",
-        "Do Energetické olympiády se přihlásilo 410 týmů a celkem 1 136 studentů. V online kole je uvedeno 384 hodnocených týmů, ve finále 26. Podle reportáže týmu prošel model ostrova testy na 88 známých scénářích. EnergoMapa vznikla jako samostatný Hugův projekt mezi soutěžními koly."),
-      d.sources.energy,d.sources.island,"",
-      t("SIX PROJECTS AND THEIR SOURCES","ŠEST PROJEKTŮ A JEJICH ZDROJE"),
-      ...d.projects.slice(0,6).map(p=>[p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.limit[l],...p.links.slice(0,2).map(a=>a.href)].join("\n")+"\n"),
+      "",t("410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The public calculator documents an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.",
+        "Do Energetické olympiády se přihlásilo 410 týmů a celkem 1 136 studentů. V online kole je uvedeno 384 hodnocených týmů, ve finále 26. Veřejná kalkulačka popisuje model ostrova v 88 známých scénářích. EnergoMapa vznikla jako samostatný Hugův projekt mezi soutěžními koly."),
+      d.sources.energy,d.sources.island,d.sources.calculator,"",
+      t("EIGHT STUDIES AND THEIR SOURCES","OSM STUDIÍ A JEJICH ZDROJE"),
+      ...d.projects.filter(p=>p.method.length).map(p=>[
+        p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.finding[l],p.limit[l],
+        "https://tymtrampolin.cz/"+t("projects/","cs/projekty/")+p.id+"/",
+        ...p.links.slice(0,3).map(a=>a.label[l]+" · "+a.href)
+      ].join("\n")+"\n"),
+      t("IN PROGRESS","PROBÍHAJÍCÍ SOUTĚŽ"),
+      ...d.projects.filter(p=>p.id==="tour-de-app").map(p=>[
+        p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.limit[l],...p.links.map(a=>a.href)
+      ].join("\n")+"\n"),
       t("For interviews or permission to reuse materials, contact ","O rozhovor nebo souhlas s použitím materiálů požádejte na ")+d.contact.email+".",
     ];
     await writeFile(join(press,"team-facts-"+l+".txt"),lines.join("\n")+"\n");
@@ -34,29 +42,31 @@ https://tymtrampolin.cz/  •  team@tymtrampolin.cz
 
 ENGLISH
 
-All six documents are A4 PDFs with selectable text, linked sources and QR codes for use on paper. Choose the files ending in -en for English and -cs for Czech.
+All eight documents are A4 PDFs with selectable text, linked sources and QR codes for use on paper. Choose the files ending in -en for English and -cs for Czech.
 
 • team-profile — one-page team overview and individual roles.
-• selected-projects — six projects, one study per page.
+• selected-projects — eight projects, one study per page.
 • achievements — two pages of results and sources.
+• solar-method — a short exercise with a separate answer key on page two.
 • team-facts — plain-text summaries, credits and public links.
 • partner-onepager.pdf — the Czech team profile at its historical filename.
 
-Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. Attribute ClearMessage and its EVOHACKS placement to Hugo Kubíček. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements.
+Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. Attribute ClearMessage and its EVOHACKS placement to Hugo Kubíček. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements. The team reports the YEZAM and Triple T test results. The illustrations in those two studies were created for the portfolio. The team has no published Tour de App result.
 
 Logo.png is the supplied original. Logo-web.webp is its approved transparent web export. The SVG files use the same raster mask. The dark-background version includes a white field. The geometric mark stays unchanged. Contact the team before reusing the logo or requesting other media. No client footage or standalone portrait collection is included. Screenshots identify the published projects. Their inclusion grants no general reuse rights. Font licenses are enclosed.
 
 ČEŠTINA
 
-Všech šest dokumentů je ve formátu A4 s označitelným textem, odkazy a QR kódy pro práci s výtiskem. Soubory s koncovkou -cs jsou česky a -en anglicky.
+Všech osm dokumentů je ve formátu A4 s označitelným textem, odkazy a QR kódy pro práci s výtiskem. Soubory s koncovkou -cs jsou česky a -en anglicky.
 
 • team-profile — jednostránkový profil týmu s příspěvky členů.
-• selected-projects — šest projektů, každý na samostatné straně.
+• selected-projects — osm projektů, každý na samostatné straně.
 • achievements — dvě strany výsledků a odkazů na doklady.
+• solar-method — krátký pracovní list, na druhé straně samostatné řešení.
 • team-facts — stručné údaje pro redakce, autorství a veřejné odkazy.
 • partner-onepager.pdf — český profil týmu pod původním názvem.
 
-Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. Projekt ClearMessage a umístění na EVOHACKS připisujte Hugovi Kubíčkovi. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny.
+Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. Projekt ClearMessage a umístění na EVOHACKS připisujte Hugovi Kubíčkovi. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny. Výsledky testů YEZAM a Triple T uvádí tým. Ilustrace k těmto dvěma studiím vznikly pro portfolio. U Tour de App zatím není zveřejněný výsledek týmu.
 
 Logo.png je dodaný originál. Logo-web.webp je schválený průhledný export. Soubory SVG obsahují stejnou rastrovou masku. Varianta pro tmavé pozadí má bílý podklad. Geometrie znaku se nemění. Před dalším použitím loga nebo při zájmu o jiné materiály kontaktujte tým. Balíček neobsahuje klientská videa ani samostatnou sadu portrétů. Snímky obrazovky ilustrují zveřejněné projekty. Zařazení do balíčku neuděluje obecné oprávnění k dalšímu užití. Licence písem jsou přiložené.
 `;

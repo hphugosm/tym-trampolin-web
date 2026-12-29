@@ -1,15 +1,17 @@
 ---
 import energy from "../../data/energy.json";
+import counts from "../../data/solar-population.json";
+import ShareStudy from "./ShareStudy.astro";
 import { tr, energySource } from "../../data/evidence";
 import type { Locale } from "../../i18n/routes";
 import Arrow from "./Arrow.astro";
 interface Props { locale: Locale }
 const { locale: l } = Astro.props;
 const cs = l === "cs";
-const [, ...regions] = energy.figures;
+const metrics = ["yield", "capacity", "charging", "per-person"];
 const english = ["Czechia","Prague","Central Bohemia","South Bohemia","Plzeň","Karlovy Vary","Ústí nad Labem","Liberec","Hradec Králové","Pardubice","Vysočina","South Moravia","Olomouc","Zlín","Moravia-Silesia"];
 const names = cs ? energy.figures.map(area => area.name) : english;
-const layers = [
+const basic = [
   {
     title: tr("Solar yield", "Solární výroba")[l], unit: cs ? "kWh/kWp za rok" : "kWh/kWp per year",
     label: "PVGIS · 2005–2023",
@@ -27,10 +29,28 @@ const layers = [
       "Součet evidovaných veřejných dobíjecích bodů. Stanice může mít několik bodů. Registr neudává, jak často je lidé využívají.")[l],
   },
 ];
+const rateUnit = cs ? "kW na osobu" : "kW per person";
+const date = cs ? "ERÚ · 1. 10. 2026 / obyvatelé 2025" : "ERÚ · 1 Oct 2026 / 2025 population";
+const rates = [
+  {title:cs?"Území s údajem":"Areas with data", unit:rateUnit, label:date,
+   description:cs?"Přiřazený výkon dělíme počtem obyvatel území, pro která máme údaj o výkonu.":"Divide the assigned capacity by the population of areas with a matching capacity record."},
+  {title:cs?"Všichni obyvatelé":"All residents", unit:rateUnit, label:date,
+   description:cs?"Stejný výkon dělíme počtem všech obyvatel. Chybějící údaje o výkonu zůstávají neznámé.":"Divide the same assigned capacity by all residents. Missing capacity records are still unknown."},
+];
+const population = counts as Record<string, {known:number;all:number;knownRank:number|null;allRank:number|null}>;
+const figures=energy.figures.map(area=>{
+  const pop=population[area.id];
+  const installed=area.stats[1];
+  return {...area,pop,stats:[...area.stats,...[pop.known,pop.all].map(n=>({value:installed.value*1000/n,available:installed.available}))]};
+});
+const [, ...regions] = figures;
+const layers=[...basic,...rates];
+const rate = (n:number) => new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:3, maximumFractionDigits:3}).format(n);
+const exact = (n:number) => new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{maximumFractionDigits:5}).format(n);
 const format = (n: number) => new Intl.NumberFormat(cs ? "cs-CZ" : "en-GB",{ maximumFractionDigits:2 }).format(n);
 const paths: Record<string,string> = energy.paths;
 const domains = layers.map((_,i) => {
-  const values = regions.map(r=>r.stats[i].value);
+  const values = i>2 ? regions.flatMap(r=>[r.stats[3].value,r.stats[4].value]) : regions.map(r=>r.stats[i].value);
   return [Math.min(...values),Math.max(...values)];
 });
 const colours = ["#d9e3ff","#b9ccff","#89a8fd","#597eed","#2853c8","#153693","#091d5c"];
@@ -40,6 +60,10 @@ function shade(value: number, i: number) {
 }
 function compare(region: number, layer: number, value: number) {
   if (!region) return cs ? "Souhrn za všech 14 krajů." : "All 14 regions combined.";
+  if(layer>2) {
+    const rank = layer===3 ? figures[region].pop.knownRank : figures[region].pop.allRank;
+    return cs?`Pořadí mezi kraji podle výkonu na osobu · ${rank}. z 14`:`Rank by capacity per resident · ${rank} of 14`;
+  }
   const ratio = value / energy.figures[0].stats[layer].value;
   if (layer === 0) {
     const difference = format(Math.abs(ratio - 1) * 100);
@@ -51,19 +75,29 @@ function compare(region: number, layer: number, value: number) {
   if (layer === 1) return cs ? `${share} % přiřazeného výkonu v Česku.` : `${share}% of the mapped capacity in Czechia.`;
   return cs ? `${share} % evidovaných bodů v Česku.` : `${share}% of all recorded charging points in Czechia.`;
 }
-const data = energy.figures.map((r,j) => ({
+const data = figures.map((r,j) => ({
   id: r.id, name: names[j], layers: r.stats.map(({value,available},i)=> ({
-    value:format(value), comparison:compare(j,i,value), coverage:format(available)+" / "+format(r.count), fill:shade(value,i),
+    value:i>2?rate(value):format(value), comparison:compare(j,i,value), coverage:format(available)+" / "+format(r.count), fill:shade(value,i),
+    formula: i<3 ? "" : `${exact(r.stats[1].value)} MW × 1 000 ÷ ${format(i===3?r.pop.known:r.pop.all)}`,
   })),
 }));
 const selected = 11;
+const leaders=[3,4].map(layer=>regions.slice().sort((a,b)=>b.stats[layer].value-a.stats[layer].value).slice(0,3));
 ---
-<section class="explorer" id="explore" aria-labelledby="map-title" data-energy={JSON.stringify({data, layers, domains:domains.map(r=>r.map(format))})}>
+<section class="explorer" id="explore" aria-labelledby="map-title" data-energy={JSON.stringify({data, layers, metrics, domains:domains.map((r,i)=>r.map(i>2?rate:format))})}>
   <p class="eyebrow">{cs ? "Datová ukázka" : "Interactive data"} · v{energy.version}</p>
   <h2 id="map-title">{cs ? "Srovnání krajů" : "Compare the regions"}</h2>
   <p class="map-guide" hidden>{cs?"Zvolte ukazatel a pak kraj na mapě nebo v seznamu. Celé Česko najdete v seznamu jako první.":"Choose a measure, then select a region on the map or from the list. The first option shows Czechia as a whole."}</p>
   <div class="metric-controls" role="group" aria-label={cs?"Ukazatel":"Indicator"} hidden>
-    {layers.map((layer,i)=><button type="button" aria-pressed={i===0}>{layer.title}</button>)}
+    {basic.map((layer,i)=><button type="button" aria-pressed={i===0}>{layer.title}</button>)}
+    <button type="button" aria-pressed="false">{cs?"FVE na osobu":"Solar per person"}</button>
+  </div>
+  <div class="normalise" hidden>
+    <p>{cs?"Koho započítat do jmenovatele?":"Whose population goes in the denominator?"}</p>
+    <div role="group" aria-label={cs?"Populace":"Population"}>
+      {rates.map((item,k)=><button type="button" aria-pressed={k===0}>{item.title}</button>)}
+    </div>
+    <p class="note">{cs?"Barevná stupnice je pro obě definice stejná.":"Both definitions use the same colour scale."}</p>
   </div>
   <div class="map-body">
     <figure>
@@ -71,6 +105,7 @@ const selected = 11;
         {regions.map((r,i)=><path d={paths[r.id]} fill={data[i+1].layers[0].fill} data-area={i+1}>
           <title>{names[i+1]} · {data[i+1].layers[0].value} {layers[0].unit}</title>
         </path>)}
+        <path class="outline" stroke="white" fill="none" stroke-width="9" pointer-events="none" d={paths[regions[selected-1].id]} />
         <path class="chosen" stroke="#111215" stroke-width="4" fill="none" pointer-events="none" d={paths[regions[selected-1].id]} />
       </svg>
       <figcaption class="legend">
@@ -89,6 +124,7 @@ const selected = 11;
       <p class="mono static-region">{names[selected]} · {layers[0].title}</p>
       <div role="status" aria-atomic="true">
         <span class="sr-only" data-result-name>{names[selected]} · {layers[0].title}</span>
+        <p data-formula hidden></p>
         <strong class="metric" data-number>{data[selected].layers[0].value}</strong>
         <span data-unit>{layers[0].unit}</span>
         <p data-comparison>{data[selected].layers[0].comparison}</p>
@@ -98,8 +134,17 @@ const selected = 11;
       </div>
     </div>
   </div>
-  <p class="note">{cs ? "Odstíny značí rozsah od nejnižší po nejvyšší krajskou hodnotu. Chybějící údaje mají neznámou hodnotu. Celostátní přehled uvádí u solární výroby vážený průměr." :
-    "The colour scale runs from the lowest to highest regional value. Missing records are unknown. The national figure for solar yield is a weighted average."}</p>
+  <div class="leaders" hidden>
+    <h3>{cs?"Tři nejvyšší hodnoty":"The three highest rates"}</h3>
+    {leaders.map((top,index)=><ol>
+      {top.map(r=><li><button type="button" data-place={r.id}>
+        <span>{names[figures.findIndex(a=>a.id===r.id)]}</span>
+        <strong>{rate(r.stats[index+3].value)} {cs?"kW/os.":"kW/person"}</strong>
+      </button></li>)}
+    </ol>)}
+  </div>
+  <p class="note">{cs ? "Stupnice sahá od nejnižší po nejvyšší krajskou hodnotu. U výkonu na osobu zahrnuje obě definice. Chybějící hodnoty považujeme za neznámé." :
+    "The scale runs from the lowest to highest regional value, across both definitions for per-person capacity. Missing values are unknown."}</p>
   <p class="note" data-mpo hidden>
     {cs ? "Součet podrobných řádků MPO za celé Česko je 6 601 dobíjecích bodů. V záhlaví souboru je 6 591. Mapa používá řádky." :
       "The itemised MPO register adds up to 6,601 points nationwide. The file header lists 6,591. We use the itemised records."}
@@ -124,9 +169,11 @@ const selected = 11;
       {" "}<a href={energySource+"docs/charging-methodology.md"}>{cs?"Metoda":"Method"}</a>
     </p>
   </details>
+  <ShareStudy locale={l}/>
   <div class="data-sources">
     <p>{cs?"Odvozeno z dat":"Derived from"} <a href={energySource+"public/data/manifest.json"}>EnergoMapa 0.6.1</a> · {energy.layers.map((m,i)=><><a href={m.source}>{["JRC PVGIS","ERÚ","MPO"][i]}</a> · </>)}{cs?"hranice":"boundaries"} <a href={energySource+"public/data/geo/overview.geojson"}>ČÚZK / RÚIAN</a>.</p>
-    <a class="text-link" href="/media/portfolio/energy-0.6.1.csv" download>{cs?"Stáhnout CSV":"Download CSV"} <Arrow dir="down" size={16}/></a>
+    <div class="downloads"><a class="text-link" href="/media/portfolio/energy-0.6.1.csv" download>{cs?"Ukazatele · CSV":"Indicators · CSV"} <Arrow dir="down" size={16}/></a>
+      <a class="text-link" href="/media/portfolio/solar-population.csv" download>{cs?"Populace · CSV":"Population · CSV"} <Arrow dir="down" size={16}/></a></div>
   </div>
 </section>
 <script>
@@ -135,10 +182,30 @@ const selected = 11;
   if (explorer) initEnergy(explorer);
 </script>
 <style>
+.downloads {display:flex;flex-wrap:wrap;gap:.25rem 1.2rem}
+.normalise {margin-top:1.55rem}
+.normalise p:first-child {font-weight:550}
+.normalise div {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.normalise button {background:white;border:1px solid #939dbb;min-height:44px;font-size:.95rem;font-weight:550;padding:.55rem .92rem}
+.normalise button:is([aria-pressed=true],:hover){background:var(--ink);border-color:var(--ink);color:white}
+[data-formula] {font:500 .93rem/1.6 var(--mono);letter-spacing:-.03em;margin-bottom:.6em}
+.leaders {padding-block:1.4rem;margin-bottom:1.1rem;border-block:1px solid #b2b9cd}
+.leaders h3 {font-size:clamp(1.25rem,1.9vw,2rem);margin-bottom:.55rem}
+.leaders ol {padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;counter-reset:place;list-style:none}
+.leaders button {display:grid;grid-template-columns:auto 1fr;gap:.1rem .75rem;align-items:center;text-align:left;width:100%;height:100%;padding:.9rem 1rem;background:white}
+.leaders button strong {color:var(--blue)}
+.leaders button span,.leaders button strong {overflow-wrap:anywhere}
+.leaders li {min-width:0;counter-increment:place}
+.leaders button::before {content:counter(place);grid-row:span 2;font:italic 500 2rem var(--serif);color:var(--blue)}
+.leaders button:is(:hover,[aria-pressed=true]) {box-shadow:inset 0 0 0 2px var(--blue)}
+.leaders button[aria-pressed=true] span {text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:62rem){.leaders ol {grid-template-columns:minmax(0,1fr)}.leaders button{grid-template-columns:auto 1fr auto;font-size:.92rem;padding:.65rem}}
+@media(max-width:32rem){.leaders button {grid-template-columns:auto 1fr}}
 .explorer {padding:clamp(1.25rem,3.8vw,4rem);background:#eff2fa;color:var(--ink); margin:3rem 0}
 h2 {margin-top:.4em;font-size:clamp(2rem,4vw,4.4rem)}
 .metric-controls {display:flex;flex-wrap:wrap;gap:.45rem;margin:1.75rem 0 .4rem}
 .metric-controls button {font-size:.92rem;font-weight:550;min-height:44px;border-radius:4rem;padding:.65rem 1.12rem;border:1px solid #939dbb}
+.metric-controls button[aria-pressed=true],.normalise button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.2em}
 .metric-controls button:is([aria-pressed=true],:hover){background:var(--blue);border-color:var(--blue);color:white}
 .map-body {display:grid;grid-template-columns: minmax(0,1.8fr) minmax(16rem,1fr);align-items:center;gap:4%;margin:2rem 0}
 .energy-map {width:100%}

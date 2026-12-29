@@ -45,8 +45,8 @@ const entries: Study[] = [
     date: tr("27 Oct – 7 Nov 2026", "27. 10. – 7. 11. 2026"),
     credit: individual, attribution: "individual", people: [hugo], topics: ["data", "engineering"],
     stack: ["Python", "JavaScript", "GeoJSON", "CSV"],
-    question: tr("Where does a good solar resource translate into installed capacity?",
-      "Kde se dobré podmínky pro výrobu ze slunce promítají do instalovaného výkonu?"),
+    question: tr("Do the same regions lead in solar potential and installed capacity?",
+      "Vedou stejné kraje v solárním potenciálu i instalovaném výkonu?"),
     motivation: tr("A sunny region may have few licensed installations. A map of generation alone cannot distinguish weather, investment and gaps in a registry. The atlas lets readers look at those layers separately.",
       "I slunný kraj může mít málo licencovaných elektráren. Ze samotné výroby nepoznáme vliv počasí, investic ani neúplných registrů. V atlasu se proto dají jednotlivé vrstvy prohlížet zvlášť."),
     method: [
@@ -55,8 +55,8 @@ const entries: Study[] = [
       tr("The browser loads map shapes and indicators on demand. It sums reported capacity and weights solar yield by area. Missing values stay missing. Readers can set weights to rank sites.",
         "Prohlížeč načítá geometrii krajů a zvolené metriky až podle potřeby. Výkon sčítá za dostupná území, modelovou solární výrobu váží rozlohou. Chybějící záznamy zůstávají prázdné. V analytickém panelu si čtenář může seřadit lokality podle vlastních vah."),
     ],
-    finding: tr("South Moravia leads in modelled yield per installed kilowatt-peak and recorded solar capacity. The two measures differ in unit, coverage and date.",
-      "V tomto snímku vychází na jižní Moravě nejvyšší modelová roční výroba na jeden kWp i největší součet přiřazeného výkonu fotovoltaických elektráren. Ukazatele mají odlišné jednotky, pokrytí i období."),
+    finding: tr("South Moravia leads in modelled yield per installed kilowatt-peak and recorded solar capacity. They cover different dates and areas. For capacity per resident, the leader depends on which population we count.",
+      "V tomto snímku vychází na jižní Moravě nejvyšší modelová roční výroba na jeden kWp i největší součet přiřazeného výkonu fotovoltaických elektráren. U výkonu na obyvatele ale o prvním místě rozhoduje i to, koho započítáme do jmenovatele."),
     limit: tr("PVGIS estimates the climate at a representative point in each area. It cannot resolve the slope or shading of a specific roof. ERÚ lists licensed capacity. Its absence cannot establish that an area has no solar panels.",
       "PVGIS odhaduje podmínky v reprezentativním bodě území. Sklon ani zastínění konkrétní střechy nezná. Registr ERÚ zachycuje licencovaný výkon. Z chybějícího záznamu nelze vyvodit, že v obci žádné panely nejsou."),
     next: tr("Compare like-for-like snapshots and test how missing registry entries change regional rankings before using the map to screen sites.",
@@ -66,6 +66,8 @@ const entries: Study[] = [
     links: [
       source(sources.atlas, "Open the atlas (Czech)", "Otevřít celý atlas", "demo"),
       source(repo + "energomapa-cr", "Source code", "Zdrojový kód", "repo"),
+      source(energySource + "public/data/metrics/solar_capacity.json", "Solar data · ERÚ", "Přiřazený výkon · ERÚ"),
+      source(energySource + "public/data/territories.json", "Territories and population", "Území a počty obyvatel"),
       source(energySource + "docs/data-model.md", "Data model", "Datový model"),
       source(energySource + "docs/analytics.md", "Methods and scoring", "Metody a výpočet skóre"),
       source(energySource + "docs/verification.md", "Verification and coverage", "Ověření a pokrytí"),
@@ -265,6 +267,7 @@ const entries: Study[] = [
     links: [
       source(sources.kitchen, "Try the planner", "Vyzkoušet plánovač", "demo"),
       source(repo + "nokitchen", "Source code", "Zdrojový kód", "repo"),
+      source(kitchenSource + "docs/decision-results-1.4.1.json", "Decision records · JSON", "Záznamy rozhodnutí · JSON"),
       source(kitchenSource + "docs/data-model.md", "Data model", "Datový model"),
       source(kitchenSource + "docs/results-1.3.1.md", "Scenario results · 1.3.1", "Výsledky scénářů · 1.3.1"),
       source(kitchenSource + "docs/verification-1.4.1.md", "Verification · 1.4.1", "Ověření · 1.4.1"),

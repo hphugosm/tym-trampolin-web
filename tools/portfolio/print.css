@@ -116,3 +116,19 @@ small,.small {font-size:8.85pt;line-height:1.37;color:var(--grey);letter-spacing
 .print-links>div {display:flex;align-items:center;width:50%;gap:3mm}
 .print-links .qr {width:23mm;height:23mm;margin-left:-1.55mm}
 .print-links small {display:block;margin-top:1mm}
+.lesson .context {margin:4.7mm 0 2mm}
+.lesson table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:5mm 0}
+.lesson th,.lesson td {border-bottom:.65pt solid var(--line);padding:2.55mm 1.4mm;text-align:right}
+.lesson thead th {font-size:9.55pt;color:var(--blue);border-block:1pt solid var(--ink)}
+.lesson th:first-child {text-align:left;padding-left:0}
+.lesson .equation {padding:3mm 4mm;background:var(--pale);font:600 13pt/1.26 var(--display);letter-spacing:-.02em;color:var(--blue)}
+.lesson .task {margin-top:5mm;display:grid;grid-template-columns:12mm 1fr;gap:3mm}
+.lesson .task b {font:italic 500 21pt/1 var(--serif);color:var(--blue)}
+.lesson h2 {font-size:15pt;margin-bottom:1.75mm}
+.lesson .write {height:7mm;border-bottom:.65pt solid var(--line)}
+.lesson .source-row {margin-top:5.5mm;font-size:8.8pt;color:var(--grey)}
+.lesson .workings {display:grid;grid-template-columns:1fr 1fr;gap:6mm;background:var(--pale);padding:4.5mm;font-variant-numeric:tabular-nums}
+.lesson .workings p {margin:1.45mm 0}
+.lesson .workings strong {color:var(--blue)}
+.lesson .workings small {display:block;margin-top:3mm}
+.lesson .explain {margin-top:6mm}

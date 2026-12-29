@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import {studyPages} from "./studies.mjs";
+import {worksheet} from "./worksheet.mjs";
 
 export const escape = text=>String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 export const link = (href,label)=>`<a href="${escape(href)}">${escape(label)}</a>`;
@@ -21,6 +22,7 @@ export function books(data,l) {
   const defs={
     profile:t("Team Academic Profile","Akademický profil týmu"),
     study:t("Selected Projects Portfolio","Portfolio vybraných projektů"),
+    lesson:t("Solar capacity · worksheet","Fotovoltaika · pracovní list"),
     evidence:t("Achievements & Evidence","Výsledky a doklady"),
   };
   const page=(name,body,n,pages,href,action)=> {
@@ -125,6 +127,7 @@ export function books(data,l) {
         [s.evo,t("Award and creator","Ocenění a autor"),"EVOHACKS · Devpost"]
       ),2,2,s.democracy,t("DemocraTICon results","Výsledky DemocraTIConu"));
   return [
+    {file:"solar-method",title:defs.lesson,body:worksheet(l,t,page,title,link)},
     {file:"team-profile",title:defs.profile,body:profile},
     {file:"selected-projects",title:defs.study,body:studyPages(data,l,t,page,title)},
     {file:"achievements",title:defs.evidence,body:energy+other},
