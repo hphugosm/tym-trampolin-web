@@ -1,0 +1,1005 @@
+{
+  "schema": 1,
+  "edition": "2026-12-29-v2",
+  "recorded": "2026-12-29",
+  "previous": "2026-12-29-v1",
+  "mode": "retrospective",
+  "change": {
+    "en": "Hugo confirmed that Tým Trampolín was the name used to present his individual ClearMessage entry. This clarification changes the credit only. All calculations are unchanged.",
+    "cs": "Hugo upřesnil, že Tým Trampolín byl značkou pro jeho samostatnou práci na ClearMessage. Změnili jsme pouze formulaci autorství. Výpočty zůstávají stejné."
+  },
+  "production": {
+    "agent": "OpenAI Codex",
+    "review": null,
+    "direction": {
+      "en": "Hugo commissioned this portfolio and confirmed participation in Děčín and Tour de App and his own work on YEZAM. Those statements concern the projects, not approval of this edition.",
+      "cs": "Hugo zadal přípravu portfolia a upřesnil účast v Děčíně a Tour de App i vlastní autorství YEZAM. Tato sdělení se týkají projektů. Schválení tohoto vydání je samostatný krok."
+    },
+    "autonomous": {
+      "en": "OpenAI Codex independently chose and ran the follow-up calculations, wrote the scripts and bilingual case summaries, built the interactive examples and prepared the printed materials. These additions were created for the portfolio after the original work.",
+      "cs": "OpenAI Codex samostatně vybral a provedl navazující výpočty, napsal skripty i dvojjazyčné přehledy, vytvořil interaktivní příklady a připravil tiskové podklady. Tyto části vznikly až pro portfolio po dokončení původních prací."
+    },
+    "illustration": {
+      "en": "The jumping figure, power grid and letter were generated with an image model. Codex constructed the island and teaching robot in 3D. The graphics for YEZAM and Triple T are silent illustrations. None of these images documents a physical installation or a working prototype.",
+      "cs": "Postavu ve skoku, elektrickou síť a dopis vytvořil obrazový model. Ostrov a výukového robota sestavil Codex ve 3D. Grafika k YEZAM a Triple T je původní tichou ilustrací. Tyto obrazy nedokládají skutečnou instalaci ani funkční prototyp."
+    },
+    "verification": {
+      "en": "Codex reran the calculations against the published tables, checked pinned data and reviewed the output in browsers. No external reviewer has signed off on this record. An automated check cannot establish authorship.",
+      "cs": "Codex zopakoval výpočty ze zveřejněných tabulek, ověřil uvedené verze dat a zkontroloval web v prohlížečích. Externí posudek k tomuto záznamu nemáme. Automatická kontrola nemůže prokázat autorství."
+    }
+  },
+  "entries": [
+    {
+      "id": "energomapa",
+      "title": {
+        "en": "EnergoMapa Česka",
+        "cs": "EnergoMapa Česka"
+      },
+      "period": {
+        "en": "27 Oct – 7 Nov 2026",
+        "cs": "27. 10. – 7. 11. 2026"
+      },
+      "basis": "code",
+      "student": {
+        "en": "Hugo Kubíček published the data pipeline, atlas and methods before the Energy Olympiad final. A test flags repeated charging records and keeps the original rows.",
+        "cs": "Hugo Kubíček před finále Energetické olympiády zveřejnil datové zpracování, atlas a metodiku. Test označí opakující se záznamy o dobíjení a zachová původní řádky."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex compared population denominators, traced flagged rows and wrote a worksheet. The case study uses the public snapshot of version 0.6.1.",
+        "cs": "Codex porovnal dva různé počty obyvatel ve jmenovateli, prověřil označené řádky a sestavil pracovní list. Studie vychází z veřejné verze 0.6.1."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/energomapa-cr/commit/86c0c220e49e52f538b1817c3f91537386c2b266",
+          "label": {
+            "en": "October change · 86c0c22",
+            "cs": "Říjnová změna · 86c0c22"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json",
+          "label": {
+            "en": "Solar data · ERÚ",
+            "cs": "Přiřazený výkon · ERÚ"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json",
+          "label": {
+            "en": "Territories and population",
+            "cs": "Území a počty obyvatel"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/tests/test_charging.py#L16-L26",
+          "label": {
+            "en": "Tests",
+            "cs": "Testy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tt-decin",
+      "title": {
+        "en": "Děčín Migration Atlas",
+        "cs": "Atlas migrace"
+      },
+      "period": {
+        "en": "23–24 Oct 2026",
+        "cs": "23.–24. 10. 2026"
+      },
+      "basis": "mixed",
+      "student": {
+        "en": "Hugo confirms entering the Děčín hackathon with Honza Smrž. Hugo published the atlas during the event. The public record does not assign individual model work or a placement.",
+        "cs": "Hugo potvrzuje společnou účast s Honzou Smržem na hackathonu v Děčíně. Hugo během akce zveřejnil atlas. Rozdělení práce na modelech ani soutěžní umístění nejsou doložené."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex checked errors from the published forecasts and designed a separate comparison for 2023–25. The original hackathon models were not retrained.",
+        "cs": "Codex zkontroloval chyby zveřejněných předpovědí a navrhl samostatné srovnání pro roky 2023–2025. Původní soutěžní modely znovu netrénoval."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/RESULTS.md",
+          "label": {
+            "en": "Forecast results",
+            "cs": "Výsledky předpovědi"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/METHODOLOGY.md",
+          "label": {
+            "en": "Method and limitations",
+            "cs": "Metoda a omezení"
+          }
+        },
+        {
+          "href": "https://ksi.fjfi.cvut.cz/udalosti/hackathon-mlai-2026",
+          "label": {
+            "en": "FJFI · hackathon",
+            "cs": "FJFI · hackathon"
+          }
+        },
+        {
+          "href": "https://csu.gov.cz/databaze-demografickych-udaju-za-obce-cr",
+          "label": {
+            "en": "Czech Statistical Office",
+            "cs": "Český statistický úřad"
+          }
+        }
+      ]
+    },
+    {
+      "id": "island",
+      "title": {
+        "en": "Energy Olympiad · island model",
+        "cs": "Energetická olympiáda · model ostrova"
+      },
+      "period": {
+        "en": "Oct – Nov 2026",
+        "cs": "Říjen – listopad 2026"
+      },
+      "basis": "competition",
+      "student": {
+        "en": "Hugo Kubíček and Daniel Voženílek placed first in the national online round and 19th in the final. Their final task involved a separate island power model. Technical roles within the pair are undocumented.",
+        "cs": "Hugo Kubíček a Daniel Voženílek vyhráli celostátní online kolo a skončili devatenáctí ve finále. V něm řešili model napájení ostrova. Rozdělení technických úloh mezi oba studenty není doložené."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex extracted times and two status flags from the public calculator and compared paired cases. The new comparison was never a judged result.",
+        "cs": "Codex z veřejné kalkulačky vybral časy a dva příznaky úspěchu a porovnal párové scénáře. Toto nové srovnání porota nehodnotila."
+      },
+      "references": [
+        {
+          "href": "https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1",
+          "label": {
+            "en": "Online standings · p. 1",
+            "cs": "Online kolo · s. 1"
+          }
+        },
+        {
+          "href": "https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2",
+          "label": {
+            "en": "Final standings · p. 2",
+            "cs": "Finále · s. 2"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d",
+          "label": {
+            "en": "Calculator snapshot",
+            "cs": "Verze kalkulačky"
+          }
+        },
+        {
+          "href": "https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě",
+          "label": {
+            "en": "Hugo’s school report",
+            "cs": "Hugova školní reportáž"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nokitchen",
+      "title": {
+        "en": "NoKitchen",
+        "cs": "NoKitchen"
+      },
+      "period": {
+        "en": "November 2026",
+        "cs": "Listopad 2026"
+      },
+      "basis": "code",
+      "student": {
+        "en": "Hugo submitted the project to EvoHacks 2. Tým Trampolín is credited for the release. A shared account cannot establish who implemented each feature.",
+        "cs": "Hugo projekt přihlásil do EvoHacks 2. Veřejné vydání nese jméno Tým Trampolín. Ze sdíleného účtu nelze přiřadit vývoj jednotlivých funkcí konkrétním lidem."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex compared meal changes and weekly serving counts in a simulation. The households and donations are fictional. No field deployment is documented.",
+        "cs": "Codex porovnal změny jídel a součty porcí za týden v simulaci. Domácnosti i dary jsou smyšlené. Nasazení v praxi není doložené."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json",
+          "label": {
+            "en": "Decision records · JSON",
+            "cs": "Záznamy rozhodnutí · JSON"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/results-1.3.1.md",
+          "label": {
+            "en": "Scenario results · 1.3.1",
+            "cs": "Výsledky scénářů · 1.3.1"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/verification-1.4.1.md",
+          "label": {
+            "en": "Verification · 1.4.1",
+            "cs": "Ověření · 1.4.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent-night",
+      "title": {
+        "en": "Operation: Silent Night",
+        "cs": "Operation: Silent Night"
+      },
+      "period": {
+        "en": "December 2026",
+        "cs": "Prosinec 2026"
+      },
+      "basis": "code",
+      "student": {
+        "en": "The team released the interactive story. Hugo published the builds. The credits do not assign writing, audio or graphics to individual members.",
+        "cs": "Tým vydal interaktivní příběh. Hugo zveřejnil sestavené verze. V titulcích nejsou texty, zvuk ani grafika rozdělené mezi členy."
+      },
+      "assistance": {
+        "en": "The story uses synthetic voices and generated imagery. The route and its counters are fictional.",
+        "cs": "V příběhu zaznívají syntetické hlasy a objevují se generované obrazy. Trasa a počítadla jsou součástí fikce."
+      },
+      "addition": {
+        "en": "Codex compared the same flight plan under two versions of the IANA time zone rules. A place in the search index does not count as a stop.",
+        "cs": "Codex přepočítal týž plán letu podle dvou vydání pravidel časových pásem IANA. Místo ve vyhledávacím indexu samo o sobě není zastávkou."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/santa",
+          "label": {
+            "en": "Published build",
+            "cs": "Publikovaná verze"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js",
+          "label": {
+            "en": "Flight plan · JS",
+            "cs": "Letový plán · JS"
+          }
+        },
+        {
+          "href": "https://www.iana.org/time-zones/releases/2026e",
+          "label": {
+            "en": "IANA · 2026e",
+            "cs": "IANA · 2026e"
+          }
+        },
+        {
+          "href": "https://www.iana.org/time-zones/releases/2026f",
+          "label": {
+            "en": "IANA · 2026f",
+            "cs": "IANA · 2026f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clearmessage",
+      "title": {
+        "en": "ClearMessage",
+        "cs": "ClearMessage"
+      },
+      "period": {
+        "en": "10–11 Oct 2026",
+        "cs": "10.–11. 10. 2026"
+      },
+      "basis": "competition",
+      "student": {
+        "en": "ClearMessage was developed independently by Hugo Kubíček under the Tým Trampolín name and won second place at EvoHacks2026.",
+        "cs": "ClearMessage vyvinul samostatně Hugo Kubíček pod značkou Tým Trampolín a získal s ním druhé místo na EvoHacks2026."
+      },
+      "assistance": {
+        "en": "Hugo documented Codex assistance with implementation and tests. The classifier itself is part of the application.",
+        "cs": "Hugo uvedl pomoc Codexu s implementací a testováním. Samotný klasifikátor je součástí aplikace."
+      },
+      "addition": {
+        "en": "Codex recalculated metrics from published counts and illustrated the app’s review policy. No new messages were collected or classified.",
+        "cs": "Codex ze zveřejněných počtů přepočítal metriky a znázornil pravidla aplikace. Žádné nové zprávy neshromažďoval ani neklasifikoval."
+      },
+      "references": [
+        {
+          "href": "https://devpost.com/software/clearmessage-ai-phishing-detection",
+          "label": {
+            "en": "Devpost · 2nd place",
+            "cs": "Devpost · 2. místo"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/MODEL_CARD.md",
+          "label": {
+            "en": "Model and evaluation",
+            "cs": "Model a vyhodnocení"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/data/approved-model-audit-v1.json",
+          "label": {
+            "en": "Original test counts · JSON",
+            "cs": "Původní výsledky testu · JSON"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/submission/DEVPOST.md",
+          "label": {
+            "en": "Development notes",
+            "cs": "Poznámky k vývoji"
+          }
+        }
+      ]
+    },
+    {
+      "id": "yezam",
+      "title": {
+        "en": "YEZAM",
+        "cs": "YEZAM"
+      },
+      "period": {
+        "en": "November 2026",
+        "cs": "Listopad 2026"
+      },
+      "basis": "private",
+      "student": {
+        "en": "Hugo confirms he was the sole student author. The 1.0 release carries the team name. In his 40-query test the prototype rejected all 34 negatives and identified the intended source and offset in five of six positives.",
+        "cs": "Hugo potvrzuje, že byl jediným studentským autorem. Verze 1.0 nese jméno týmu. Ve vlastním testu se 40 dotazy prototyp odmítl 34 z 34 negativních příkladů a správně určil hlavní zdroj i posun u pěti ze šesti pozitivních."
+      },
+      "assistance": {
+        "en": "Codex helped with development, tests and documentation. Recognition uses deterministic audio fingerprints.",
+        "cs": "Codex pomáhal s vývojem, testy a dokumentací. Rozpoznávání pracuje s deterministickými zvukovými otisky."
+      },
+      "addition": {
+        "en": "Codex created a silent timing exercise. The references explain the method. They cannot verify the private test or establish field accuracy.",
+        "cs": "Codex vytvořil tiché cvičení s umělými časovými údaji. Odkazy vysvětlují metodu. Nelze jimi ověřit soukromý test ani úspěšnost v praxi."
+      },
+      "references": [
+        {
+          "href": "https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf",
+          "label": {
+            "en": "Landmark matching · A. Wang, ISMIR 2003 · PDF",
+            "cs": "Párování vrcholů · A. Wang, ISMIR 2003 · PDF"
+          }
+        },
+        {
+          "href": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API",
+          "label": {
+            "en": "Audio processing in a browser · MDN",
+            "cs": "Zpracování zvuku v prohlížeči · MDN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "triple-t",
+      "title": {
+        "en": "Triple T",
+        "cs": "Triple T"
+      },
+      "period": {
+        "en": "December 2026",
+        "cs": "Prosinec 2026"
+      },
+      "basis": "private",
+      "student": {
+        "en": "Triple T is a team studio prototype. Local history credits Hugo with the revisions. In one private browser test 9,027 active preview draws averaged 29.32 fps. Ten gaps exceeded 100 ms.",
+        "cs": "Triple T je týmový prototyp studia. Místní historie uvádí u úprav Huga. Při jednom interním testu v prohlížeči byl průměr z 9 027 aktivních vykreslení 29,32 snímku za sekundu. Deset prodlev přesáhlo 100 ms."
+      },
+      "assistance": {
+        "en": "Codex and tools connected through MCP assisted development and scene editing. Commit names cannot measure how much code a person wrote.",
+        "cs": "Při vývoji a úpravách scén pomáhal Codex a nástroje připojené přes MCP. Ze jména v historii verzí nelze odvodit, kolik kódu napsal člověk."
+      },
+      "addition": {
+        "en": "Codex created a silent WebGL illustration. It does not run the studio or measure physical display latency. Neither measurement log nor source is public.",
+        "cs": "Codex vytvořil tichou ilustraci ve WebGL. Nespouští studio ani neměří zpoždění fyzického displeje. Zdrojový kód ani protokol měření nejsou veřejné."
+      },
+      "references": [
+        {
+          "href": "https://wgpu.rs/",
+          "label": {
+            "en": "wgpu · library and backends",
+            "cs": "wgpu · knihovna a podporovaná rozhraní"
+          }
+        },
+        {
+          "href": "https://developer.apple.com/documentation/metal/mtldrawable/presentedtime",
+          "label": {
+            "en": "Metal · presentation timestamps",
+            "cs": "Metal · časové značky zobrazení"
+          }
+        }
+      ]
+    },
+    {
+      "id": "democraticon",
+      "title": {
+        "en": "DemocraTICon",
+        "cs": "DemocraTICon"
+      },
+      "period": {
+        "en": "Jan – Apr 2026",
+        "cs": "Leden až duben 2026"
+      },
+      "basis": "competition",
+      "student": {
+        "en": "Hugo, Daniel and Vojtěch Čakrt appear on the Prague roster. Hugo and Daniel represented the team in Olomouc and placed third. ELBOT credits the team for seven lessons. No score is assigned to an individual.",
+        "cs": "Na pražské soupisce jsou Hugo, Daniel a Vojtěch Čakrt. V Olomouci zastupovali tým Hugo a Daniel a získali třetí místo. ELBOT připisuje týmu sedm lekcí. Individuální skóre uvedeno není."
+      },
+      "assistance": {
+        "en": "Hugo and Daniel described building their fundraising website with AI. A teacher helped film their videos. The sources do not assign separate production roles.",
+        "cs": "Hugo a Daniel popsali tvorbu webu pro podporovatele s pomocí AI. Při natáčení videí pomohl vyučující. Zdroje neuvádějí samostatné produkční role."
+      },
+      "addition": {
+        "en": "Codex wrote a new reading-club exercise for the portfolio. The original course used a flower club. Neither the placement nor the exercise measures what learners retained.",
+        "cs": "Codex pro portfolio napsal nové cvičení o čtenářském klubu. V původním kurzu šlo o klub pěstitelů květin. Z umístění ani ze cvičení nelze měřit, co si účastníci zapamatovali."
+      },
+      "references": [
+        {
+          "href": "https://www.gymnazium-amazon.cz/files/casopis-shake-3-cislo-2025-2026.pdf#page=3",
+          "label": {
+            "en": "Team roster · SHAKE",
+            "cs": "Složení týmu · SHAKE"
+          }
+        },
+        {
+          "href": "https://www.gymnazium-amazon.cz/files/casopis-shake-4-cislo-2025-2026.pdf#page=3",
+          "label": {
+            "en": "Final report · SHAKE",
+            "cs": "Zpráva z finále · SHAKE"
+          }
+        },
+        {
+          "href": "https://www.democraticon.org/minule-rocniky/2026",
+          "label": {
+            "en": "Official 2026 results",
+            "cs": "Oficiální výsledky 2026"
+          }
+        },
+        {
+          "href": "https://elbot.cz/course/view.php?id=156",
+          "label": {
+            "en": "Course outline (Czech)",
+            "cs": "Veřejný popis kurzu"
+          }
+        },
+        {
+          "href": "https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=842s",
+          "label": {
+            "en": "Building the first site · LookUp #7, 14:02 (Czech)",
+            "cs": "Tvorba prvního webu · LookUp č. 7, 14:02"
+          }
+        },
+        {
+          "href": "https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=310s",
+          "label": {
+            "en": "Filming with a teacher · LookUp #7, 5:10 (Czech)",
+            "cs": "Natáčení s učitelem · LookUp č. 7, 5:10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tour-de-app",
+      "title": {
+        "en": "Tour de App",
+        "cs": "Tour de App"
+      },
+      "period": {
+        "en": "2026/27 season",
+        "cs": "Ročník 2026/27"
+      },
+      "basis": "reported",
+      "student": {
+        "en": "Hugo confirms entering the qualifying round with Daniel. The announcements document the format and schedule. The team reports receiving test feedback. No submission, rank or individual division of tasks is claimed here.",
+        "cs": "Hugo potvrzuje účast v nominačním kole s Danielem. Veřejné odkazy dokládají pravidla a termíny. Zpětnou vazbu z testů uvádí tým. Odevzdání, umístění ani rozdělení úkolů zde nedokládáme."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex summarised the status as of the record date. The illustration was created for the portfolio. It reveals neither the task nor a working interface.",
+        "cs": "Codex shrnul stav k datu zápisu. Ilustrace vznikla pro portfolio. Nezobrazuje zadání ani funkční rozhraní soutěžního projektu."
+      },
+      "references": [
+        {
+          "href": "https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027",
+          "label": {
+            "en": "Format and eligibility · GoHigher",
+            "cs": "Formát soutěže a účast · GoHigher"
+          }
+        },
+        {
+          "href": "https://www.hackmania.cz/hackathony/tour-de-app-2026-27",
+          "label": {
+            "en": "2026/27 schedule · Hackmania",
+            "cs": "Harmonogram ročníku 2026/27 · Hackmania"
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-estate-video",
+      "title": {
+        "en": "Real estate video",
+        "cs": "Realitní videa"
+      },
+      "period": {
+        "en": "May – Sep 2026",
+        "cs": "Květen až září 2026"
+      },
+      "basis": "reported",
+      "student": {
+        "en": "Hugo reports producing six short concept videos across three property briefs. Client material is withheld. There are no verified sales or conversion figures.",
+        "cs": "Podle Hugova popisu vzniklo šest krátkých koncepčních videí ve třech realitních projektech. Klientské materiály nejsou součástí přehledu. Výsledky prodeje ani konverze nemáme ověřené."
+      },
+      "assistance": {
+        "en": "Generated scenes visualise possible changes to a property. They cannot document its actual condition.",
+        "cs": "Generované záběry ukazují možné změny nemovitosti. Nelze jimi dokládat skutečný stav."
+      },
+      "addition": {
+        "en": "Codex edited the archive description. The client work was not independently reviewed.",
+        "cs": "Codex redakčně upravil popis v archivu. Zakázky neprošly nezávislým posouzením."
+      },
+      "references": []
+    },
+    {
+      "id": "website-studies",
+      "title": {
+        "en": "Website studies",
+        "cs": "Ukázkové weby"
+      },
+      "period": {
+        "en": "2026",
+        "cs": "2026"
+      },
+      "basis": "code",
+      "student": {
+        "en": "Hugo’s web studies explore a 3D product, scroll-controlled video and a city website. These are practice sites without a claim of commissioned work or measured conversion.",
+        "cs": "Hugovy webové studie zkoušejí 3D produkt, video ovládané posouváním stránky a prezentaci města. Jde o cvičné weby bez tvrzení o klientské zakázce nebo měření konverzí."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex selected preview material and described the interaction techniques. The examples demonstrate implementation only.",
+        "cs": "Codex vybral ukázky a popsal způsob ovládání. Příklady dokládají provedení webu."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/skyring-web",
+          "label": {
+            "en": "SkyRing · code",
+            "cs": "SkyRing · kód"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/titangoat-web",
+          "label": {
+            "en": "TitanGOAT · code",
+            "cs": "TitanGOAT · kód"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/copilot-direct-fastlane",
+          "label": {
+            "en": "Olomouc · code",
+            "cs": "Olomouc · kód"
+          }
+        }
+      ]
+    },
+    {
+      "id": "education-tools",
+      "title": {
+        "en": "Education tools",
+        "cs": "Digitalizace školství"
+      },
+      "period": {
+        "en": "2026",
+        "cs": "2026"
+      },
+      "basis": "code",
+      "student": {
+        "en": "Hugo built a subject-choice quiz and a Berlin school trip guide. Classmates’ use is reported by the team. No study of learning or later choices is available.",
+        "cs": "Hugo vytvořil kvíz k výběru seminářů a průvodce školním výjezdem do Berlína. Použití spolužáky uvádí tým. K výsledkům učení ani pozdějším rozhodnutím nemáme studii."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex assembled a case summary and links to the existing tools. They offer examples of school use, without a measured educational effect.",
+        "cs": "Codex shrnul práci a připojil odkazy na původní nástroje. Popis se týká použití ve škole. Dopad na vzdělávání změřený není."
+      },
+      "references": [
+        {
+          "href": "https://github.com/hphugosm/subject-fit-quiz",
+          "label": {
+            "en": "Academic Vanguard · code",
+            "cs": "Academic Vanguard · kód"
+          }
+        },
+        {
+          "href": "https://github.com/hphugosm/berlin2026",
+          "label": {
+            "en": "Berlin 2026 · code",
+            "cs": "Berlin 2026 · kód"
+          }
+        }
+      ]
+    },
+    {
+      "id": "doom-bounce",
+      "title": {
+        "en": "DOOM Bounce",
+        "cs": "DOOM Bounce"
+      },
+      "period": {
+        "en": "2026",
+        "cs": "2026"
+      },
+      "basis": "artifact",
+      "student": {
+        "en": "The team archive credits Hugo for this playable raycasting experiment inspired by the competition. It was a separate project.",
+        "cs": "Týmový archiv uvádí Huga jako autora hratelného experimentu s raycastingem. Soutěž byla inspirací pro samostatný projekt."
+      },
+      "assistance": {
+        "en": "The game uses generated animations and voices. A breakdown of coding assistance has not been published.",
+        "cs": "Hra využívá generované animace a hlasy. Přesný podíl asistence při programování zveřejněný není."
+      },
+      "addition": {
+        "en": "Codex maintained the compatibility page, storage and score-sharing controls. A game score is not a graphics benchmark.",
+        "cs": "Codex upravil propojení s archivem, ukládání a sdílení skóre. Skóre hráče nevypovídá o výkonu grafiky."
+      },
+      "references": [
+        {
+          "href": "/tym_trampolin_doom.html",
+          "label": {
+            "en": "Playable build",
+            "cs": "Hratelná verze"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai-radio",
+      "title": {
+        "en": "AI radio",
+        "cs": "AI rádio"
+      },
+      "period": {
+        "en": "September 2026",
+        "cs": "Září 2026"
+      },
+      "basis": "reported",
+      "student": {
+        "en": "The team archive describes Hugo’s prototype station. Broadcasting is paused. There is no published model benchmark or service uptime record.",
+        "cs": "Týmový archiv uvádí Hugův prototyp rádia. Vysílání je pozastavené. Srovnání modelů ani záznam dostupnosti služby nejsou zveřejněny."
+      },
+      "assistance": {
+        "en": "The prototype paired generated audio with an automated presenter. This describes the product, not who wrote its software.",
+        "cs": "Prototyp spojoval generovaný zvuk s automatickým moderováním. Tato funkce nevypovídá o tom, kdo napsal software."
+      },
+      "addition": {
+        "en": "Codex separated the station description from the pre-existing music archive. Availability of the archive does not establish that the station is running.",
+        "cs": "Codex oddělil popis rádia od původního hudebního archivu. Dostupnost archivu nedokládá provoz rádia."
+      },
+      "references": []
+    },
+    {
+      "id": "shake",
+      "title": {
+        "en": "SHAKE · Learning with AI",
+        "cs": "SHAKE · Učení s AI"
+      },
+      "period": {
+        "en": "October 2026",
+        "cs": "Říjen 2026"
+      },
+      "basis": "publication",
+      "student": {
+        "en": "Hugo wrote about learning with AI for SHAKE, a school magazine. The twelve-week chess experiment is the work of Stefanos Poulidis, Hamsa Bastani and Osbert Bastani.",
+        "cs": "Hugo psal o učení s AI pro školní časopis SHAKE. Dvanáctitýdenní šachový experiment provedli Stefanos Poulidis, Hamsa Bastani a Osbert Bastani."
+      },
+      "assistance": null,
+      "addition": {
+        "en": "Codex edited the bilingual presentation of the article and its interactive features. The 30-second challenge illustrates a study habit. It was never tested as part of the chess experiment.",
+        "cs": "Codex redakčně upravil dvojjazyčné zpracování článku a jeho interaktivní části. Třicetisekundová úloha ilustruje studijní návyk. V šachovém experimentu ji výzkumníci netestovali."
+      },
+      "references": [
+        {
+          "href": "https://sites.google.com/acga.cz/shake-magazine-october-2026/home/tech-corner",
+          "label": {
+            "en": "SHAKE · October issue",
+            "cs": "SHAKE · říjnové číslo"
+          }
+        },
+        {
+          "href": "https://knowledge.insead.edu/responsibility/how-demand-ai-assistance-undermines-learning",
+          "label": {
+            "en": "Study author · INSEAD",
+            "cs": "Autor studie · INSEAD"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "solar",
+      "entry": "energomapa",
+      "guide": "01a",
+      "inputs": [
+        "solar-population.csv"
+      ],
+      "title": {
+        "en": "Which region leads in solar capacity per resident?",
+        "cs": "Který kraj má největší výkon fotovoltaiky na obyvatele?"
+      },
+      "method": {
+        "en": "Keep licensed capacity fixed. Divide by the population of areas with records, then by the entire regional population. Exclude the national total.",
+        "cs": "Ponechte stejný součet licencovaného výkonu. Vydělte ho počtem obyvatel území se záznamem a pak počtem obyvatel celého kraje. Vynechte celostátní součet."
+      },
+      "result": {
+        "en": "South Bohemia leads on covered areas at 0.602 kW per person. With the full population, Plzeň leads at 0.533.",
+        "cs": "Na územích s údajem vedou jižní Čechy s 0,602 kW na osobu. Při započtení všech obyvatel vede Plzeňský kraj s 0,533."
+      },
+      "limit": {
+        "en": "1,774 of 6,258 areas lack a capacity record. Treating every missing value as zero would require a separate assumption.",
+        "cs": "U 1 774 z 6 258 území údaj o výkonu chybí. Dosazení nuly by vyžadovalo další předpoklad."
+      },
+      "metrics": {
+        "unit": "kW/person",
+        "digits": 3,
+        "known": {
+          "region": "CZ031",
+          "value": 0.602
+        },
+        "all": {
+          "region": "CZ032",
+          "value": 0.533
+        },
+        "missingAreas": 1774
+      }
+    },
+    {
+      "id": "charging",
+      "entry": "energomapa",
+      "guide": "01b",
+      "inputs": [
+        "charging-groups.csv"
+      ],
+      "title": {
+        "en": "What disappears if we keep only the first matching row?",
+        "cs": "Co zmizí, když ponecháme jen první shodný řádek?"
+      },
+      "method": {
+        "en": "Use the existing groups of records matching on address, position, postcode, municipality and operator. Compare the point counts. Then retain one row per group.",
+        "cs": "Použijte původní skupiny záznamů se shodnou adresou, polohou, PSČ, obcí a provozovatelem. Porovnejte počty bodů. Pak ponechte jen první řádek v každé skupině."
+      },
+      "result": {
+        "en": "The rule discards 165 rows containing 270 charging points. Point counts differ within 18 of 149 groups.",
+        "cs": "Pravidlo vyřadí 165 řádků s 270 dobíjecími body. U 18 ze 149 skupin se počty bodů uvnitř skupiny liší."
+      },
+      "limit": {
+        "en": "The source flags similarities. The discarded values do not prove that there are 270 distinct physical points.",
+        "cs": "Zdroj označuje podobné záznamy. Z vyřazených hodnot nelze prokázat existenci 270 odlišných fyzických bodů."
+      },
+      "metrics": {
+        "groups": 149,
+        "rows": 314,
+        "mixed": 18,
+        "discardedRows": 165,
+        "discardedPoints": 270
+      }
+    },
+    {
+      "id": "municipal-errors",
+      "entry": "tt-decin",
+      "guide": "02a",
+      "inputs": [
+        "migration-errors.csv"
+      ],
+      "title": {
+        "en": "Can one town reverse the comparison?",
+        "cs": "Může jedna obec obrátit výsledek?"
+      },
+      "method": {
+        "en": "For each of 354 municipalities subtract B2’s absolute error from the selector’s. Average the seven annual differences for 2015–21. Recalculate the overall mean omitting one town at a time.",
+        "cs": "Pro každou z 354 obcí odečtěte od absolutní chyby výběru modelu absolutní chybu B2. Zprůměrujte sedm rozdílů za roky 2015–2021. Potom z celkového průměru postupně vynechávejte vždy jednu obec."
+      },
+      "result": {
+        "en": "The selector has a small advantage across all towns (−0.082 people). Omitting Bílina reverses it (+0.152). The median difference is zero.",
+        "cs": "Při zahrnutí všech obcí má výběr modelu malou výhodu (−0,082 osoby). Bez Bíliny se pořadí obrátí (+0,152). Medián rozdílu je nula."
+      },
+      "limit": {
+        "en": "Bílina stays in the main estimate. This tests sensitivity of the reported errors without refitting either model.",
+        "cs": "Bílina zůstává v hlavním výsledku. Zkouška ukazuje citlivost průměru zveřejněných chyb. Ani jeden model se znovu netrénoval."
+      },
+      "metrics": {
+        "unit": "people",
+        "difference": "selected − B2",
+        "mean": -0.082272,
+        "median": 0,
+        "without567451": 0.151996,
+        "lower": 166,
+        "same": 20,
+        "higher": 168
+      }
+    },
+    {
+      "id": "rolling-forecast",
+      "entry": "tt-decin",
+      "guide": "02b",
+      "inputs": [
+        "migration-input.csv",
+        "migration-forecasts.csv"
+      ],
+      "title": {
+        "en": "Does a three-year mean beat the previous year?",
+        "cs": "Překoná tříletý průměr předchozí rok?"
+      },
+      "method": {
+        "en": "Predict net migration in 2023, 2024 and 2025 using only previous years. Compute mean absolute error for 1,062 municipality-years. Evaluate the three regional totals separately.",
+        "cs": "Odhadněte saldo migrace v letech 2023, 2024 a 2025 vždy z dřívějších hodnot. Spočítejte průměrnou absolutní chybu pro 1 062 dvojic obec a rok. Tři krajské součty vyhodnoťte zvlášť."
+      },
+      "result": {
+        "en": "The mean wins overall, with 19.92 people of error against 25.35. The previous year wins in both 2024 and 2025.",
+        "cs": "Celkově vede průměr s chybou 19,92 osoby proti 25,35. Samotný předchozí rok vyhrává v letech 2024 i 2025."
+      },
+      "limit": {
+        "en": "This retrospective test uses one data vintage. The change in the population covered by Czech demographic statistics in 2022 affects comparability.",
+        "cs": "Jde o zpětný test nad jedním vydáním dat. Srovnatelnost ovlivňuje změna okruhu osob sledovaných českou demografickou statistikou v roce 2022."
+      },
+      "metrics": {
+        "unit": "people",
+        "previous": 25.348399,
+        "average": 19.921532,
+        "municipalRows": 1062,
+        "regionalRows": 3
+      }
+    },
+    {
+      "id": "reserve",
+      "entry": "island",
+      "guide": "03",
+      "inputs": [
+        "island-cases.csv"
+      ],
+      "title": {
+        "en": "When does pumped storage restore the reserve faster?",
+        "cs": "Kdy přečerpávání urychlí obnovu rezervy?"
+      },
+      "method": {
+        "en": "Pair F24P with F24 in each of 88 scenarios. Subtract the time without pumped storage from the time with it. Compare both sets of status flags.",
+        "cs": "V každém z 88 scénářů spárujte F24P a F24. Od času s přečerpáváním odečtěte čas bez něj. Porovnejte také obě sady příznaků úspěchu."
+      },
+      "result": {
+        "en": "Reserve restoration is faster in 9 cases, unchanged in 76 and slower in 3. All four designs pass together in 88 cases by the evaluated flag, in 85 by the raw flag.",
+        "cs": "Obnova rezervy je v 9 případech rychlejší, v 76 beze změny a ve 3 pomalejší. Podle vyhodnoceného příznaku projdou všechny čtyři návrhy v 88 scénářích, podle původního v 85."
+      },
+      "limit": {
+        "en": "The source does not explain the three differences. The timing measures reserve restoration. The simulation cannot establish household outage duration.",
+        "cs": "Zdroj nevysvětluje tři rozdíly. Časy měří obnovu rezervy. Délku výpadku v domácnostech z nich nelze určit."
+      },
+      "metrics": {
+        "faster": 9,
+        "same": 76,
+        "slower": 3,
+        "evaluated": 88,
+        "raw": 85
+      }
+    },
+    {
+      "id": "servings",
+      "entry": "nokitchen",
+      "guide": "04",
+      "inputs": [
+        "kitchen-portions.csv",
+        "kitchen-changes.csv"
+      ],
+      "title": {
+        "en": "Who loses a meal when the total increases?",
+        "cs": "Kdo přijde o jídlo, když součet porcí vzroste?"
+      },
+      "method": {
+        "en": "Use the approved 12-pack scenario. Compare weekly portions under each strategy and inspect removed meals by household.",
+        "cs": "Použijte schválený scénář s 12 baleními. Porovnejte týdenní součty porcí u obou strategií a zkontrolujte odebraná jídla po domácnostech."
+      },
+      "result": {
+        "en": "Replanning raises the total from 309 to 310 portions. H03 loses Friday dinner and H08 loses Saturday breakfast, three portions each.",
+        "cs": "Po přeplánování přibude jedna porce, z 309 na 310. H03 přijde o páteční večeři a H08 o sobotní snídani, pokaždé o tři porce."
+      },
+      "limit": {
+        "en": "Eight synthetic households demonstrate a trade-off. This is not a count of people served or an assessment of nutrition.",
+        "cs": "Osm modelových domácností ilustruje důsledky rozhodnutí. Z počtů nelze vyčíst počet skutečných klientů ani posoudit výživovou hodnotu."
+      },
+      "metrics": {
+        "packs": 12,
+        "keep": 309,
+        "replan": 310,
+        "mealsRemoved": 2
+      }
+    },
+    {
+      "id": "clocks",
+      "entry": "silent-night",
+      "guide": "05",
+      "inputs": [
+        "flight-stops.csv"
+      ],
+      "title": {
+        "en": "Can a rule change move the local clock backwards more often?",
+        "cs": "Změní nová pravidla počet návratů místního času?"
+      },
+      "method": {
+        "en": "Keep the 1,014 scheduled stops in UTC order. Compare local timestamps at consecutive stops using IANA releases 2026e and 2026f.",
+        "cs": "Zachovejte pořadí 1 014 plánovaných zastávek podle UTC. Porovnejte místní časy sousedních zastávek pro vydání IANA 2026e a 2026f."
+      },
+      "result": {
+        "en": "Local time moves back 88 times under 2026e and 90 times under 2026f. Only Havana and Santiago de Cuba change offset.",
+        "cs": "Podle 2026e se čas vrátí 88krát a podle 2026f 90krát. Posun se změnil jen pro Havanu a Santiago de Cuba."
+      },
+      "limit": {
+        "en": "The exercise uses stored offsets. It cannot tell which time zone release a visitor’s device used.",
+        "cs": "Cvičení pracuje s uloženými posuny. Nezjistíme z něj, kterou verzi pravidel mělo zařízení návštěvníka."
+      },
+      "metrics": {
+        "stops": 1014,
+        "transitions": 1013,
+        "2026e": 88,
+        "2026f": 90
+      }
+    },
+    {
+      "id": "sms",
+      "entry": "clearmessage",
+      "guide": "06",
+      "inputs": [
+        "message-counts.csv"
+      ],
+      "title": {
+        "en": "How many detected phishing messages trigger an alert?",
+        "cs": "U kolika rozpoznaných podvodných SMS se zobrazí varování?"
+      },
+      "method": {
+        "en": "Use the original 880 labels. Compare the model’s predictions, the score threshold and the app’s policy without a language hint.",
+        "cs": "Použijte původních 880 označených zpráv. Porovnejte předpovědi modelu, práh skóre a pravidla aplikace bez zadaného jazyka."
+      },
+      "result": {
+        "en": "The model identifies 74 of 88 phishing messages. The threshold keeps 68. Without a language hint all 88 go to review. No alerts are issued.",
+        "cs": "Model správně označí 74 z 88 podvodných zpráv. Po započtení prahu jich zůstane 68. Bez zadaného jazyka půjde všech 88 k posouzení. Varování se nezobrazí."
+      },
+      "limit": {
+        "en": "Precision is undefined when there are no alerts. The three stages reuse the same test split, so they cannot establish performance on new messages.",
+        "cs": "Při nulovém počtu výstrah nelze spočítat jejich přesnost. Všechny tři fáze používají stejnou sadu. Úspěšnost na nových zprávách tím ověřena není."
+      },
+      "metrics": {
+        "labelled": 88,
+        "matches": 74,
+        "selected": 83,
+        "thresholdMatches": 68,
+        "policyAlerts": 0,
+        "policyPrecision": null,
+        "macroF1": 0.863645
+      }
+    }
+  ],
+  "archive": {
+    "sha256": "ee1e5ba0158131cc1b29eafa0d1c77717fc8213241c572e49c7868c399503377",
+    "files": {
+      "README.md": "cbb0d8033f4b4eec95ab3f1559d4a0b6b4d5e77c3e332dac7d468b73acdb698f",
+      "charging-groups.csv": "e0168d38c4e3badca051aa37774ed285a045c94947999142a0f30d949fdc1e6c",
+      "check_workbooks.py": "fc628a2df7658b7be3f9a01f44564be1678e6c0b5c099775caea7e4a8fdba5a3",
+      "czso-workbooks.json": "2e4614c17cf90b783a8bce6e5cab9ec12b5f4f046752a9e7c7ce61a8e148dcd7",
+      "flight-stops.csv": "4a7235ffc17bd24eb17971ed9a71834d2d79389be7b9e24ec95b9a59fe75cbc5",
+      "island-cases.csv": "34340df734ed6ad92076943f8eb0375dc2976276509ceb8e440105692e4e6f43",
+      "kitchen-changes.csv": "ff94f790d62aea2311e900d9c236bfccb11415890e6cbdedb548d18ab4fc3c91",
+      "kitchen-portions.csv": "8dd6768cc8cebd1885f61c48b379f001ef5e7ce541670762deb3c9262da4dc0a",
+      "message-counts.csv": "653771128cd251b02896da6c40603565f6742fe96c1b2767b97186ac76c0c543",
+      "migration-errors.csv": "6b2e6fb4d4c52c7ccffc463dc453599eb3a7a0c9bc234e57f5ef371388ecf3de",
+      "migration-forecasts.csv": "e629e5c6ef794040fdf2f02dad382ecc1ffe9b527c39a2eb47cf1da16817dc40",
+      "migration-input.csv": "c521461fd93f8747a0549f9c2aa6855562646d8634b8a0349fe2afdb270c3b52",
+      "recalculate.py": "4de2469666e1869a4f0773d3f46e4afe6076ab1cac038c93b81c81d558c73737",
+      "regional_forecast.py": "a0b069bbaa6ccd86b4e9df7e8d6d418b34b511171d13d554e652732fd3f99b65",
+      "solar-population.csv": "338d3347db6e422ae12ac55745f812c8b0b2776605d1da1e27c0e93effecbf77"
+    }
+  }
+}

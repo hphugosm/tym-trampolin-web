@@ -66,7 +66,8 @@ def check(folder):
                 assert int(record[group + '_population_2025']) == areas[code][group]
                 assert record[group + '_rank'] == str(areas[code][group + 'Rank'] or '')
 
-    assert recalculate.charging(folder) == (149, 314, 18, 165, 270)
+    charging = recalculate.charging(folder)
+    assert charging == (149, 314, 18, 165, 270)
     example = [r for r in recalculate.rows(folder, 'charging-groups') if r['group_first_row'] == '8']
     assert [(int(r['row']), int(r['points'])) for r in example] == [(8, 1), (14, 2), (1273, 2), (3292, 2)]
 
@@ -96,7 +97,8 @@ def check(folder):
     copy = StringIO()
     forecasts.export(predictions, copy)
     assert (folder / forecasts.OUTPUT).read_text(encoding='utf-8') == copy.getvalue()
-    assert [round(float(x), 6) for x in forecasts.mae(predictions)] == [25.348399, 19.921532]
+    previous, average = [round(float(x), 6) for x in forecasts.mae(predictions)]
+    assert [previous, average] == [25.348399, 19.921532]
     assert [round(float(x), 6) for x in forecasts.mae(predictions, regional=True)] == [5505.333333, 4633.777778]
     assert [min(range(2), key=forecasts.mae(predictions, [year]).__getitem__) for year in forecasts.TARGETS] == [1, 0, 0]
 
@@ -125,6 +127,36 @@ def check(folder):
         result = decisions[int(row['packs']), row['status']]
         assert result['recommended'] == row['recommended']
         assert result[row['strategy']]['family'][row['household']] == [int(row['before']), int(row['after'])]
+
+
+    # The current journal's machine-readable figures must equal the actual rerun.
+    regions = recalculate.rows(folder, 'solar-population')
+    country = next(row for row in regions if row['code'] == 'CZ')
+
+    def leader(group):
+        label, value = top[group][0]
+        code = next(row['code'] for row in regions if row['name'] == label)
+        return dict(region=code, value=round(value, 3))
+
+    alerts = sum(row[1] for row in matrices['policy'])
+    return {
+        'solar': dict(unit='kW/person', digits=3, known=leader('known'), all=leader('all'),
+                      missingAreas=int(country['areas']) - int(country['known_areas'])),
+        'charging': dict(zip(['groups', 'rows', 'mixed', 'discardedRows', 'discardedPoints'], charging)),
+        'municipal-errors': dict(unit='people', difference='selected − B2', mean=round(delta, 6),
+                                 median=round(median, 6), without567451=round(exclusions['567451'], 6),
+                                 lower=signs[-1], same=signs[0], higher=signs[1]),
+        'rolling-forecast': dict(unit='people', previous=previous, average=average,
+                                 municipalRows=len(predictions)-len(forecasts.TARGETS), regionalRows=len(forecasts.TARGETS)),
+        'reserve': dict(faster=counts[-1], same=counts[0], slower=counts[1], evaluated=flags[0], raw=flags[1]),
+        'servings': dict(packs=12, keep=totals[12, 'approved', 'keep'], replan=totals[12, 'approved', 'coverage'],
+                         mealsRemoved=len(removed[12, 'approved', 'coverage'])),
+        'clocks': {'stops': len(plan), 'transitions': len(plan)-1, '2026e': steps[0], '2026f': steps[1]},
+        'sms': dict(labelled=sum(matrices['labels'][-1]), matches=matrices['labels'][-1][-1],
+                    selected=sum(row[-1] for row in matrices['labels']), thresholdMatches=matrices['threshold'][-1][-1],
+                    policyAlerts=alerts, policyPrecision=matrices['policy'][-1][-1]/alerts if alerts else None,
+                    macroF1=round(macro, 6)),
+    }
 
 
 if __name__ == '__main__':
