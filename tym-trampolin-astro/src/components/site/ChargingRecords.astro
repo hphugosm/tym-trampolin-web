@@ -1,0 +1,75 @@
+---
+import { type Locale } from "../../i18n/routes";
+import { sources, energySource } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const cs = Astro.props.locale==="cs";
+const data = [[8,1],[14,2],[1273,2],[3292,2]];
+---
+<section class="records" id="charging" aria-labelledby="charging-title">
+  <div>
+    <p class="eyebrow">{cs?"Z kódu atlasu · Dobíjení":"Inside the atlas · Charging"}</p>
+    <h2 id="charging-title">{cs?"Stejná adresa.":"Same address."}<br/><em class="accent">{cs?"Stejná stanice?":"Same station?"}</em></h2>
+    <p class="byline"><a href={sources.chargingChange}>Hugo Kubíček · 86c0c22 <Arrow size={16}/></a>
+      <time datetime="2026-10-27">{cs?"27. října 2026":"27 October 2026"}</time>
+    </p>
+    <div class="prose">
+      <p>{cs?"V záhlaví zářijového sešitu MPO je 3 783 stanic a 6 591 dobíjecích bodů. V samotné tabulce je 3 790 záznamů s 6 601 body. Z čeho ten rozdíl vznikl, nevíme.":
+        "The Czech ministry’s September workbook lists 3,783 stations and 6,591 charging points in the header. Its 3,790 data rows add up to 6,601 points. The reason for the discrepancy is unknown."}</p>
+      <p>{cs?"Zařízení nemají stálé ID. I dvě různé stanice mohou mít stejnou adresu, pozici, PSČ, obec a provozovatele. Proto atlas shodu označí a oba řádky započítá. Výsledek říká, kolik je v registru záznamů. Počet jedinečných míst z něj určit nelze.":
+        "The workbook has no permanent station IDs. Two devices could share an address, position, postcode, municipality and operator. The atlas flags these matches and keeps both records. Its station count measures entries in the register. The number of distinct sites remains unknown."}</p>
+    </div>
+    <div class="sources">
+      <a href={sources.chargingNotes}>{cs?"Metodika":"Method"}</a>
+      <a href={sources.chargingCode}>{cs?"Kód přiřazení":"Allocation code"}</a>
+      <a href={sources.chargingTest}>{cs?"Test dvou zařízení":"Two-device test"}</a>
+      <a href={sources.chargingHeader}>{cs?"Test součtů":"Totals test"}</a>
+    </div>
+  </div>
+  <div class="experiment">
+    <table>
+      <caption>{cs?"Čtyři řádky se shodnými údaji o místě":"Four entries with matching location fields"}</caption>
+      <thead><tr><th scope="col">{cs?"Řádek MPO":"Source row"}</th><th scope="col">{cs?"Dobíjecí body":"Charging points"}</th></tr></thead>
+      <tbody>{data.map(([row,count])=><tr>
+        <th scope="row">{row}</th>
+        <td><span class="points" aria-hidden="true">{Array.from({length:count},()=> <i/>)}</span>{count}</td>
+      </tr>)}</tbody>
+      <tfoot><tr><th scope="row">{cs?"Celkem":"Total"}</th><td>7</td></tr></tfoot>
+    </table>
+    <p class="note">{cs?"MPO · 30. 9. 2026 · Skupina od řádku 8":"MPO · 30 Sep 2026 · Group starting at row 8"}</p>
+    <details>
+      <summary>{cs?"Co kdyby zůstal jen první řádek?":"What if we kept just the first row?"}</summary>
+      <p>{cs?"Z této skupiny by do součtu vstoupil jediný bod místo sedmi. V celé evidenci je 149 skupin se shodnými údaji. U 18 z nich se liší počet bodů mezi řádky.":
+        "Only one of these seven points would count. The register has 149 groups of matching records. In 18 groups the point count varies between rows."}</p>
+      <p>{cs?"Takhle by z celého součtu zmizelo 165 řádků s 270 body. Jde o pokus pro toto portfolio. Příčinu rozdílu v záhlaví jím nevysvětlujeme.":
+        "Across the workbook this rule would discard 165 rows holding 270 points. We tried it for this portfolio. It leaves the discrepancy in the header unexplained."}</p>
+      <p><a href="/media/portfolio/charging-groups.csv" download>{cs?"Stáhnout 314 označených řádků":"Download the 314 flagged rows"} · CSV</a></p>
+      <p><a href={energySource+"public/data/charging-validation.json"}>{cs?"Ověřit skupiny v atlasu":"Check the original groups"} · JSON</a></p>
+    </details>
+  </div>
+</section>
+<style>
+.records {margin-block:var(--space);border-top:1px solid var(--ink);padding-top:clamp(2rem,4vw,4.2rem);display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:clamp(2rem,6vw,7.4rem)}
+h2 {margin-top:.4em;font-size:clamp(2.5rem,4.45vw,5rem);line-height:1.04}
+.byline,.sources {display:flex;flex-wrap:wrap;align-items:center;font-size:.95rem;gap:.45rem 1.15rem;margin-top:1.3rem}
+.byline {margin-bottom:1.3rem;color:var(--muted)}
+.byline a,.sources a {color:var(--blue);text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;gap:.35rem;min-height:32px}
+a:hover {color:var(--ink)}
+.experiment {background:var(--wash);padding:clamp(1.25rem,3.55vw,4rem);color:var(--blue)}
+table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption {text-align:left;color:var(--ink);font:560 clamp(1.55rem,2.4vw,2.75rem)/1.08 var(--display);letter-spacing:-.043em;margin-bottom:1.7rem}
+th,td {padding:.72rem .15rem;font:500 clamp(1.1rem,1.65vw,1.7rem)/1.25 var(--mono);text-align:left;border-bottom:1px solid #aeb9d9}
+th:last-child,td {text-align:right}
+thead th {font:550 .98rem/1.35 var(--body);border-color:currentColor}
+tfoot :is(th,td) {border-block:1.5px solid currentColor;font-weight:650}
+tfoot th {font-family:var(--display)}
+.points {display:inline-flex;gap:.35em;vertical-align:middle;margin-right:1em}
+.points i {background:currentColor;border:1px solid currentColor;width:.6em;height:.6em;border-radius:100%}
+.note {margin-block:1rem 1.4rem}
+details {color:var(--ink);border-top:1px solid var(--blue)}
+details p {margin-top:.85rem;font-size:1.03rem;line-height:1.52}
+summary {cursor:pointer;padding-top:.9rem;font:600 clamp(1.15rem,1.45vw,1.6rem)/1.25 var(--display);letter-spacing:-.025em;color:var(--blue);min-height:44px}
+summary:hover {text-decoration:underline;text-underline-offset:.2em}
+@media (max-width:52rem) {.records{grid-template-columns:minmax(0,1fr)}.experiment{padding:clamp(1rem,5vw,2rem)}}
+@media (max-width:26rem) {th,td {font-size:1rem}thead th {font-size:.875rem}.points{margin-right:.5em}}
+</style>

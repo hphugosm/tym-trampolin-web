@@ -8,7 +8,19 @@ export const energySource = repo + "energomapa-cr/blob/" + energyVersion + "/";
 export const decinSource = repo + "TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/";
 export const kitchenSource = repo + "nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/";
 export const messageSource = repo + "clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/";
+const lookup = "https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=";
 export const sources = {
+  chargingChange: repo + "energomapa-cr/commit/86c0c220e49e52f538b1817c3f91537386c2b266",
+  chargingTest: energySource + "tests/test_charging.py#L16-L26",
+  chargingHeader: energySource + "tests/test_charging.py#L36-L43",
+  chargingCode: energySource + "pipeline/charging.py#L34-L60",
+  chargingNotes: energySource + "docs/charging-methodology.md",
+  lookupTeam: lookup + "115s",
+  lookupVideos: lookup + "310s",
+  lookupPitch: lookup + "399s",
+  lookupCards: lookup + "786s",
+  lookupWeb: lookup + "842s",
+  lookupCoding: lookup + "1595s",
   energy: "https://www.energeticka-gramotnost.cz/olympiada",
   calculator: pages + "eon-kalkulacka-2026/",
   calculatorCode: repo + "eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d",
@@ -32,6 +44,7 @@ export const tr = (en: string, cs: string): Localized<string> => ({ en, cs });
 export const members = [
   {
     id: "hugo-kubicek", name: "Hugo Kubíček", role: tr("Team lead", "Vedoucí týmu"),
+    focus: tr("Team lead · Data and software", "Vedoucí týmu · Data a software"),
     bio: tr("Hugo published the code for EnergoMapa and the Děčín migration atlas. His own research prototype, ClearMessage, placed second at EVOHACKS.",
       "Hugo zveřejnil kód EnergoMapy a migračního atlasu z Děčína. S vlastním prototypem ClearMessage získal druhé místo na EVOHACKS."),
     detail: tr("He represented the team with Daniel in Olomouc and wrote the team’s account of the island model at the Energy Olympiad. His writing for SHAKE includes a practical exercise about learning with AI.",
@@ -41,24 +54,27 @@ export const members = [
   },
   {
     id: "daniel-vozenilek", name: "Daniel Voženílek", role: tr("Team member", "Člen týmu"),
-    bio: tr("Daniel worked on the DemocraTICon entry with Hugo and Vojtěch. He represented the team with Hugo at the national final in Olomouc.",
-      "Daniel pracoval s Hugem a Vojtěchem na soutěži DemocraTICon. S Hugem reprezentoval tým v celostátním finále v Olomouci."),
+    focus: tr("Web project · Competition finals", "Tvorba webu · Soutěžní finále"),
+    bio: tr("Daniel and Hugo practised coding with AI by building the team’s first fundraising website. Together they represented the team at the DemocraTICon final in Olomouc.",
+      "Daniel si s Hugem vyzkoušel programování s pomocí AI při tvorbě prvního webu pro podporovatele. Společně reprezentovali tým ve finále DemocraTIConu v Olomouci."),
     detail: tr("Daniel and Hugo also registered together for the Energy Olympiad. The organisers list a single score for their team in each round.",
       "S Hugem se Daniel přihlásil také do Energetické olympiády. Pořadatel zveřejnil v každém kole společné skóre týmu."),
     work: ["democraticon"], source: sources.ceremony, sourceLabel: tr("School report on the final", "Školní zpráva z finále"),
   },
   {
     id: "vojtech-cakrt", name: "Vojtěch Čakrt", role: tr("Team member", "Člen týmu"),
-    bio: tr("Vojtěch joined Hugo and Daniel for the qualifying round of DemocraTICon. Their entry placed first in Prague.",
-      "Vojtěch se spolu s Hugem a Danielem zapojil do prvního kola DemocraTIConu. V Praze společně obsadili první místo."),
-    detail: tr("The school magazine names all three students in the team that qualified. Hugo and Daniel went on to present the work in Olomouc.",
-      "Školní časopis jmenuje všechny tři studenty, kteří se podíleli na postupu. Do Olomouce následně odjeli tým reprezentovat Hugo a Daniel."),
-    work: ["democraticon"], source: sources.teamRoster, sourceLabel: tr("The qualifying team in SHAKE", "Postupující tým v časopise SHAKE"),
+    focus: tr("Founding team · DemocraTICon", "Zakládající sestava · DemocraTICon"),
+    bio: tr("Vojtěch was one of the three students who formed Tým Trampolín at Gymnázium Amazon. The school lists him alongside Hugo and Daniel on the DemocraTICon roster.",
+      "Vojtěch patří k trojici, která založila Tým Trampolín na Gymnáziu Amazon. Škola ho spolu s Hugem a Danielem uvádí na soupisce DemocraTIConu."),
+    detail: tr("On the back of the team card, Hugo, Dan and Vojta thank their supporters. Both sides are in the photo gallery.",
+      "Na rubu týmové kartičky děkují podporovatelům Hugo, Dan a Vojta. Obě strany si můžete prohlédnout ve fotogalerii."),
+    work: ["democraticon"], source: sources.teamRoster, sourceLabel: tr("Team roster in SHAKE", "Složení týmu v časopise SHAKE"),
   },
   {
     id: "honza-smrz", name: "Honza Smrz", role: tr("Team member", "Člen týmu"),
+    focus: tr("Team member", "Člen týmu"),
     bio: tr("Honza is the fourth member of Tým Trampolín.", "Honza je čtvrtým členem Týmu Trampolín."),
-    detail: tr("For questions about Honza’s current work or availability, contact the team.", "S dotazy na Honzovy současné aktivity nebo možnosti spolupráce se obraťte na tým."),
+    detail: tr("Honza joined after the original three formed the team. We have yet to document his individual project work.", "Honza se přidal k původní trojici po vzniku týmu. Jeho konkrétní práci na projektech zatím nemáme doloženou."),
     work: [], source: "", sourceLabel: tr("Contact the team", "Kontaktovat tým"),
   },
 ];

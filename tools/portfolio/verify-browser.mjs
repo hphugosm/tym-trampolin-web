@@ -642,6 +642,55 @@ async function offlineGame() {
   await visible(p,"#startBtn");
 }
 
+async function members(locale) {
+  const p=await opened(locale==="cs"?320:1440);
+  const links=await readJSON(join(app,"src/i18n/members.json"));
+  const names=["hugo-kubicek","daniel-vozenilek","vojtech-cakrt","honza-smrz"];
+  for (const [i,name] of names.entries()){
+    await goto(p,links[locale]+name+"/");
+    const print=p.locator("[data-print-profile]");
+    assert.equal(await p.locator(".sample").count(),[3,3,2,0][i]);
+    if(i===3) {
+      assert.equal(await print.count(),0);
+      assert.equal(await p.locator(".project").count(),0);
+      continue;
+    }
+    await p.evaluate(()=>{window.print=()=>window.printInvoked=true;});
+    await print.focus();
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(()=>window.printInvoked);
+    await p.emulateMedia({media:"print"});
+    assert.equal(await p.locator(".sample .links a:visible").count(),i===2?2:3);
+    await visible(p,".print-only");
+    await p.emulateMedia({media:"screen"});
+    if(i===0){
+      await p.locator('.sample a[href$="#charging"]').click();
+      await visible(p,"#charging");
+      await p.locator("#charging summary").focus();
+      await p.keyboard.press("Enter");
+      const data=p.locator('#charging [download]');
+      await data.waitFor({state:"visible"});
+      assert.deepEqual(await p.locator("#charging td").allTextContents(),["1","2","2","2","7"]);
+      assert.equal(await data.getAttribute("href"),"/media/portfolio/charging-groups.csv");
+      assert.equal(await p.locator('#charging a[href*="/tests/test_charging.py#"]').count(),2);
+      await scan(p,"charging-"+locale);
+    } else if(i===1){
+      assert.ok((await p.locator(".sample a").first().getAttribute("href")).endsWith("&t=842s"));
+      await scan(p,"member-daniel-"+locale);
+    } else if(i===2){
+      const turn=p.locator("[data-turn-card]");
+      await turn.focus();
+      await p.keyboard.press("Space");
+      await visible(p,".reverse");
+      assert.ok((await p.locator(".reverse").getAttribute("alt")).includes("Vojta"));
+      await scan(p,"member-card-"+locale);
+      await turn.click();
+      assert.equal(await p.locator(".reverse").isVisible(),false);
+    }
+  }
+  await p.context().close();
+}
+
 async function pairedEvidence(locale) {
   const p=await opened(320,{hasTouch:true,isMobile:true});
   const cs=locale==="cs", next=cs?"en":"cs";
@@ -1005,6 +1054,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
     await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));
     await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));

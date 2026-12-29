@@ -80,6 +80,32 @@ def solar(base):
     print('Solar OK: 14 regions + country, two population definitions')
 
 
+def charging(base):
+    assert command('git', '-C', base, 'rev-parse', 'HEAD') == ENERGY
+    root = base / 'public/data'
+    audit = read(root, 'charging-validation.json')
+    records = {p['properties']['row']: p['properties']
+               for p in read(root, 'points/charging_stations.json')['points']}
+    assert audit['asOf'] == '2026-09-30'
+    assert len(records) == audit['sourceRows'] == 3790
+    assert sum(r['points'] for r in records.values()) == audit['sourceRowPoints'] == 6601
+    assert audit['officialHeaderTotals'] == {'stations': 3783, 'points': 6591}
+    groups = audit['ambiguousIdentityGroups']
+    rows = []
+    for group in groups:
+        assert len(group) > 1 and group == sorted(group)
+        for row in group:
+            assert records[row]['ambiguousIdentity']
+            assert records[row]['duplicateGroup'] == f'mpo-identity-row-{group[0]}'
+            rows.append(dict(group_first_row=group[0], row=row, points=records[row]['points']))
+    assert len(rows) == len({r['row'] for r in rows}) == 314
+    assert {r['row'] for r in rows} == {n for n, r in records.items() if r['ambiguousIdentity']}
+    assert len(groups) == 149 and len(audit['ambiguousIdentityMunicipalities']) == 35
+    assert sum(r['points'] for r in rows if r['row'] != r['group_first_row']) == 270
+    write_table('charging-groups.csv', rows)
+    print('Charging OK: 314 flagged rows in 149 groups, row numbers and point counts only')
+
+
 def read_predictions(base, filename):
     with (base / filename).open(encoding='utf-8', newline='') as file:
         for record in csv.DictReader(file):
@@ -196,5 +222,6 @@ if __name__ == '__main__':
     if len(sys.argv) != 4 or not __debug__:
         sys.exit('Run python3 tools/export-evidence.py ENERGOMAPA_DIR TT_DECIN_DIR KITCHEN_RESULTS_JSON')
     solar(Path(sys.argv[1]))
+    charging(Path(sys.argv[1]))
     paired(Path(sys.argv[2]))
     kitchen(Path(sys.argv[3]))

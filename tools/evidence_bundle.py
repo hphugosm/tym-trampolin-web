@@ -13,7 +13,7 @@ NAME = 'reproduce.zip'
 
 def contents(folder):
     files = {name + '.csv': folder / (name + '.csv') for name in
-             ('solar-population', 'island-cases', 'migration-errors', 'kitchen-portions', 'kitchen-changes')}
+             ('solar-population', 'charging-groups', 'island-cases', 'migration-errors', 'kitchen-portions', 'kitchen-changes')}
     files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py'})
     return files
 
@@ -43,6 +43,10 @@ def check(folder):
             for group in ('known', 'all'):
                 assert int(record[group + '_population_2025']) == areas[code][group]
                 assert record[group + '_rank'] == str(areas[code][group + 'Rank'] or '')
+
+    assert recalculate.charging(folder) == (149, 314, 18, 165, 270)
+    example = [r for r in recalculate.rows(folder, 'charging-groups') if r['group_first_row'] == '8']
+    assert [(int(r['row']), int(r['points'])) for r in example] == [(8, 1), (14, 2), (1273, 2), (3292, 2)]
 
     delta, median, signs, exclusions = recalculate.migration(folder)
     pairs = source('migration-errors')
@@ -88,4 +92,4 @@ if __name__ == '__main__':
             info.external_attr = 0o100644 << 16
             archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
     check(destination)
-    print('Verified four recalculations and seven files in', NAME)
+    print('Verified five recalculations and eight files in', NAME)

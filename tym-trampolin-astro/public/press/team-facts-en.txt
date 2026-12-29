@@ -8,9 +8,9 @@ PEOPLE
 Hugo Kubíček · Team lead
 Hugo published the code for EnergoMapa and the Děčín migration atlas. His own research prototype, ClearMessage, placed second at EVOHACKS.
 Daniel Voženílek · Team member
-Daniel worked on the DemocraTICon entry with Hugo and Vojtěch. He represented the team with Hugo at the national final in Olomouc.
+Daniel and Hugo practised coding with AI by building the team’s first fundraising website. Together they represented the team at the DemocraTICon final in Olomouc.
 Vojtěch Čakrt · Team member
-Vojtěch joined Hugo and Daniel for the qualifying round of DemocraTICon. Their entry placed first in Prague.
+Vojtěch was one of the three students who formed Tým Trampolín at Gymnázium Amazon. The school lists him alongside Hugo and Daniel on the DemocraTICon roster.
 Honza Smrz · Team member
 Honza is the fourth member of Tým Trampolín.
 
@@ -63,7 +63,7 @@ Devpost · 2nd place · https://devpost.com/software/clearmessage-ai-phishing-de
 
 DemocraTICon · Jan – Apr 2026
 A seven-lesson course about pluralism, told through a disagreement in a flower club. Third in the national final in Olomouc.
-Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt qualified together. Hugo and Daniel represented the team at the final. ELBOT credits the group for the course.
+The school lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt on the Prague roster. Hugo and Daniel represented the team in Olomouc. They describe practising with AI on the team’s fundraising site and making two videos. ELBOT credits the team for the course.
 The team won the Prague qualifying round with 65 points. In Olomouc on 9–10 April, the team placed third among 11 finalists. The opening round involved 318 teams from 65 schools.
 The jury ranked the competition entries. That result tells us little about what learners remember from the course. We have no measured completion or retention rate.
 https://tymtrampolin.cz/projects/democraticon/

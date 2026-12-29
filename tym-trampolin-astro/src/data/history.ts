@@ -5,8 +5,8 @@ import { type Locale, pagePath, projectPath } from "../i18n/routes";
 export function milestones(l: Locale) {
   return [
     {date:tr("January", "Leden"),title:tr("Three students enter DemocraTICon","Tři studenti v DemocraTIConu"),
-      detail:tr("Hugo, Daniel and Vojtěch formed a team at Gymnázium Amazon. They finished the Prague round with 65 points in 30 minutes and placed first.",
-        "Hugo, Daniel a Vojtěch sestavili tým na Gymnáziu Amazon. V pražském kole skončili první s 65 body za 30 minut."),
+      detail:tr("Hugo, Daniel and Vojtěch formed a team at Gymnázium Amazon. The team placed first in Prague with 65 points in 30 minutes.",
+        "Hugo, Daniel a Vojtěch sestavili tým na Gymnáziu Amazon. V pražském kole získal tým první místo s 65 body za 30 minut."),
       label:tr("Prague standings · PDF","Pořadí v Praze · PDF"),href:sources.prague},
     {date:tr("9–10 April","9.–10. dubna"),title:tr("Third in the national final","Třetí místo v celostátním finále"),
       detail:tr("Hugo and Daniel represented the team in Olomouc. The course we made on pluralism and tolerance is still available on ELBOT.",

@@ -17,7 +17,7 @@ media:
     alt: Konzultace během soutěže
 challenge: Jak přiblížit pluralismus a toleranci veřejnosti v krátkém kurzu?
 solution: Spor v květinovém klubu představuje různé pohledy na jednu situaci. Sedm lekcí na platformě ELBOT doplňují krátká cvičení.
-role: V prvním kole soutěžili Hugo, Daniel a Vojtěch. V Olomouci tým reprezentovali Hugo a Daniel.
+role: Na soupisce prvního kola jsou Hugo, Daniel a Vojtěch. V Olomouci tým reprezentovali Hugo a Daniel.
 teamMembers: [Hugo, Daniel, Vojtěch]
 updatedAt: prosinec 2026
 outcomeMetrics:

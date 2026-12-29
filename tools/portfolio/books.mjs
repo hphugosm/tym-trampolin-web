@@ -43,8 +43,8 @@ export function books(data,l) {
   const title=(kicker,main,lead)=>`<div class="kicker">${kicker}</div><h1>${main}</h1><p class="intro">${lead}</p>`;
   const profileRoles=[
     t("Team lead. Published EnergoMapa and the Děčín atlas. Built ClearMessage and wrote for SHAKE.","Vede tým. Zveřejnil EnergoMapu a atlas z Děčína. Vytvořil ClearMessage a píše do časopisu SHAKE."),
-    t("Represented the team in the DemocraTICon final with Hugo. They also registered for the Energy Olympiad.","S Hugem reprezentoval tým ve finále DemocraTIConu. Společně se přihlásili do Energetické olympiády."),
-    t("Worked with Hugo and Daniel on the Prague qualifying entry for DemocraTICon.","S Hugem a Danielem se podílel na postupu z pražského kola DemocraTIConu."),
+    t("Built the team’s first website with Hugo using AI. They competed in the DemocraTICon final.","S Hugem vytvořil pomocí AI první web týmu. Spolu reprezentovali tým ve finále DemocraTIConu."),
+    t("Founding member listed on the Prague roster for DemocraTICon.","Zakládající člen uvedený na soupisce pražského kola DemocraTIConu."),
     t("Member of the team. No individual project credit is specified.","Člen týmu. Konkrétní podíl na projektu zatím neuvádíme."),
   ];
   const summary=[
@@ -53,7 +53,7 @@ export function books(data,l) {
   ];
   const profile=page("profile",title(t("Student technology team  /  Prague","Studentský technologický tým  /  Praha"),
     t("Team Academic <em>Profile</em>","Akademický <em>profil týmu</em>"),
-    t("Three students at Anglicko-české gymnázium Amazon formed our team for DemocraTICon in January 2026. Today there are four of us. We build software, test models on public data and design learning materials.",
+    t("Three students at Anglicko-české gymnázium Amazon formed our team for DemocraTICon in January 2026. Today there are four of us. Our work spans software, experiments with public data and learning materials.",
       "V lednu 2026 jsme na Anglicko-českém gymnáziu Amazon ve třech založili tým pro soutěž DemocraTICon. Dnes jsme čtyři. Vyvíjíme software, testujeme modely na veřejných datech a tvoříme výukové materiály."))+
     `<section class="part">
       <h2 class="rule-heading">${t("Selected results · 2026","Vybrané výsledky · 2026")}</h2>
@@ -110,13 +110,13 @@ export function books(data,l) {
       t("DemocraTICon recognised a team entry. At EVOHACKS, Hugo Kubíček earned the award for an individual project.",
         "V soutěži DemocraTICon porota hodnotila společnou práci týmu. Ocenění na EVOHACKS získal Hugo Kubíček za vlastní projekt."))+
     item(t("DemocraTICon · Prague","DemocraTICon · Praha"),t("1st","1. místo"),t("January 2026 · Regional qualification","Leden 2026 · Krajské kolo"),
-      t("Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt qualified with 65 points in 30 minutes. Nationally, 318 teams from 65 schools entered this round.",
-        "Hugo Kubíček, Daniel Voženílek a Vojtěch Čakrt postoupili se 65 body za 30 minut. Do prvního kola se v celé republice zapojilo 318 týmů z 65 škol."),
+      t("The roster lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt. The team scored 65 points in 30 minutes. Nationwide, 318 teams from 65 schools entered.",
+        "Na soupisce jsou Hugo Kubíček, Daniel Voženílek a Vojtěch Čakrt. Tým získal 65 bodů za 30 minut. Celkem se přihlásilo 318 týmů z 65 škol."),
       [[s.prague,t("Prague standings · PDF, p. 1","Pořadí v Praze · PDF, s. 1")],[s.teamRoster,t("SHAKE 3 · roster, p. 3","SHAKE 3 · složení týmu, s. 3")]])+
     item("DemocraTICon · Olomouc",t("3rd","3. místo"),t("9–10 April 2026 · National final","9.–10. dubna 2026 · Celostátní finále"),
       t("Hugo and Daniel represented the team among 11 finalists. Our course on pluralism and tolerance uses a disagreement in a flower club to explore different points of view.",
         "Hugo a Daniel reprezentovali tým mezi 11 finalisty. V našem kurzu o pluralismu a toleranci vycházíme ze sporu v květinovém klubu a zkoumáme různé pohledy na stejnou situaci."),
-      [[s.democracy,t("Organiser’s results","Výsledky pořadatele")],[s.ceremony,t("SHAKE 4 · p. 3","SHAKE 4 · s. 3")],[s.course,t("ELBOT course","Kurz na ELBOTu")]])+
+      [[s.democracy,t("Organiser’s results","Výsledky pořadatele")],[s.ceremony,t("SHAKE 4 · p. 3","SHAKE 4 · s. 3")],[s.course,t("ELBOT course","Kurz na ELBOTu")],[s.lookupWeb,t("LookUp #7 · 14:02","LookUp č. 7 · 14:02")]])+
     item("EVOHACKS · ClearMessage",t("2nd","2. místo"),t("10–11 October 2026 · Online · AI for Automation","10.–11. října 2026 · Online · AI for Automation"),
       t("Devpost lists Hugo Kubíček as the sole creator and records second place. His prototype explains cues in suspicious messages. The public demo replays a recorded example.",
         "Devpost uvádí jediného autora Huga Kubíčka a druhé místo. Prototyp vysvětluje varovné znaky u podezřelých zpráv. Veřejná ukázka přehrává připravený příklad."),

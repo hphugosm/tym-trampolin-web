@@ -6,6 +6,7 @@ import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
 import ClearResult from "./ClearResult.astro";
 import EnergyExplorer from "./EnergyExplorer.astro";
+import ChargingRecords from "./ChargingRecords.astro";
 import SolarLesson from "./SolarLesson.astro";
 import FingerprintLab from "./FingerprintLab.astro";
 import FrameLab from "./FrameLab.astro";
@@ -97,6 +98,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       {migration && <a href="#pairs">{cs?"Citlivost":"Sensitivity"}</a>}
       {atlas && <a href="#lesson">{cs?"Pracovní list":"Worksheet"}</a>}
       <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
+      {atlas && <a href="#charging">{cs?"Dobíjení":"Charging"}</a>}
       {atlas && <a href="#versions">{cs?"Verze":"Versions"}</a>}
       <a href="#credits">{cs?"Autorství":"Credits"}</a>
       <a href="#references">{cs?"Zdroje":"Sources"}</a>
@@ -151,16 +153,16 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <p>{p.next[l]}</p>
     </div>
   </section>
-  {atlas && <AtlasHistory locale={l} />}
+  {atlas && <><ChargingRecords locale={l}/><AtlasHistory locale={l} /></>}
   <StudyFigures locale={l} id={p.id} />
   <section class="case-row split credits" id="credits">
     <div>
       <p class="eyebrow">{cs?"Autorství":"Credits"}</p>
-      <h2>{cs?"Kdo se zapojil":"Who contributed"}</h2>
+      <h2>{p.id==="democraticon" ? (cs?"Soupiska a společná práce":"Roster and shared work") : (cs?"Kdo se zapojil":"Who contributed")}</h2>
     </div>
     <div class="prose">
       <p>{p.role[l]}</p>
-      {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}{p.id==="nokitchen" && (cs?" · podání projektu":" · submission")}{p.id==="silent-night" && (cs?" · zveřejnění verzí":" · release history")}<Arrow size={15}/></a>)}</div>}
+      {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}{p.id==="democraticon" && (member.id==="vojtech-cakrt" ? (cs?" · soupiska":" · roster") : (cs?" · finále":" · final"))}{p.id==="nokitchen" && (cs?" · podání projektu":" · submission")}{p.id==="silent-night" && (cs?" · zveřejnění verzí":" · release history")}<Arrow size={15}/></a>)}</div>}
       {atlas && <p><a href={pagePath(l,"olympiad")}>{cs?"Co tým skutečně řešil ve finále olympiády":"The team’s actual task in the Olympiad final"}</a></p>}
       {p.id==="ai-radio" && <p><a href={pagePath(l,"music")}>{cs?"Samostatný hudební archiv":"Explore the separate music archive"}</a></p>}
     </div>

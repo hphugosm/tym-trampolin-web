@@ -41,9 +41,10 @@ python3 tools/export-evidence.py /path/to/energomapa-cr /path/to/TT-Decin /path/
 python3 tools/evidence_bundle.py
 ```
 
-The second command builds `public/media/portfolio/reproduce.zip` in the Astro project. It contains five UTF-8 tables, a guide and a standalone standard-library program. Static site verification compares every bundled file to its current original and rechecks arithmetic against the view data. Regenerate the PDF materials after an update to source figures. The classroom worksheet and HTML share `src/data/solar-problem.ts`.
+The second command builds `public/media/portfolio/reproduce.zip` in the Astro project. It contains six UTF-8 tables, a guide and a standalone standard-library program. Static site verification compares every bundled file to its current original and rechecks arithmetic against the view data. Regenerate the PDF materials after an update to source figures. The classroom worksheet and HTML share `src/data/solar-problem.ts`.
 
 - **Licensed solar** holds assigned power constant and changes only the denominator. The two per-person layers share one scale. Regional ranks exclude the country. No missing value is imputed. The new comparison is an analysis for this portfolio.
+- **Charging** retains only the original row numbers, group keys and point counts of 314 ambiguous records. Count differences within each of the 149 groups. In the hypothetical comparison keep the earliest row number in each group and sum the charging points on all other rows. The difference is not an explanation for the separate mismatch with the header. Check the pipeline against its real workbook and isolated cases with `python3 tests/test_charging.py -v` in the pinned atlas checkout with its Python dependencies installed.
 - **Migration** uses published predictions, pairing annual model errors by municipality code and taking absolute errors of net migration. Count ties to within 10⁻⁸ people. Each municipality has seven equally weighted observations, so subtracting one municipal mean from 354 times the overall mean and dividing by 353 gives the leave-one-out mean. All 354 exclusions are evaluated. Removing Bílina alone reverses the sign. We keep it in the main estimate. Selection and fitting are held fixed. This is a sensitivity check on the reported metric, without retraining or a statistical significance claim.
 - **NoKitchen** uses all four stored receipt decisions. The recommendation depends on approval status, the two strategies' allocations stay fixed across those statuses. The per-meal table enumerates changes only. Sum the before-to-after differences by household and verify them against each household's weekly total. Different recipes can have identical portion counts.
 
@@ -60,6 +61,13 @@ node tools/portfolio/art/island.mjs /tmp/island.png
 The selected work map uses real municipal polygons, with an equirectangular projection adjusted at the centre of the country. The legend encodes the presence of a 2026 solar capacity record. White includes reported zeroes and orange indicates missing data. The build asserts all 6,258 distinct IDs and a 4,484 / 1,774 partition. The print and interactive study use the same release. Regenerate the print from the pinned 0.6.1 checkout with `node tools/portfolio/art/coverage.mjs /path/to/energomapa-cr`.
 
 The photographs are from the existing team archive. Screenshots were captured from the linked public applications on 29 December 2026, including a recorded example in ClearMessage. The supplied team symbol retains its original geometry. License notices for the self-hosted web fonts are in `public/fonts`.
+
+## Member profiles and source boundaries
+
+- [LookUp #7](https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=115s), published by the school, names the original trio. The school’s SHAKE roster and organiser’s Prague standings support membership and a team score only. No individual Prague score or specific task is assigned to Vojtěch. The thank-you card is a team artifact. The school’s final report names Daniel and Hugo.
+- The [filming discussion](https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=310s), [joint presentation](https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=399s), [first site](https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=842s) and [quiz task](https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=1595s) are participants’ accounts. Keep the two students’ work joint and credit the teacher’s filming support. No clip or transcript is rehosted. The English excerpt of Hugo’s November SHAKE article is explicitly a translation.
+- Honza’s membership uses the name supplied by the team. No other portfolio is attributed to him on the strength of a name alone. None of the photographs are labelled as individual portraits.
+- The member pages use `@media print` to print the same dated selection the visitor can read on screen, with one primary link per observation. The printed link to the full page is canonical. It will go to the previous version of the site until the release is approved.
 
 ## Experiments and work in progress
 

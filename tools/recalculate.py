@@ -1,4 +1,4 @@
-"""Recompute four comparisons from the five accompanying CSVs, offline.
+"""Recompute five comparisons from the six accompanying CSVs, offline.
 
 Python 3.9+. Run python3 recalculate.py or python3 recalculate.py --cs.
 Methods, provenance and limits are in README.md. Only standard modules are used.
@@ -32,6 +32,24 @@ def solar(folder):
             assert n == int(data[code][group + '_rank'])
         ranks[group] = [(data[c]['name'], rates[c]) for c in order]
     return ranks
+
+
+def charging(folder):
+    # Simulate keeping only the first source row per ambiguous group.
+    groups = defaultdict(dict)
+    seen = set()
+    for row in rows(folder, 'charging-groups'):
+        key, index, points = map(int, (row['group_first_row'], row['row'], row['points']))
+        assert index not in seen and index >= key and points >= 0
+        seen.add(index)
+        groups[key][index] = points
+    removed = 0
+    different = 0
+    for key, group in groups.items():
+        assert key == min(group) and len(group) >= 2
+        removed += sum(group.values()) - group[key]
+        different += int(len(set(group.values())) > 1)
+    return len(groups), len(seen), different, len(seen) - len(groups), removed
 
 
 def migration(folder):
@@ -113,6 +131,11 @@ def report(folder, cs):
         label = t('Covered population', 'Obyvatelé území s údajem') if group == 'known' else t('Full population', 'Všichni obyvatelé')
         name, value = order[0]
         print(f'{label} → {name} · {local(format(value, ".3f"))} {unit}')
+
+    groups, flagged, mixed, lost, points = charging(folder)
+    print(t('Charging · groups / flagged rows / groups with different point counts',
+            'Dobíjení · skupiny / označené řádky / skupiny s různými počty bodů'), groups, '/', flagged, '/', mixed)
+    print(t('Keep first · rows / points discarded', 'Ze skupiny zůstane první · ztráta řádků / bodů'), lost, '/', points)
 
     average, middle, signs, exclusions = migration(folder)
     print(t('Municipal error · lower / same / higher', 'Chyba v obci · nižší / stejná / vyšší'), show_counts(signs))

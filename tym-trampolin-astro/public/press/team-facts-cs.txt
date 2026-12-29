@@ -8,9 +8,9 @@ Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampol
 Hugo Kubíček · Vedoucí týmu
 Hugo zveřejnil kód EnergoMapy a migračního atlasu z Děčína. S vlastním prototypem ClearMessage získal druhé místo na EVOHACKS.
 Daniel Voženílek · Člen týmu
-Daniel pracoval s Hugem a Vojtěchem na soutěži DemocraTICon. S Hugem reprezentoval tým v celostátním finále v Olomouci.
+Daniel si s Hugem vyzkoušel programování s pomocí AI při tvorbě prvního webu pro podporovatele. Společně reprezentovali tým ve finále DemocraTIConu v Olomouci.
 Vojtěch Čakrt · Člen týmu
-Vojtěch se spolu s Hugem a Danielem zapojil do prvního kola DemocraTIConu. V Praze společně obsadili první místo.
+Vojtěch patří k trojici, která založila Tým Trampolín na Gymnáziu Amazon. Škola ho spolu s Hugem a Danielem uvádí na soupisce DemocraTIConu.
 Honza Smrz · Člen týmu
 Honza je čtvrtým členem Týmu Trampolín.
 
@@ -63,7 +63,7 @@ Devpost · 2. místo · https://devpost.com/software/clearmessage-ai-phishing-de
 
 DemocraTICon · Leden až duben 2026
 Sedm lekcí o pluralismu na příběhu neshody v květinovém klubu. Třetí místo v celostátním finále v Olomouci.
-Do finále se společně kvalifikovali Hugo Kubíček, Daniel Voženílek a Vojtěch Čakrt. V Olomouci tým zastupovali Hugo a Daniel. ELBOT připisuje kurz celému týmu.
+Na pražské soupisce škola uvádí Huga Kubíčka, Daniela Voženílka a Vojtěcha Čakrta. V Olomouci tým zastupovali Hugo a Daniel. V rozhovoru popisují, jak si programování s AI nacvičili na webu pro podporovatele a jak vznikala dvě videa. ELBOT připisuje kurz celému týmu.
 S 65 body jsme vyhráli pražské kolo. Ve dnech 9.–10. dubna jsme v Olomouci obsadili třetí místo mezi 11 finalisty. Do prvního kola se zapojilo 318 týmů z 65 škol.
 Porota hodnotila soutěžní práci. Z umístění nelze určit, co si lidé z kurzu zapamatují. Dokončení kurzu ani zapamatování látky jsme neměřili.
 https://tymtrampolin.cz/cs/projekty/democraticon/
