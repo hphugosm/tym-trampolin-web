@@ -287,6 +287,18 @@ def check_compatibility():
 def check_media():
     check_materials(DIST)
     check_editions(DIST, check_bundle(DIST / "media/portfolio"))
+    expected_zips = {'media/portfolio/reproduce.zip', 'media/album/tym-trampolin-digital-album.zip',
+                     'press/press-kit.zip'}
+    expected_zips.update(f'research/{edition}/checks.zip'
+                         for edition in json.loads((DIST / 'research/index.json').read_text()))
+    assert expected_zips == {file.relative_to(DIST).as_posix() for file in DIST.rglob('*')
+                             if file.suffix.lower() == '.zip'}, 'Review public archive inventory'
+    album = DIST / 'media/album'
+    with ZipFile(album / 'tym-trampolin-digital-album.zip') as archive:
+        tracks = {file.name: file for file in album.glob('*.mp3')}
+        assert len(tracks) == 10 and set(archive.namelist()) == set(tracks)
+        for name, file in tracks.items():
+            assert archive.read(name) == file.read_bytes(), 'Archived track differs from the player version'
     press = DIST / 'press'
     with ZipFile(press / 'press-kit.zip') as archive:
         assert archive.testzip() is None

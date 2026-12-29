@@ -163,6 +163,15 @@ def check_supply():
     return count
 
 
+def check_container(container, name, data):
+    ensure(not container.comment, name, 'unreviewed ZIP comment')
+    for member in container.infolist():
+        # The local file header can have different extra fields from the central index.
+        start = member.header_offset
+        ensure(data[start:start+4] == b'PK\x03\x04' and data[start+28:start+30] == b'\0\0'
+               and not member.extra and not member.comment, name, 'unreviewed ZIP metadata')
+
+
 def check_release(dist):
     packages = check_supply()
     pages, archives, files = [], 0, 0
@@ -183,6 +192,7 @@ def check_release(dist):
             pages.append(Scripts(name, file.read_text()))
         if file.suffix == '.zip':
             with ZipFile(file) as z:
+                check_container(z, name, data)
                 seen = set()
                 for member in z.infolist():
                     n = member.filename

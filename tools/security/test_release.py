@@ -1,6 +1,9 @@
 """Small offline regression tests. Fixtures are synthetic and never packaged."""
 import unittest
-from release import inspect_content, Scripts, check_jpeg
+from io import BytesIO
+from zipfile import ZipFile, ZipInfo
+
+from release import inspect_content, Scripts, check_jpeg, check_container
 
 
 class ReleaseTests(unittest.TestCase):
@@ -28,6 +31,22 @@ class ReleaseTests(unittest.TestCase):
         check_jpeg(sample(bytes(2)), 'clean')
         with self.assertRaisesRegex(ValueError, 'unreviewed EXIF field'):
             check_jpeg(sample(b'\x01\0\x0f\x01' + bytes(10)), 'device')
+
+    def test_archive_extra_fields(self):
+        for clean in (True, False):
+            with self.subTest(clean=clean):
+                stream = BytesIO()
+                entry = ZipInfo('data.csv')
+                if not clean:
+                    entry.extra = b'ux\x01\x00\x01'
+                with ZipFile(stream, 'w') as z:
+                    z.writestr(entry, b'value')
+                with ZipFile(stream) as z:
+                    if clean:
+                        check_container(z, 'sample.zip', stream.getvalue())
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'ZIP metadata'):
+                            check_container(z, 'sample.zip', stream.getvalue())
 
     def test_page_policy(self):
         with self.assertRaisesRegex(ValueError, 'missing CSP'):

@@ -19,6 +19,9 @@ const copy=pageCopy[l].music;
     <p class="eyebrow">{copy.title} · 2026</p>
     <h1>{copy.heading}</h1>
     <p class="lede">{copy.description}</p>
+    <p class="note">{cs
+      ? "U devíti z deseti nahrávek uvádějí metadata nástroj Suno pro generování hudby. U zbývající verze není původ v souboru doložen. Podíl jednotlivých členů na hudbě a textu neznáme."
+      : "Nine of the ten recordings name the AI music tool Suno in their metadata. The remaining file does not establish how it was made. Individual contributions to the music and lyrics are undocumented."}</p>
   </header>
   <div class="record">
     <section id="player-card" aria-label={cs?"Přehrávač":"Audio player"} hidden>
