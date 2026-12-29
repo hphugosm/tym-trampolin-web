@@ -104,7 +104,17 @@ function initDoomPage() {
     if (animate && changed) playEffect(bossFiles, 'is-tuning', 600);
   };
   if (selector && choices.length) {
-    selectBoss(choices[0].dataset.doomBoss!);
+    const followHash = () => {
+      const current = document.getElementById(location.hash.slice(1));
+      const panel = current?.closest<HTMLElement>('[data-doom-boss-panel]');
+      if (!panel?.dataset.doomBossPanel) return false;
+      const hidden = panel.hidden;
+      selectBoss(panel.dataset.doomBossPanel);
+      if (hidden) current?.scrollIntoView();
+      return true;
+    };
+    if (!followHash()) selectBoss(choices[0].dataset.doomBoss!);
+    addEventListener('hashchange', followHash, { signal });
     selector.hidden = false;
     choices.forEach(button => button.addEventListener('click', () => selectBoss(button.dataset.doomBoss!, true), { signal }));
   }
@@ -135,6 +145,11 @@ function initDoomPage() {
   const start = page.querySelector<HTMLButtonElement>('[data-doom-start]');
   const stop = page.querySelector<HTMLButtonElement>('[data-doom-stop]');
   let iframe: HTMLIFrameElement | undefined;
+  const shareMotion = () => {
+    iframe?.contentWindow?.postMessage({type:'trampolin:effects',reduced:motionReduced()}, location.origin);
+  };
+  document.addEventListener('trampolin:effects-change', shareMotion, {signal});
+  reducedMotion.addEventListener('change', shareMotion, {signal});
   const stopGame = () => {
     iframe?.remove();
     iframe = undefined;
@@ -144,6 +159,7 @@ function initDoomPage() {
   const launch = () => {
     if (iframe || !screen || !poster || !stop) return;
     iframe = document.createElement('iframe');
+    iframe.addEventListener('load', shareMotion, {once:true,signal});
     iframe.src = '/tym_trampolin_doom.html';
     iframe.title = 'DOOM Bounce';
     iframe.allow = 'autoplay; fullscreen; gamepad';

@@ -1,4 +1,16 @@
 (function () {
+  // Private browsing modes may block storage entirely. A failed counter or
+  // preference write should never stop the archived games from starting.
+  function optionalStorage(name) {
+    return {
+      getItem(key) { try { return window[name].getItem(key); } catch { return null; } },
+      setItem(key, value) { try { window[name].setItem(key, value); } catch {} },
+      removeItem(key) { try { window[name].removeItem(key); } catch {} },
+    };
+  }
+  const localStorage = optionalStorage("localStorage");
+  const sessionStorage = optionalStorage("sessionStorage");
+  const liveSite = ["tymtrampolin.cz","www.tymtrampolin.cz"].includes(location.hostname);
   const NAMESPACE = "tym-trampolin-web";
   const EVENT_ENDPOINT_KEY = "tt_analytics_endpoint";
   const ENDPOINT_ALLOWED_HOSTS_KEY = "tt_analytics_allowed_hosts";
@@ -138,6 +150,7 @@
   }
 
   function isRemoteCounterEnabled() {
+    if (!liveSite) return false;
     const runtime = getRuntimeConfig();
     if (typeof runtime.enableRemoteCounter === "boolean") {
       return runtime.enableRemoteCounter;
@@ -172,6 +185,7 @@
   }
 
   function getConfiguredEndpoint() {
+    if (!liveSite) return "";
     const runtimeConfig = getRuntimeConfig();
     const fromRuntime = typeof runtimeConfig.endpoint === "string"
       ? runtimeConfig.endpoint.trim()
@@ -277,6 +291,7 @@
   }
 
   async function trackEvent(eventName, payload) {
+    if (!liveSite) return false;
     const eventPayload = buildEventPayload(eventName, payload);
     const endpoint = getConfiguredEndpoint();
     if (!endpoint) {

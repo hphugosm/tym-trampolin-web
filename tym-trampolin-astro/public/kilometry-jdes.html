@@ -298,6 +298,9 @@
     transition:.2s opacity;
   }
   .damageFlash.show{ opacity:1; }
+  button:focus-visible {outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px #00213b}
+  html[data-effects="reduced"] * {animation:none!important;transition:none!important}
+  html[data-effects="reduced"] .damageFlash.show {opacity:0}
   @media (max-width:720px){
     .hud{
       flex-direction:column;
@@ -319,7 +322,7 @@
 </head>
 <body>
 <a class="back-link" href="index.html">← Zpět na hlavní stránku</a>
-<canvas id="game"></canvas>
+<canvas id="game" tabindex="-1" aria-label="Herní plocha běhu. Mezerníkem skočíte a klávesou Escape hru pozastavíte.">Přeskakujte překážky. Druhý stisk mezerníku ve vzduchu provede dvojskok.</canvas>
 
 <div class="ui">
   <div class="hud">
@@ -366,7 +369,7 @@
     </div>
   </div>
 
-  <div class="rightInfo panel tiny" id="statusBox">
+  <div class="rightInfo panel tiny" id="statusBox" role="status">
     Startni hru a drž rytmus. Dvojskok si schovej na později, ne hned po odrazu.
   </div>
 
@@ -383,6 +386,15 @@
 <script src="tracking.js"></script>
 <script>
 (() => {
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncMotion() {
+    let reduced = motionQuery.matches;
+    try { reduced ||= localStorage.getItem('trampolin-effects') === 'reduced'; } catch {}
+    document.documentElement.dataset.effects = reduced ? 'reduced' : 'system';
+  }
+  motionQuery.addEventListener('change', syncMotion);
+  addEventListener('storage', syncMotion);
+  syncMotion();
   const LEADERBOARD_KEY = "tt_dino_leaderboard_v1";
   const MAX_LEADERBOARD = 12;
   const tracker = window.TTTracking || null;
@@ -796,6 +808,7 @@
     player.trail = [];
     player.flash = 0;
     ui.menuWrap.classList.add('hidden');
+    canvas.focus({preventScroll:true});
     setStatus('Běž! Rychlost se bude postupně zvyšovat. Dvojskok nespaluj zbytečně.');
     updateHUD();
 
@@ -1407,7 +1420,7 @@
 
   function render() {
     ctx.save();
-    if (game.shake > 0) {
+    if (game.shake > 0 && document.documentElement.dataset.effects !== 'reduced') {
       const dx = (Math.random() - 0.5) * game.shake;
       const dy = (Math.random() - 0.5) * game.shake;
       ctx.translate(dx, dy);
@@ -1448,6 +1461,7 @@
   window.addEventListener('resize', resize);
 
   window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, a, input, select, textarea')) return;
     const k = e.key.toLowerCase();
     if ([' ', 'arrowup', 'w'].includes(k) || e.code === 'Space') {
       e.preventDefault();

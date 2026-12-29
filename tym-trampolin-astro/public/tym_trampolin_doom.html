@@ -469,6 +469,9 @@
     .menu-main > *:nth-child(5){ animation-delay:0.26s; }
     .menu-side{ animation:menuIn 0.5s cubic-bezier(.2,.7,.3,1) 0.14s both; }
     @keyframes menuIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #10142a}
+    html[data-effects="reduced"] *,html[data-effects="reduced"] *::after,html[data-effects="reduced"] *::before {animation:none!important;transition:none!important}
+    html[data-effects="reduced"] #overlay::after {display:none}
     @media (prefers-reduced-motion: reduce){ .menu-main > *, .menu-side{ animation:none; } #overlay::after{ display:none; } }
     /* ================= M3: NAME GATE ================= */
     #nameGate{ position:fixed; inset:0; z-index:60; background:rgba(3,4,9,0.82); backdrop-filter:blur(4px);
@@ -719,6 +722,10 @@
       box-shadow:0 0 16px rgba(143,230,255,0.5);
     }
     .tbtn{
+      padding:0;
+      min-height:0;
+      min-width:0;
+      margin:0;
       position:absolute;
       pointer-events:auto;
       touch-action:none;
@@ -972,6 +979,7 @@
       <label class="set-row">Citlivost myši <span class="set-val" id="valSens"></span>
         <input type="range" id="setSens" min="0.4" max="2" step="0.1">
       </label>
+      <p id="limitedEffectsNote" hidden>Otřesy a vibrace vypíná omezení pohybu v systému nebo na webu.</p>
       <label class="set-check"><input type="checkbox" id="setShake"> Otřesy obrazovky</label>
       <label class="set-check"><input type="checkbox" id="setVibrate"> Vibrace (mobil)</label>
       <div class="set-sec">🌍 Online</div>
@@ -1050,17 +1058,17 @@
     <div class="cs-continue" id="csContinue">Pokračuj — mezerník / klik</div>
   </div>
 </div>
-<canvas id="game"></canvas>
+<canvas id="game" tabindex="-1" aria-label="Herní plocha hry DOOM Bounce. Nastavení a ovládání popisuje příručka.">Hru můžete ovládat pomocí klávesnice, myši nebo dotykem. <a href="doom_manual.html">Příručka ke hře</a></canvas>
 <div id="touchControls">
   <div id="joyZone"></div>
   <div id="joyBase" class="joy-hidden"><div id="joyStick"></div></div>
   <div id="weaponBar"></div>
-  <div class="tbtn" id="btnFire">🔥<span>FIRE</span></div>
-  <div class="tbtn" id="btnJump">⬆️</div>
-  <div class="tbtn" id="btnMelee">🥊</div>
-  <div class="tbtn" id="btnGrenade">💣</div>
-  <div class="tbtn" id="btnAdren">⚡</div>
-  <div class="tbtn" id="btnPause">⏸</div>
+  <button type="button" class="tbtn" id="btnFire" aria-label="FIRE · Střelba">🔥<span>FIRE</span></button>
+  <button type="button" class="tbtn" id="btnJump" aria-label="Skok">⬆️</button>
+  <button type="button" class="tbtn" id="btnMelee" aria-label="Útok zblízka">🥊</button>
+  <button type="button" class="tbtn" id="btnGrenade" aria-label="Granát">💣</button>
+  <button type="button" class="tbtn" id="btnAdren" aria-label="Adrenalin">⚡</button>
+  <button type="button" class="tbtn" id="btnPause" aria-label="Pauza">⏸</button>
   <div id="joyLookZone"></div>
   <div id="joyLookBase"><div id="joyLookStick"></div></div>
 </div>
@@ -1085,7 +1093,7 @@
     <div class="pill" id="weaponTimer">Brokovnice: —</div>
     <div class="pill" id="bossInfo">Boss: žádný</div>
   </div>
-  <canvas id="minimap" width="168" height="168"></canvas>
+  <canvas id="minimap" aria-label="Minimapa herní úrovně" width="168" height="168"></canvas>
   <div id="crosshair"></div>
   <div id="message"></div>
   <div id="tip">Klikni do hry pro zamknutí myši • WASD pohyb • Shift sprint • klik střelba</div>
@@ -1166,7 +1174,7 @@
     <div class="ng-emoji">🏆</div>
     <div class="ng-title">Jak se jmenuješ, šampione?</div>
     <div class="ng-sub">Se jménem se objevíš v žebříčku barevně. Anonymové jsou šedí.</div>
-    <input id="ngInput" type="text" maxlength="12" placeholder="Tvoje přezdívka" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="ngInput" aria-label="Tvoje přezdívka" type="text" maxlength="12" placeholder="Tvoje přezdívka" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="ng-row">
       <button id="ngConfirm" class="cta cta-primary">Do žebříčku ▶</button>
       <button id="ngSkip" class="ng-skip">Radši anonymně</button>
@@ -1382,11 +1390,13 @@
   const DOOM_LB_KEY = 'tt_doom_leaderboard_v1';
   const DOOM_BEST_KEY = 'tt_doom_best_v1';
   const tracker = window.TTTracking || null;
-  let doomBest = parseInt(localStorage.getItem(DOOM_BEST_KEY) || '0', 10);
+  let doomBest = 0;
+  try { doomBest = parseInt(localStorage.getItem(DOOM_BEST_KEY),10) || 0; } catch {}
   let doomLeaderboard = [];
 
   function loadDoomLeaderboard() {
     try { doomLeaderboard = JSON.parse(localStorage.getItem(DOOM_LB_KEY) || '[]'); } catch (e) { doomLeaderboard = []; }
+    if (!Array.isArray(doomLeaderboard)) doomLeaderboard = [];
     doomLeaderboard.sort((a, b) => b.score - a.score);
     doomLeaderboard = doomLeaderboard.slice(0, 10);
   }
@@ -1395,12 +1405,13 @@
     loadDoomLeaderboard();
     const entry = { score: newScore, wave: newWave, kills: newKills, date: new Date().toISOString().slice(0, 10) };
     doomLeaderboard.push(entry);
+    if (!Array.isArray(doomLeaderboard)) doomLeaderboard = [];
     doomLeaderboard.sort((a, b) => b.score - a.score);
     doomLeaderboard = doomLeaderboard.slice(0, 10);
-    localStorage.setItem(DOOM_LB_KEY, JSON.stringify(doomLeaderboard));
+    try { localStorage.setItem(DOOM_LB_KEY, JSON.stringify(doomLeaderboard)); } catch {}
     if (newScore > doomBest) {
       doomBest = newScore;
-      localStorage.setItem(DOOM_BEST_KEY, String(doomBest));
+      try { localStorage.setItem(DOOM_BEST_KEY, String(doomBest)); } catch {}
     }
     if (tracker && tracker.trackEvent) {
       tracker.trackEvent('doom_game_over', { metric: 'doom_game_over', value: newScore, meta: { wave: newWave, kills: newKills, best: doomBest } });
@@ -2284,6 +2295,27 @@
     vibrate: document.getElementById('setVibrate'),
   };
 
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  let prefersLessMotion = false;
+  function setMotionPreference(manual) {
+    if (typeof manual !== 'boolean') {
+      try { manual = localStorage.getItem('trampolin-effects') === 'reduced'; } catch { manual = false; }
+    }
+    prefersLessMotion = motionQuery.matches || manual;
+    document.documentElement.dataset.effects = prefersLessMotion ? 'reduced' : 'system';
+    const note = document.getElementById('limitedEffectsNote');
+    note.hidden = !prefersLessMotion;
+    if (prefersLessMotion) screenShake = 0;
+    syncSettingsUI();
+  }
+  setMotionPreference();
+  motionQuery.addEventListener('change', () => setMotionPreference());
+  addEventListener('storage', e => { if (e.key === 'trampolin-effects') setMotionPreference(); });
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.source === parent && e.data?.type === 'trampolin:effects')
+      setMotionPreference(e.data.reduced);
+  });
+
   function syncSettingsUI() {
     setEls.sens.value = settings.sens;
     setEls.music.value = settings.music;
@@ -2291,8 +2323,9 @@
     setEls.voice.value = settings.voice;
     setEls.track.value = settings.baseTrack;
     setEls.bossMusic.checked = settings.bossMusic;
-    setEls.shake.checked = settings.shake;
-    setEls.vibrate.checked = settings.vibrate;
+    setEls.shake.checked = settings.shake && !prefersLessMotion;
+    setEls.vibrate.checked = settings.vibrate && !prefersLessMotion;
+    setEls.shake.disabled = setEls.vibrate.disabled = prefersLessMotion;
     document.getElementById('valSens').textContent = settings.sens.toFixed(1) + '×';
     document.getElementById('valMusic').textContent = Math.round(settings.music * 100) + ' %';
     document.getElementById('valSfx').textContent = Math.round(settings.sfx * 100) + ' %';
@@ -2337,10 +2370,11 @@
 
   // vibrace (P5)
   function vibr(ms) {
-    if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) {} }
+    if (!prefersLessMotion && settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) {} }
   }
 
   // ---------- ONLINE LEADERBOARD (Supabase) ----------
+  const scoresOnline = ['tymtrampolin.cz','www.tymtrampolin.cz'].includes(location.hostname);
   const SB_URL = 'https://vdvvcdikpquajfzxprnr.supabase.co';
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkdnZjZGlrcHF1YWpmenhwcm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDg0NzcsImV4cCI6MjA5MjE4NDQ3N30.UoK2QCAHuc5HRcPzeEUkm13pCgyfcxHaE_l5wZcnmtM';
   const DOOM_NAME_KEY = 'tt_doom_name_v1';
@@ -2373,6 +2407,7 @@
     if (extra && extra.time_sec != null) body.time_sec = extra.time_sec;
     lastRun = { mode: body.mode, name: body.name, score: body.score, wave: body.wave, time_sec: body.time_sec, daily: body.daily || null };
     try { localStorage.setItem('tt_doom_lastrun_v1', JSON.stringify(lastRun)); } catch (err) {}
+    if (!scoresOnline) return;
     try {
       fetch(SB_URL + '/rest/v1/doom_scores', {
         method: 'POST',
@@ -2422,6 +2457,7 @@
 
   // spočítá pozici hráče: kolik záznamů je LEPŠÍCH (count přes Content-Range)
   function fetchRank(cfg, myVal) {
+    if (!scoresOnline) return Promise.resolve(null);
     const op = cfg.better; // gt (skóre) nebo lt (čas)
     const url = SB_URL + '/rest/v1/doom_scores?select=name&' + cfg.rankField + '=' + op + '.' + myVal + cfg.extra;
     return fetch(url, {
@@ -2445,6 +2481,10 @@
     container.appendChild(box);
     const listEl = box.querySelector('.lb-list');
 
+    if (!scoresOnline) {
+      listEl.innerHTML = '<div class="lb-empty">Žebříček je v náhledu offline.</div>';
+      return;
+    }
     fetch(SB_URL + '/rest/v1/doom_scores?select=' + cfg.sel + '&order=' + cfg.order + '&limit=5' + cfg.extra, {
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
     })
@@ -2723,6 +2763,13 @@
 
     const bindBtn = (id, down, up) => {
       const el = document.getElementById(id);
+      // Pointer presses support holds. Keyboard and assistive activation
+      // dispatch a click with detail zero and must not double-fire on touch.
+      el.addEventListener('click', e => {
+        if (e.detail !== 0) return;
+        down();
+        if (up) requestAnimationFrame(() => requestAnimationFrame(up));
+      });
       el.addEventListener('pointerdown', e => { e.preventDefault(); down(); });
       if (up) {
         el.addEventListener('pointerup', up);
@@ -2794,7 +2841,9 @@
   });
   addEventListener('keydown', e => {
     const ae = document.activeElement;
-    if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return; // psaní do polí neovládá hru
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (ae && /^(BUTTON|A)$/.test(ae.tagName) && (e.key === ' ' || e.key === 'Enter')) return;
+    if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && e.key !== 'Escape') return;
     const k = e.key.toLowerCase();
     if (creditsOpen) {
       if (k === 'escape' || k === ' ' || k === 'enter') closeCredits();
@@ -2982,6 +3031,7 @@
       lbHost.innerHTML = '';
       renderLeaderboard(lbHost, { mode: 'global', highlight: (lastRun && lastRun.mode !== 'bossrush' && !lastRun.daily) ? lastRun : null });
     }
+    if (!scoresOnline) return;
     fetch(SB_URL + '/rest/v1/doom_scores?select=score&daily=eq.' + todayStr() + '&order=score.desc&limit=1',
       { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
       .then(r => (r.ok ? r.json() : null))
@@ -5304,7 +5354,7 @@
 
     screenShake = Math.max(0, screenShake - 0.8);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (settings.shake && screenShake > 0.5) {
+    if (!prefersLessMotion && settings.shake && screenShake > 0.5) {
       ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
     }
     const horizonOffset = Math.sin(player.bob) * 2;

@@ -1,5 +1,7 @@
 /* The game's own cabinet: contained to its project page, including after routing. */
 .doom-page {
+  --color-brand: #82dbff;
+  --font-mono: var(--mono);
   --doom-pixel: 'Press Start 2P', monospace;
   --doom-gold: #ffd07a;
   --doom-muted: #a4adc4;
