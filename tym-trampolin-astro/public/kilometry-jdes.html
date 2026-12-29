@@ -383,8 +383,6 @@
 <script src="tracking.js"></script>
 <script>
 (() => {
-  const GAME_ACCESS_KEY = "tt_game_access_v1";
-  const GAME_USER_KEY = "tt_game_user_v1";
   const LEADERBOARD_KEY = "tt_dino_leaderboard_v1";
   const MAX_LEADERBOARD = 12;
   const tracker = window.TTTracking || null;
@@ -538,20 +536,8 @@
       });
   }
 
-  function hasAccess() {
-    return localStorage.getItem(GAME_ACCESS_KEY) === '1';
-  }
-
+  // Guest identity is local to this game; no newsletter profile is read.
   function getCurrentUser() {
-    try {
-      const user = JSON.parse(localStorage.getItem(GAME_USER_KEY) || 'null');
-      if (user && user.name) {
-        return {
-          name: String(user.name).trim() || 'Hráč',
-          email: String(user.email || 'local@player').trim().toLowerCase()
-        };
-      }
-    } catch (e) {}
     return { name: 'Hráč', email: 'local@player' };
   }
 
@@ -641,7 +627,8 @@
   }
 
   function saveLeaderboard() {
-    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard));
+    // Private browsing or denied storage must never interrupt a run.
+    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard)); } catch (e) {}
   }
 
   function renderLeaderboard() {
@@ -784,12 +771,6 @@
   }
 
   function resetRun() {
-    if (!hasAccess()) {
-      toast('Nejdřív registrace na hlavní stránce');
-      setStatus('Nejdřív vyplň newsletter na hlavní stránce, tím odemkneš hru Kilometry Jdeš.');
-      return;
-    }
-
     game.running = true;
     game.paused = false;
     game.gameOver = false;
@@ -1519,20 +1500,14 @@
   updateHUD();
   showMenu();
 
-  const user = getCurrentUser();
-  if (!hasAccess()) {
-    setStatus('Hra je zamčená. Nejprve vyplň newsletter na hlavní stránce.');
-    ui.leadText.innerHTML = 'Nejprve se registruj na hlavní stránce (jméno + e-mail). Tím se odemkne <span class="accent">Kilometry Jdeš</span>.';
-  } else {
-    setStatus('Ahoj ' + (user.name || 'hráči') + ', hra je odemčená.');
-  }
+  setStatus('Hraj rovnou bez registrace. Spusť běh a drž rytmus.');
 
   if (tracker && tracker.trackPageView) {
     tracker.trackPageView('views_dino_game');
   }
 
   if (!tracker || !tracker.getEndpoint || !tracker.getEndpoint()) {
-    setStatus('Leaderboard se teď ukládá lokálně. Pro globální leaderboard nastav endpoint v tracking konfiguraci.');
+    setStatus('Hraj bez registrace. Skóre se ukládá jen v tomto prohlížeči, pokud je úložiště dostupné.');
   }
 
   shuffleHymnTracks();

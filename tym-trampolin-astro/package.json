@@ -11,7 +11,10 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json",
-    "verify:site": "python3 ../tools/verify-site.py"
+    "verify:site": "python3 ../tools/verify-site.py",
+    "preview:production": "node ../tools/serve-preview.mjs",
+    "package:site": "node ../tym-trampolin-editorial/prepare-production.mjs",
+    "verify:production": "npm run verify:site -- --dist ../production-dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

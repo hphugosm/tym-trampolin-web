@@ -1,8 +1,10 @@
 // @ts-check
+import { copyFile, writeFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
+import legacyFiles from "./src/i18n/legacy-files.json" with { type: "json" };
 import paths from "./src/i18n/paths.json" with { type: "json" };
 import members from "./src/i18n/members.json" with { type: "json" };
 import blogSlugs from "./src/i18n/blog-slugs.json" with { type: "json" };
@@ -68,6 +70,25 @@ export default defineConfig({
           : undefined;
       },
     }),
+    {
+      name: "compatibility-files",
+      hooks: {
+        "astro:build:done": async ({dir}) => {
+          // Named HTML files from the original public sitemap predate the
+          // Astro directory routes. None belongs in the current sitemap.
+          for (const [file, dest] of Object.entries(legacyFiles)) {
+            if (!/^[\w-]+\.html$/.test(file) || !/^\/[a-z0-9/#-]+$/.test(dest)) throw Error("Invalid legacy page");
+            const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Tým Trampolín</title>` +
+              `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${dest}">` +
+              `<link rel="canonical" href="https://tymtrampolin.cz${dest.split("#")[0]}"></head>` +
+              `<body><a href="${dest}">Přejít na novou adresu</a></body></html>`;
+            await writeFile(new URL(file, dir), html, {flag:"wx"});
+          }
+          await copyFile(new URL("sitemap-0.xml",dir), new URL("sitemap.xml",dir));
+          await copyFile(new URL("HymnaTT_original.mp3",dir), new URL("HymnaTT.mp3",dir));
+        },
+      },
+    },
     svelte(),
   ],
   vite: { plugins: [tailwindcss()] },

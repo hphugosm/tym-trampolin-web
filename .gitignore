@@ -9,6 +9,8 @@
 *.p12
 
 # Local exports and reports
+/production-dist/
+/.prepare-site-*/
 *.log
 *.tmp
 *.bak
