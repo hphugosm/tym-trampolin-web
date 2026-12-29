@@ -1,4 +1,5 @@
 <script>
+  import { modal } from '../../../features/finance/modal';
   import { categoriesFor, PROJECTS, AI_PROVIDERS, STATUS_LABELS } from '../../../features/finance/config';
   import { fmtCZK } from '../../../features/finance/service';
   import { addTx, updateTx, removeTx, duplicateTx } from '../../../features/finance/store';
@@ -65,8 +66,7 @@
   }
 </script>
 
-<div class="fin-drawer-backdrop" on:click={onClose} role="presentation"></div>
-<aside class="fin-drawer" role="dialog" aria-label="Transakce">
+<dialog class="fin-drawer" use:modal={onClose} aria-label="Transakce">
   <div class="fin-drawer-head">
     <div>
       <div class="dash-eyebrow" style="--pa:var(--color-gold);">{tx ? 'Detail transakce' : 'Nová položka'}</div>
@@ -77,30 +77,30 @@
 
   <div class="fin-drawer-body">
     <div class="fin-field">
-      <label>Typ</label>
-      <div class="fin-seg">
-        <button type="button" class:on={draft.type === 'income'} on:click={() => (draft.type = 'income')}>Příjem</button>
-        <button type="button" class:on={draft.type === 'expense'} on:click={() => (draft.type = 'expense')}>Náklad</button>
+      <span id="tx-type" class="fin-field-label">Typ</span>
+      <div class="fin-seg" role="group" aria-labelledby="tx-type">
+        <button type="button" class:on={draft.type === 'income'} aria-pressed={draft.type === 'income'} on:click={() => (draft.type = 'income')}>Příjem</button>
+        <button type="button" class:on={draft.type === 'expense'} aria-pressed={draft.type === 'expense'} on:click={() => (draft.type = 'expense')}>Náklad</button>
       </div>
     </div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div class="fin-field"><label>Částka (Kč)</label><input class="fin-input" type="number" min="0" bind:value={draft.amount} placeholder="0" /></div>
-      <div class="fin-field"><label>Datum</label><input class="fin-input" type="date" bind:value={draft.date} /></div>
+      <div class="fin-field"><label for="tx-amount">Částka (Kč)</label><input id="tx-amount" class="fin-input" type="number" min="0" bind:value={draft.amount} placeholder="0" /></div>
+      <div class="fin-field"><label for="tx-date">Datum</label><input id="tx-date" class="fin-input" type="date" bind:value={draft.date} /></div>
     </div>
 
-    <div class="fin-field"><label>Název</label><input class="fin-input" bind:value={draft.title} placeholder="Např. Klientská platba" /></div>
+    <div class="fin-field"><label for="tx-title">Název</label><input id="tx-title" class="fin-input" bind:value={draft.title} placeholder="Např. Klientská platba" /></div>
 
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
       <div class="fin-field">
-        <label>Projekt</label>
-        <select class="fin-select" bind:value={draft.project}>
+        <label for="tx-project">Projekt</label>
+        <select id="tx-project" class="fin-select" bind:value={draft.project}>
           {#each PROJECTS as p}<option value={p.id}>{p.label}</option>{/each}
         </select>
       </div>
       <div class="fin-field">
-        <label>Kategorie</label>
-        <select class="fin-select" bind:value={draft.category}>
+        <label for="tx-category">Kategorie</label>
+        <select id="tx-category" class="fin-select" bind:value={draft.category}>
           <option value="">— vyber —</option>
           {#each cats as c}<option value={c.id}>{c.label}</option>{/each}
         </select>
@@ -108,23 +108,23 @@
     </div>
 
     <div class="fin-field">
-      <label>Stav</label>
-      <select class="fin-select" bind:value={draft.status}>
+      <label for="tx-status">Stav</label>
+      <select id="tx-status" class="fin-select" bind:value={draft.status}>
         {#each Object.entries(STATUS_LABELS) as [id, label]}<option value={id}>{label}</option>{/each}
       </select>
     </div>
 
     {#if isAi}
       <div class="fin-field">
-        <label>AI provider</label>
-        <select class="fin-select" bind:value={draft.aiProvider}>
+        <label for="tx-aiProvider">AI provider</label>
+        <select id="tx-aiProvider" class="fin-select" bind:value={draft.aiProvider}>
           <option value="">— vyber —</option>
           {#each AI_PROVIDERS as p}<option value={p.id}>{p.label}</option>{/each}
         </select>
       </div>
     {/if}
 
-    <div class="fin-field"><label>Poznámka</label><input class="fin-input" bind:value={draft.note} placeholder="Volitelné" /></div>
+    <div class="fin-field"><label for="tx-note">Poznámka</label><input id="tx-note" class="fin-input" bind:value={draft.note} placeholder="Volitelné" /></div>
 
     <button type="button" class="dash-btn" style="width:100%; margin-bottom:12px;" on:click={() => (showOptional = !showOptional)}>
       {showOptional ? '− Skrýt' : '+ Volitelné'} (klient, faktura, splatnost, opakování)
@@ -132,12 +132,12 @@
 
     {#if showOptional}
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="fin-field"><label>Klient</label><input class="fin-input" bind:value={draft.client} /></div>
-        <div class="fin-field"><label>Číslo faktury</label><input class="fin-input" bind:value={draft.invoiceNumber} /></div>
-        <div class="fin-field"><label>Splatnost</label><input class="fin-input" type="date" bind:value={draft.dueDate} /></div>
+        <div class="fin-field"><label for="tx-client">Klient</label><input id="tx-client" class="fin-input" bind:value={draft.client} /></div>
+        <div class="fin-field"><label for="tx-invoiceNumber">Číslo faktury</label><input id="tx-invoiceNumber" class="fin-input" bind:value={draft.invoiceNumber} /></div>
+        <div class="fin-field"><label for="tx-dueDate">Splatnost</label><input id="tx-dueDate" class="fin-input" type="date" bind:value={draft.dueDate} /></div>
         <div class="fin-field">
-          <label>Opakování</label>
-          <select class="fin-select" bind:value={draft.recurring}>
+          <label for="tx-recurring">Opakování</label>
+          <select id="tx-recurring" class="fin-select" bind:value={draft.recurring}>
             <option value="none">Jednorázově</option><option value="monthly">Měsíčně</option><option value="yearly">Ročně</option>
           </select>
         </div>
@@ -146,8 +146,8 @@
 
     {#if tx && tx.history && tx.history.length}
       <div class="fin-field">
-        <label>Historie změn</label>
-        <ul class="dash-mono" style="font-size:0.7rem; color:var(--color-text-muted);">
+        <span id="tx-history" class="fin-field-label">Historie změn</span>
+        <ul aria-labelledby="tx-history" class="dash-mono" style="font-size:0.7rem; color:var(--color-text-muted);">
           {#each tx.history.slice().reverse() as h}
             <li>{new Date(h.at).toLocaleString('cs-CZ')} — {h.action}</li>
           {/each}
@@ -167,4 +167,4 @@
     {/if}
     <button class="dash-btn" on:click={onClose}>Zrušit</button>
   </div>
-</aside>
+</dialog>

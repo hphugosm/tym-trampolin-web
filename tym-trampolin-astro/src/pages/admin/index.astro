@@ -1,10 +1,8 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import Panel from '../../components/dashboard/Panel.astro';
-import AlertBanner from '../../components/dashboard/AlertBanner.astro';
 import { MODULES, ACCENT_VAR } from '../../data/dashboard/modules';
 
-const base = import.meta.env.BASE_URL;
 const quick = MODULES.filter((m) => m.id !== 'overview');
 ---
 <DashboardLayout title="Overview" active="overview">

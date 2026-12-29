@@ -49,6 +49,7 @@
   }
 
   function onKey(e) {
+    if (drawerOpen || confirmTx || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches('input, select, textarea')) {
       if (e.key === 'Escape') e.target.blur();
       return;

@@ -32,7 +32,7 @@ import Panel from '../../components/dashboard/Panel.astro';
   </style>
 
   <script>
-    import { fetchOverview, AuthError, fmtDay, fmtNum, esc } from '../../scripts/dashboard';
+    import { fetchOverview, AuthError, fmtNum, esc } from '../../scripts/dashboard';
     const fill = (k:string,html:string)=>{const e=document.querySelector(`[data-fill="${k}"]`); if(e)e.innerHTML=html;};
     const setK = (k:string,v:string|number)=>{const e=document.querySelector(`[data-k="${k}"]`); if(e)e.textContent=String(v);};
     let cache:any = null;
