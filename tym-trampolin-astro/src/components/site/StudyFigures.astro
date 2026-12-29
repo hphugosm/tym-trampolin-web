@@ -17,12 +17,11 @@ const examples: Record<string,[string,string,ReturnType<typeof tr>][]> = {
   ],
   clearmessage: [
     ["clear",sources.clear,tr("The public interface offers a recorded example.","Veřejné rozhraní nabízí předem připravený příklad.")],
-    ["clear-example",sources.clear,tr("A sample result highlights the wording behind a warning.","Ve výsledku ukázky je zvýrazněné znění zprávy, které vedlo k varování.")],
   ],
   democraticon: [["elbot",sources.course,tr("The published course entry on ELBOT.","Zveřejněná stránka kurzu v systému ELBOT.")]],
 };
 const figures=examples[id];
-const offset = id==="energomapa" ? 1 : 0;
+const offset = id==="energomapa"||id==="clearmessage" ? 1 : 0;
 ---
 {figures && <section class="section" aria-labelledby="gallery-title">
   <div class="section-top">

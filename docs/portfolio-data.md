@@ -57,7 +57,9 @@ The About page jumper, power-line print and envelope print are AI-assisted edito
 blender -b --factory-startup --python-exit-code 1 -P tools/portfolio/art/island.py -- /tmp/island.png 1920 36
 node tools/portfolio/art/island.mjs /tmp/island.png
 ```
- The photographs are from the existing team archive. Screenshots were captured from the linked public applications on 29 December 2026, including a recorded example in ClearMessage. The supplied team symbol retains its original geometry. License notices for the self-hosted web fonts are in `public/fonts`.
+The selected work map uses real municipal polygons, with an equirectangular projection adjusted at the centre of the country. The legend encodes the presence of a 2026 solar capacity record. White includes reported zeroes and orange indicates missing data. The build asserts all 6,258 distinct IDs and a 4,484 / 1,774 partition. The print and interactive study use the same release. Regenerate the print from the pinned 0.6.1 checkout with `node tools/portfolio/art/coverage.mjs /path/to/energomapa-cr`.
+
+The photographs are from the existing team archive. Screenshots were captured from the linked public applications on 29 December 2026, including a recorded example in ClearMessage. The supplied team symbol retains its original geometry. License notices for the self-hosted web fonts are in `public/fonts`.
 
 ## Experiments and work in progress
 

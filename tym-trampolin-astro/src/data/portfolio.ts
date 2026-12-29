@@ -336,7 +336,6 @@ export const ongoing: Study[] = [
 ];
 
 export const studies = entries;
-export const featured = ["energomapa", "clearmessage", "democraticon", "tt-decin"] as const;
 const legacyTopics: Record<string, Topic[]> = {
   "website-studies": ["engineering", "creative"],
   "education-tools": ["education", "engineering"],

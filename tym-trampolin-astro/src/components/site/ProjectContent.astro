@@ -4,6 +4,7 @@ import { type Study, portfolio, studies, topics } from "../../data/portfolio";
 import { decinSource, members } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
+import ClearResult from "./ClearResult.astro";
 import EnergyExplorer from "./EnergyExplorer.astro";
 import SolarLesson from "./SolarLesson.astro";
 import FingerprintLab from "./FingerprintLab.astro";
@@ -61,6 +62,15 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
           <figcaption class="note">{cs?
             "Výkon fotovoltaických elektráren k 1. říjnu 2026. Součet 3 142,9 MW zahrnuje 4 484 z 6 258 území s přiřazenými záznamy." :
             "Licensed solar capacity on 1 October 2026. The 3,142.9 MW total covers 4,484 of 6,258 areas with matching records."}</figcaption>
+        </> : p.id==="clearmessage" ? <>
+          <a class="gallery-item recorded-demo" href="/media/portfolio/clear-example.webp"
+            aria-label={cs?"Zvětšit snímek 1 · Ukázka vysvětlení v ClearMessage":"Enlarge screenshot 1 · Explanation in ClearMessage"}>
+            <ClearResult locale={l} detail/>
+            <span aria-hidden="true">+</span>
+          </a>
+          <figcaption class="note">{cs?
+            "Výřez z uložené ukázky. Aplikace zvýraznila požadavek na okamžitou platbu. Veřejná verze přehrává tento příklad v angličtině." :
+            "Detail of the recorded demo. The app highlights a demand for immediate payment. The public version replays this example."}</figcaption>
         </> : <Cover id={p.id} locale={l} detail eager/>}
         {exercise && <figcaption class="note">{recognition
           ? (cs?"Ilustrace principu. Každá spojnice váže dva vrcholy v umělém spektru.":"Method illustration. Each line connects two peaks in a synthetic spectrum.")
@@ -180,8 +190,10 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
 .atlas-hero {display:block;position:relative;cursor:zoom-in;background:#123d9b url(/media/portfolio/energy-print-sm.webp) center/cover;padding:5.7%;
   background-image:image-set(url(/media/portfolio/responsive/energy-print-480.avif) type("image/avif"),url(/media/portfolio/energy-print-sm.webp) type("image/webp"))}
 .atlas-hero img {width:100%;height:auto;box-shadow:0 .4rem 1.8rem #04194977}
-.atlas-hero span {position:absolute;bottom:3.6%;right:3.6%;display:grid;place-items:center;width:2.7rem;height:2.7rem;font-size:1.55rem;background:var(--ink);color:white;border-radius:50%}
-.atlas-hero:hover span {color:var(--ink);background:white}
+.recorded-demo {display:block;position:relative;cursor:zoom-in}
+.recorded-demo span,.atlas-hero span {position:absolute;bottom:3.6%;right:3.6%;display:grid;place-items:center;width:2.7rem;height:2.7rem;font-size:1.55rem;background:var(--ink);color:white;border-radius:50%}
+.recorded-demo span{top:3.6%;bottom:auto}
+.recorded-demo:hover span,.atlas-hero:hover span {color:var(--ink);background:white}
 .sections {display:flex;flex-wrap:wrap;gap:0 clamp(1.2rem,2.4vw,2.6rem);padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--blue)}
 .sections a {display:inline-flex;align-items:center;min-height:44px;font-weight:550;gap:.45rem}
 .sections a::after {content:"↓";line-height:1;font-family:var(--body)}

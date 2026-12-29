@@ -1,0 +1,123 @@
+---
+import { type Locale, projectPath } from "../../i18n/routes";
+import {getStudy} from "../../data/portfolio";
+import {tr} from "../../data/evidence";
+import atlas from "../../data/energy.json";
+import Cover from "./Cover.astro";
+import ClearResult from "./ClearResult.astro";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const map=getStudy("energomapa");
+const href=projectPath(l,map.id);
+const nation=atlas.figures[0];
+const count=nation.stats[1].available;
+const format=(n:number)=>new Intl.NumberFormat(cs?"cs-CZ":"en-GB").format(n);
+const selections=[
+  {id:"yezam",tag:tr("Signal processing","Zpracování signálu"),
+    prompt:tr("Two tracks overlap. Can the quieter one win the match?","Hrají dvě skladby zároveň. Proč algoritmus někdy pozná tu tišší?"),
+    action:tr("Match the peaks","Spárovat vrcholy")},
+  {id:"clearmessage",tag:tr("Machine learning","Strojové učení"),
+    prompt:tr("The model recognises 74 of 88 phishing messages. How many warnings reach the reader?","Model poznal 74 z 88 podvodných SMS. Kolik varování se dostane ke čtenáři?"),
+    action:tr("Follow the decisions","Projít rozhodnutí")},
+  {id:"triple-t",tag:tr("Creative coding","Tvůrčí programování"),
+    prompt:tr("Two ribbons move at the same average frame rate. Can you spot a 200 ms pause?","Obě stuhy se pohybují se stejnou průměrnou snímkovou frekvencí. Poznáte pauzu 200 ms?"),
+    action:tr("Compare the frames","Porovnat snímky")},
+] as const;
+const meta=(project:string)=>JSON.stringify({project,source:"home"});
+---
+<div class="selection">
+  <article class="feature">
+    <figure>
+      <picture>
+        <source type="image/avif" srcset="/media/portfolio/responsive/solar-print-640.avif 640w, /media/portfolio/responsive/solar-print-1050.avif 1050w, /media/portfolio/responsive/solar-print-1560.avif 1560w" sizes="auto, (max-width:760px) 90vw, (min-width:1700px) 900px, 52vw"/>
+        <img src="/media/portfolio/solar-print.webp" width="1560" height="940" loading="lazy" decoding="async" alt={cs?"Pokrytí území Česka záznamy ERÚ o výkonu licencovaných solárních elektráren. Na severozápadě Čech jsou patrné větší plochy bez údaje.":"Coverage of the Czech solar capacity register. Large areas without records appear in the north-west."}/>
+      </picture>
+      <figcaption>
+        <span><b>{format(count)}</b> {cs?"s údajem":"with data"}</span>
+        <span><b>{format(nation.count-count)}</b> {cs?"bez údaje":"unknown"}</span>
+        <small>{cs?"ERÚ · 1. 10. 2026":"ERÚ · 1 Oct 2026"}</small>
+      </figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">{map.title[l]} · 0.6.1</p>
+      <h3>{cs?<>Jak zmapovat, co <em>chybí?</em></>:<>How do you map <em>missing data?</em></>}</h3>
+      <p class="byline">{map.credit[l]}</p>
+      <p class="abstract">{cs?"U 1 774 z 6 258 území chybí údaj o výkonu solárních elektráren. Když do přepočtu na osobu zahrneme i jejich obyvatele, Plzeňský kraj předstihne Jihočeský.":"For 1,774 of 6,258 areas the atlas has no matching solar record. Include their residents in the calculation and Plzeň overtakes South Bohemia in recorded capacity per person."}</p>
+      <div class="actions">
+        <a class="button" href={href} data-track="project_open" data-track-meta={meta(map.id)}>{cs?"Příběh atlasu":"Explore the atlas"}<Arrow size={18}/></a>
+        <a class="text-link" href={href+"#lesson"}>{cs?"Pracovní list":"Classroom exercise"} <Arrow size={17}/></a>
+      </div>
+    </div>
+  </article>
+  <div class="studies">
+    {selections.map(({id,tag,prompt,action})=>{
+      const study=getStudy(id);
+      return <article>
+        <a class="preview" href={projectPath(l,id)} data-track="project_open" data-track-meta={meta(id)}>
+          {id==="clearmessage" ? <ClearResult locale={l}/> : <Cover id={id} locale={l}/>}
+          <span class="mono">{tag[l]}</span>
+          <h3>{study.title[l]} <Arrow size={25}/></h3>
+        </a>
+        <p class="byline">{study.credit[l]}</p>
+        <p class="question">{prompt[l]}</p>
+        <a class="text-link" href={projectPath(l,id)+"#explore"}>{action[l]} <Arrow size={17}/></a>
+      </article>
+    })}
+  </div>
+</div>
+<style>
+.feature {display:grid;grid-template-columns:minmax(0,6.45fr) minmax(0,4.55fr);align-items:center;gap:clamp(2rem,4.5vw,5.25rem)}
+figure {background:#153cb0;color:white}
+figure img {display:block;width:100%;height:auto}
+figcaption {display:flex;align-items:center;gap:.45rem 1.8rem;flex-wrap:wrap;font-size:.95rem;background:#153cb0;padding:1.05rem 4.2% 1.3rem;line-height:1.35}
+figcaption span {display:flex;gap:.4rem;align-items:center}
+figcaption span::before {content:"";width:.85em;height:.85em;background:#fffdf5;margin-right:.15em}
+figcaption span+span::before {background:#ef4318;border:1px solid #fff}
+figcaption small {font:500 .78rem/1.35 var(--mono);letter-spacing:-.02em;margin-left:auto}
+.feature h3 {font-size:clamp(2.4rem,4.38vw,5.1rem);letter-spacing:-.06em;line-height:1.025;max-width:11.5em;margin:.36em 0 .25em}
+.feature h3 em {font:italic 490 1.08em/.96 var(--serif);color:var(--blue);letter-spacing:-.05em}
+.byline {color:var(--blue);font-size:.94rem;font-weight:555;line-height:1.35}
+.abstract {font-size:clamp(1.05rem,1.28vw,1.37rem);line-height:1.5;margin:1.15rem 0 1.55rem;max-width:28em}
+.feature .actions {gap:.6rem 1.55rem}
+.studies {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem clamp(1.25rem,2.25vw,2.8rem);margin-top:clamp(2.6rem,4.3vw,5.2rem)}
+.studies article {display:flex;flex-direction:column;align-items:flex-start}
+.preview {display:block;width:100%}
+.preview :global(.cover) {aspect-ratio:1.59;position:relative;overflow:hidden;--cover-height:auto}
+.preview:hover,.preview:focus-visible {color:var(--blue)}
+.preview .mono {display:block;color:var(--muted);font-size:.76rem;letter-spacing:.045em;margin:1.25rem 0 .7rem;text-transform:uppercase}
+.preview h3 {font-size:clamp(1.6rem,2.45vw,2.8rem);display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.preview:is(:hover,:focus-visible) :global(svg) {transform:translate(3px,-3px)}
+.studies .byline {margin-top:.65rem}
+.question {max-width:28em;flex-grow:1;margin:.75rem 0 1.05rem;font-size:clamp(1rem,1.15vw,1.2rem);line-height:1.52;color:#333742}
+@media (max-width:66rem){
+  .feature {gap:1.7rem;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .feature h3 {font-size:clamp(2rem,4.1vw,3rem)}
+  figcaption {font-size:.88rem;column-gap:1rem}
+  figcaption small {margin-left:0}
+  .abstract {font-size:1rem;margin:.75rem 0 1.1rem}
+  .feature .actions {gap:.6rem .9rem}
+  .feature .actions a {font-size:.86rem}
+  .feature .button {gap:.65rem;padding:.7rem 1rem}
+  .studies .byline {font-size:.85rem}
+}
+@media(max-width:50rem){
+  .feature,.studies {grid-template-columns:minmax(0,1fr)}
+  .feature {gap:1.7rem}
+  .feature h3 {font-size:clamp(2.2rem,8vw,4rem);max-width:13em}
+  .studies :global(.cover) {aspect-ratio:1.59}
+  .feature .actions {gap:.7rem 1.3rem}
+  .feature .actions a {font-size:.92rem}
+  .preview .mono {margin-top:.96rem}
+  .preview h3 {font-size:clamp(1.95rem,5.5vw,2.6rem)}
+  .question,.abstract {max-width:38em}
+  figcaption {padding-block:.65rem 1rem;font-size:.78rem}
+  figcaption small {font-size:.72rem}
+}
+@media(max-width:26rem){
+  .feature .actions {gap:.55rem .95rem}
+  .feature .actions a {font-size:.845rem}
+  figcaption {font-size:.75rem;gap:.45rem 1.1rem}
+}
+</style>
