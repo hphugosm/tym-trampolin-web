@@ -4,10 +4,10 @@ A static bilingual portfolio. English is served at `/` and Czech at `/cs/`. The 
 
 ## Run locally
 
-Use Node 22.12 or later and npm with the checked-in lockfile. CI uses Node 22. Python 3 is needed by the static verifier.
+Use Node 22.12 or later and npm with the checked-in lockfile. CI uses Node 22. The offline checks require Python 3.9 or later. Before installing, run `python3 ../tools/security/release.py --supply-only`.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -31,6 +31,7 @@ npm run preview:production
 | --- | --- |
 | Studies and project archive | [portfolio.ts](src/data/portfolio.ts) and original project descriptions in [site.ts](src/data/site.ts) |
 | Team, competition evidence and sources | [evidence.ts](src/data/evidence.ts) and [history.ts](src/data/history.ts) |
+| Research log and version history | [Bilingual record](src/data/journal.ts), [rendering](src/components/site/ResearchLog.astro), [release guide](../docs/academic-workflow.md) |
 | Individual work and print links | [member-work.ts](src/data/member-work.ts) and [MemberProfile](src/components/site/MemberProfile.astro) |
 | Downloadable analyses | [Reader guide](../tools/portfolio/reproduction.md), [data checks and ZIP](../tools/evidence_bundle.py) and [data notes](../docs/portfolio-data.md) |
 | Migration study | [Rolling forecasts](src/data/rolling-forecast.ts), [interactive note](src/components/site/ForecastNote.astro), [PDF](../tools/portfolio/forecast.mjs) and [independent Python calculations](../tools/regional_forecast.py) |
@@ -41,7 +42,7 @@ npm run preview:production
 | Newsletter and analytics | [Footer](src/components/Footer.astro), [track.ts](src/scripts/track.ts), [operations](../docs/OPERATIONS.md) |
 | Magazine articles | [Publishing instructions](BLOG.md), [the SHAKE study exercise](SHAKE-ARTICLE.md) |
 
-Use the same project ID in both languages. Add the English and Czech strings together, including dates, source labels and limits. Keep the credited creator distinct from a publisher, a team member or the person who submitted a demo. Team reports, simulations and official standings need different labels. When the set of public studies changes, review the project inventory in the static verifier, the archive filter checks, covers and document generator together.
+Use the same project ID in both languages. Add the English and Czech strings together, including dates, source labels and limits. Keep the credited creator distinct from a publisher, a team member or the person who submitted a demo. Team reports, simulations and official standings need different labels. Add the stable project identifier to the [next research edition](../docs/academic-workflow.md), both localized routes and the cover list. The static verifier protects existing URLs and expects matching language sets. Print selections use stable IDs and must be curated separately. Time-sensitive projects carry a dated snapshot and a next review date.
 
 The Energy Olympiad online round and national final have separate records. The atlas was made between rounds. The island design was the actual final task. Neither the 410 registrations nor the 384 rows in the online standings represent the size of the final.
 
@@ -74,7 +75,9 @@ npm run materials
 
 The optional source work for the island, the municipal print and the three project illustrations lives in [art](../tools/portfolio/art). See [regeneration commands and inputs](../docs/portfolio-data.md). Rebuild the [reproduction ZIP](../tools/evidence_bundle.py) from the repository root with `python3 tools/evidence_bundle.py` if the included tables, scripts or guide change.
 
-The renderer imports the site's public data, loads fonts locally and checks page widths and footer clearance. It produces tagged PDFs with bookmarks and QR codes. Review all pages at print size and test the links. The ZIP contains the bilingual documents and text, permitted logo versions, usage notes and font licenses. Project or client footage stays outside the press kit. Rebuild and recheck both static outputs after refreshing materials.
+The private CV export uses `npm run cv` in `tools/portfolio`. It writes one factual draft per member and language into `review-cv/` at the repository root. Those drafts are excluded from the public site and the press kit. Review the [application guidance](../docs/academic-workflow.md) with each student before use.
+
+The renderer imports the site's public data, loads fonts locally and checks page widths and footer clearance. It produces tagged PDFs with bookmarks and QR codes. Review all pages at print size and test the links. The ZIP contains the bilingual documents and text, permitted logo versions, usage notes and font licenses. Project or client footage stays outside the press kit. Regenerating materials updates [the manifest](../tools/portfolio/materials.lock.json). Inspect the file changes and rebuild and recheck both static outputs after refreshing materials. To publish an updated analysis package, freeze a new edition before the final build. See [the release workflow](../docs/academic-workflow.md).
 
 If any source WOFF2 changes, rebuild the small Czech and headline character sets with [subset-czech.py](../tools/subset-czech.py). The script checks variable weight axes and glyph advances. The full Latin and Latin Extended faces remain in place for other characters.
 

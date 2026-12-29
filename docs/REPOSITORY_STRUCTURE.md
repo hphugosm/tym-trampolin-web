@@ -29,13 +29,14 @@ The following inventory describes the earlier HTML site. For the current release
 
 ## Backend
 
-- `backend/google-apps-script/collector.gs` - Google Apps Script collector source
+- [The former Apps Script collector](../backend/google-apps-script/README.md) has been retired from this tree. Its hosting status must be checked separately. For the active Supabase clients see [security and privacy](SECURITY.md).
 
 ## Documentation
 
 - `README.md` - project overview and onboarding
 - `docs/SECURITY.md` - security model and hardening details
 - `docs/OPERATIONS.md` - deployment and operational procedures
+- [Academic workflow](academic-workflow.md) and [experiment notes](experiment-template.md) cover evidence updates. [records.py](../tools/records.py) checks and creates dated editions in the Astro public directory. Local drafts in `review-research/` and `review-cv/` stay out of version control and Pages.
 - `docs/REPOSITORY_STRUCTURE.md` - this file
 
 ## Legacy files
@@ -44,4 +45,4 @@ The following inventory describes the earlier HTML site. For the current release
 
 ## Security tooling
 
-- `tools/security/audit.sh` - quick static scan for endpoint leaks and risky strings
+- [Release audit](../tools/security/audit.sh) checks the assembled artifact, media and archive contents, script policies, client key allowlist, package sources and pinned Actions. [Materials check](../tools/materials.py) detects drift between print and social files and their inputs.

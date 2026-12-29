@@ -1,115 +1,38 @@
-> Historický podklad původního webu. Aktuální Astro aplikaci, GitHub Pages nasazení a Supabase integraci popisují README v kořeni a v `tym-trampolin-astro/`. Níže uvedené původní kontakty, počty a provozní postupy nejsou specifikací aktuálního veřejného webu.
+# Bezpečnost a soukromí před vydáním
 
-# Security
+Pro GitHub Pages je rozhodující obsah `production-dist/`. Samostatnou veřejnou plochou je i repozitář včetně větve pull requestu, příloh, archivů a starších commitů. Vše, co se dostane do kterékoliv z nich, považujte za zveřejněné. Ohlášení problému posílejte soukromě na [týmovou adresu](mailto:team@tymtrampolin.cz) bez přihlašovacích údajů, výpisů osob nebo kopií databáze.
 
-## Threat model (high level)
+## Komu klient předává údaje
 
-- Main risk: client-side endpoint exposure in static frontend code.
-- Secondary risk: accidental PII leak through analytics payload fields.
-- Additional risk: unrestricted third-party calls from browser runtime.
+| Část | Chování klienta ve vydání | Co má ověřit správce před nasazením |
+| --- | --- | --- |
+| [Odběr](../tym-trampolin-astro/src/components/Footer.astro) | Po odeslání předá `tt_subscribers` pouze e-mail a zdroj. Úspěch a konflikt mají stejnou zprávu. V náhledu se nic neodešle. | Anonymnímu klientovi povolit jen potřebný zápis. Ověřit unikátnost, validaci, omezení frekvence, potvrzení odběru a odhlášení. Jednotný text v prohlížeči nezaručuje stejnou síťovou odpověď. |
+| [Události](../tym-trampolin-astro/src/scripts/track.ts) | `tt_events` dostává název, povolené kontextové údaje, cestu z canonical a čas. Klient vynechá události při DNT nebo GPC i na neindexovaných stránkách. | Zkontrolovat povolené sloupce a hodnoty, omezení zápisu, nulový anonymní přístup ke čtení, dobu uchování a záznamy poskytovatelů. Měření je v produkci standardně zapnuté. |
+| [Žebříček](../tym-trampolin-astro/public/tym_trampolin_doom.html) | DOOM Bounce čte veřejné pořadí ze `doom_scores`. Zveřejnění vyžaduje volbu pro právě používanou přezdívku a otevřenou hru. Změna přezdívky nebo nové načtení volbu zruší. Kilometry Jdeš ukládá výsledky lokálně. | Omezit veřejné čtení na údaje pro pořadí. Prověřit přípustné skóre, moderaci přezdívek, kontakt pro odstranění výsledku a ochranu proti hromadnému zápisu. Volba v rozhraní nechrání databázi. |
+| [Administrace](../tym-trampolin-astro/src/scripts/dashboard.ts) | Přímý POST pro `tt-admin` a `tt-finance` s dočasným tokenem v hlavičce. Token a přehled žijí v paměti stránky. Pro další navigaci se výsledek ověření využije nejvýše 60 sekund. Při zamítnutí 401/403 nebo odhlášení se relace a zobrazená data zneplatní. | Každá funkce musí znovu ověřit oprávnění ke konkrétní operaci. Vyžadovat časově omezený a odvolatelný přístup, kontrolovat schéma vstupu a odstranit citlivé údaje z logů. Šedesát sekund je doba znovupoužití přehledu, nikoli doba platnosti serverového tokenu. |
+| [Offline hra](../tym-trampolin-astro/public/sw_doom.js) | Worker má cestu v kořeni kvůli původní URL. Obslouží jen vyjmenované lokální herní soubory přes GET. Ukládá plné odpovědi bez parametrů a přesměrování. | Při změnách verzovat cache a zkontrolovat aktualizaci hry, spuštění offline a zachování ostatních stránek. |
 
-## What was hardened
+[Konfigurace klienta](../tym-trampolin-astro/src/data/public-api.json) má obsahovat pouze veřejný původ a publikovatelný klíč. V požadavcích na Data API patří do hlavičky `apikey`. Privilegované klíče, JWT uživatelů i přístupové údaje ke správě musí zůstat mimo sestavení, URL, logy a Web Storage. [Model přístupových klíčů Supabase](https://supabase.com/docs/guides/getting-started/api-keys) a [oprávnění nad daty](https://supabase.com/docs/guides/database/secure-data) je nutné kontrolovat společně.
 
-1. Removed hardcoded analytics endpoint from client runtime.
-2. Disabled default endpoint in `tracking.js`.
-3. Added endpoint validation:
-   - HTTPS required
-   - optional host allowlist (`allowedHosts`) support
-4. Added payload minimization:
-   - `href` and `referrer` are redacted to `origin + path`
-   - `meta` fields are sanitized and limited
-5. Made remote metric service optional (opt-in only).
+Klient zapíná živé integrace jen na HTTPS původech `tymtrampolin.cz` a `www.tymtrampolin.cz`. Neposílá k těmto API cookies ani referrer a nepřebírá přesměrování. Přístup k předchozím lokálním údajům administrace se při načtení zahodí. Při exportu jsou [buňky CSV](../tym-trampolin-astro/src/scripts/export-cell.ts) citované a rizikové textové prefixy ošetřené. Exportované soubory, schránka a vytvořený koncept e-mailu se už nacházejí mimo kontrolu webu. Omezte, kdo s nimi pracuje, a po použití je bezpečně odstraňte. Viz doporučení OWASP k [lokálnímu úložišti](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) a [CSV](https://owasp.org/www-community/attacks/CSV_Injection).
 
-## Configuration options
+## Hranice ověření
 
-Runtime object (optional):
+- [Browser testy](../tools/portfolio/verify-browser.mjs) běží lokálně. Produkční původ je v integračních scénářích simulovaný a požadavky nahrazuje testovací odpověď. Nic se nezapisuje do Supabase. Výsledek neprokazuje nastavení RLS, grantů, CORS, stav nasazených funkcí ani funkčnost doručování zpráv.
+- Správce před vydáním projde v konzoli přístupové zásady všech vystavených tabulek, funkcí a pohledů. Na oddělené testovací instanci se syntetickými daty ověří oprávněné i odmítnuté operace. Do záznamu o vydání stačí datum, verze nastavení a výsledek. Nepřikládejte tokeny ani exporty.
+- [Politika obsahu](../tym-trampolin-astro/tools/content-policy.mjs) zakazuje inline obsluhu událostí a povoluje konkrétní vložené skripty podle otisku. Administrace sdílí otisky kvůli navigaci mezi dokumenty. Styly využívají inline hodnoty pro grafy. HTML meta značka nemůže zaručit například `frame-ancestors`. Pokud má být administrace chráněna i proti vložení do rámce, vyžaduje to [HTTP hlavičku na hostingu](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors). Hlavičky serveru pro náhled nic nevypovídají o hlavičkách ostré domény.
+- Odstranění metadat není oprávnění zveřejnit fotografii, cizí rozhraní ani nahrávku. Zkontrolujte identifikovatelné lidi, souhlasy a účel užití, kopírování podkladů, licenci k dílu a podmínky nástroje platné při vzniku. Pro fotografie ve škole může pomoci [přehled ÚOOÚ](https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/skolstvi). U hudby zkontrolujte také [podmínky Suno](https://help.suno.com/en/articles/2416769-do-i-own-the-songs-i-create-with-suno). Příslušnost nahrávky k předplatnému nelze odvodit z tagu v souboru.
+- Provozovatel musí potvrdit správce dat, účely a právní titul zpracování, retenční pravidla, příjemce, souhlasy, případné předávání dat a postup vyřízení žádostí. Přizpůsobte tomu obě jazykové verze [informací pro návštěvníky](../tym-trampolin-astro/src/components/site/LegalContent.astro). Technický test není právní posouzení.
 
-```js
-window.TTAnalyticsConfig = {
-  endpoint: "https://analytics.example.com/collect",
-  allowedHosts: ["analytics.example.com"],
-  enableRemoteCounter: false
-};
-```
+## Při každé změně
 
-Local API exposed by `TTTracking`:
+Z kořene repozitáře před instalací spusťte `python3 tools/security/release.py --supply-only`. Kontrola vyžaduje soulad manifestů se třemi zámky, integritu balíčků z registru npm a přesné revize GitHub Actions. Proveďte čistou instalaci s `npm ci --ignore-scripts` a audit v obou aktivních projektech. Pro `tym-trampolin-editorial/landing-app` stačí `npm audit --package-lock-only --ignore-scripts --audit-level=high`. Výstrahy čtěte i pod prahem pro zastavení sestavení. Při změně závislosti ověřte potřebu a původ balíčku, přímé a přechodné verze i chování v prohlížeči. Neopravujte automaticky celý strom závislostí.
 
-- `setEndpoint(url)`
-- `getEndpoint()`
-- `setAllowedHosts([host])`
-- `getAllowedHosts()`
-- `setRemoteCounterEnabled(boolean)`
-- `flushQueue()`
+Po sestavení spusťte `npm run verify:production` z aplikace nebo samostatnou kontrolu bezpečnosti `bash tools/security/audit.sh` z kořene. Kontroly procházejí i obsah ZIPů, metadata JPEG, povolené kontakty, zásady jednotlivých dokumentů a konkrétní formáty přístupových údajů. Ručně ověřte viditelný text a tváře v médiích, komentáře, titulky, tagy, odkazy, přílohy PDF, licenční doklady a skutečný rozdíl celého PR. Automatická pravidla nepokrývají všechny možné formy citlivých údajů.
 
-## Admin auth hardening
+## Při nálezu
 
-- `admin.html` uz nepouziva hardcoded heslo.
-- Prvni nastaveni hesla (lokalne v prohlizeci):
-
-```js
-await window.TTAdminSetPassword("zde-vloz-silne-heslo-min-12")
-```
-
-- Volitelne lze injectnout runtime hash:
-
-```js
-window.TTAdminSecurity = { passHash: "<sha256_hex>" };
-```
-
-- Pri opakovanych neuspesnych pokusech se aktivuje lockout.
-
-## Album auth hardening
-
-- Odstranen admin backdoor login.
-- Doporuzeny rezim je `hash-list` (bez legacy generatoru):
-
-```js
-window.TTAlbumAuth = {
-   mode: "hash-list",
-   allowLegacy: false,
-   userPasswordHashes: {
-      "jmeno uzivatele": "sha256_hex_z_retezce_jmeno:heslo"
-   }
-};
-```
-
-- Pri opakovanych neuspesnych pokusech se aktivuje lockout.
-
-## Incident cleanup (last 24h)
-
-Collector podporuje purge endpoint:
-
-- `GET ?mode=purge_recent&hours=24&token=<ADMIN_TOKEN>`
-
-`ADMIN_TOKEN` se bere ze Script Properties v Google Apps Script:
-
-- key: `ADMIN_TOKEN`
-- value: silny tajny token
-
-Pomocny skript:
-
-- `tools/security/purge_recent.sh`
-
-## Important limitation
-
-If analytics is sent directly from browser to external endpoint, endpoint visibility in client runtime is unavoidable.
-
-## Recommended production architecture
-
-Use same-origin proxy:
-
-- Browser -> `/api/analytics` (same domain)
-- Server/proxy -> external analytics backend
-
-Benefits:
-
-- external target hidden from browser
-- central auth/rate-limit/validation
-- easier WAF and observability
-
-## Operational controls
-
-- Add CSP and strict security headers on hosting edge.
-- Log and monitor rejected payloads.
-- Rotate backend secrets outside repository.
-- Keep `.env` and key material out of git.
+1. Zastavte další vydání. Soukromě určete rozsah a odpovědnou osobu. U zveřejněného tajemství nejprve zrušte jeho platnost u poskytovatele.
+2. Připravte opravené kopie a doložte je testem. Zvlášť zkontrolujte dřívější HTML, archivní balíčky, oddělené repozitáře, přílohy PR a pracovní kopie. Odstranění z aktuální větve nemaže staré objekty. [Postup GitHubu pro citlivé údaje](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) popisuje dopady přepisu historie. Takový zásah vyžaduje samostatné rozhodnutí vlastníka.
+3. Dřívější [Google Apps Script](../backend/google-apps-script/README.md) je v repozitáři vyřazený. Staré pokyny pro správu přes URL nepoužívejte. Vlastník účtu zkontroluje případná samostatná nasazení, přístup ke starým tabulkám, zálohy a retenční povinnosti. Vyřazení zdroje v Git žádnou externí službu nevypíná.
+4. Informujte provozovatele, posuďte nutnost dalších oznámení a zaznamenejte nápravu bez osobních údajů. Návrat proveďte přes [ověřenou větev](OPERATIONS.md).
