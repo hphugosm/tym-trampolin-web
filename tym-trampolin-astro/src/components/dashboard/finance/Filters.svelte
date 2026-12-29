@@ -20,10 +20,10 @@
 
 <div class="fin-filters">
   <input class="fin-input" placeholder="Hledat…" bind:value={$filters.search} />
-  <select class="fin-select" bind:value={$filters.project}><option value="">Projekt: vše</option>{#each PROJECTS as p}<option value={p.id}>{p.label}</option>{/each}</select>
-  <select class="fin-select" bind:value={$filters.category}><option value="">Kategorie: vše</option>{#each ALL_CATEGORIES as c}<option value={c.id}>{c.label}</option>{/each}</select>
-  <select class="fin-select" bind:value={$filters.type}><option value="">Typ: vše</option><option value="income">Příjem</option><option value="expense">Náklad</option></select>
-  <select class="fin-select" bind:value={$filters.status}><option value="">Stav: vše</option>{#each Object.entries(STATUS_LABELS) as [id, label]}<option value={id}>{label}</option>{/each}</select>
+  <select aria-label="Projekt" class="fin-select" bind:value={$filters.project}><option value="">Projekt: vše</option>{#each PROJECTS as p}<option value={p.id}>{p.label}</option>{/each}</select>
+  <select aria-label="Kategorie" class="fin-select" bind:value={$filters.category}><option value="">Kategorie: vše</option>{#each ALL_CATEGORIES as c}<option value={c.id}>{c.label}</option>{/each}</select>
+  <select aria-label="Typ" class="fin-select" bind:value={$filters.type}><option value="">Typ: vše</option><option value="income">Příjem</option><option value="expense">Náklad</option></select>
+  <select aria-label="Stav" class="fin-select" bind:value={$filters.status}><option value="">Stav: vše</option>{#each Object.entries(STATUS_LABELS) as [id, label]}<option value={id}>{label}</option>{/each}</select>
   <input class="fin-input" type="date" bind:value={$filters.dateFrom} title="Datum od" />
   <input class="fin-input" type="date" bind:value={$filters.dateTo} title="Datum do" />
   <input class="fin-input" type="number" placeholder="Kč od" bind:value={$filters.amountMin} />

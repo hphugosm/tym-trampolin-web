@@ -2,11 +2,12 @@
   import { modal } from '../../../features/finance/modal';
   import { categoriesFor, PROJECTS, AI_PROVIDERS, STATUS_LABELS } from '../../../features/finance/config';
   import { fmtCZK } from '../../../features/finance/service';
-  import { addTx, updateTx, removeTx, duplicateTx } from '../../../features/finance/store';
+  import { addTx, updateTx, duplicateTx } from '../../../features/finance/store';
 
   export let tx = null;          // existující transakce | null pro novou
   export let preset = {};        // předvyplnění (quick-add)
   export let onClose = () => {};
+  export let onDelete = () => {};
 
   const blank = {
     date: new Date().toISOString().slice(0, 10),
@@ -19,6 +20,7 @@
   let showOptional = false;
   let saving = false;
   let err = '';
+  let invalidField = '';
 
   function init() {
     if (tx) return { ...tx, amount: String(tx.amount) };
@@ -30,16 +32,20 @@
   $: isAi = draft.category === 'ai';
 
   function validate() {
+    invalidField = 'title';
     if (!draft.title.trim()) return 'Zadej název.';
+    invalidField = 'amount';
     const a = parseFloat(draft.amount);
     if (!a || a <= 0) return 'Zadej částku větší než 0.';
+    invalidField = 'category';
     if (!draft.category) return 'Vyber kategorii.';
+    invalidField = '';
     return '';
   }
 
   async function save(addAnother = false) {
     err = validate();
-    if (err) return;
+    if (err) { document.getElementById('tx-' + invalidField)?.focus(); return; }
     saving = true;
     const payload = {
       date: draft.date, title: draft.title.trim(), type: draft.type,
@@ -58,9 +64,6 @@
     else onClose();
   }
 
-  async function del() {
-    if (tx) { await removeTx(tx.id); onClose(); }
-  }
   async function dup() {
     if (tx) { await duplicateTx(tx); onClose(); }
   }
@@ -84,14 +87,14 @@
       </div>
     </div>
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div class="fin-field"><label for="tx-amount">Částka (Kč)</label><input id="tx-amount" class="fin-input" type="number" min="0" bind:value={draft.amount} placeholder="0" /></div>
+    <div class="fin-fields">
+      <div class="fin-field"><label for="tx-amount">Částka (Kč)</label><input id="tx-amount" required aria-invalid={invalidField === 'amount'} aria-describedby={invalidField === 'amount' ? 'tx-error' : undefined} class="fin-input" type="number" min="0" bind:value={draft.amount} placeholder="0" /></div>
       <div class="fin-field"><label for="tx-date">Datum</label><input id="tx-date" class="fin-input" type="date" bind:value={draft.date} /></div>
     </div>
 
-    <div class="fin-field"><label for="tx-title">Název</label><input id="tx-title" class="fin-input" bind:value={draft.title} placeholder="Např. Klientská platba" /></div>
+    <div class="fin-field"><label for="tx-title">Název</label><input id="tx-title" required aria-invalid={invalidField === 'title'} aria-describedby={invalidField === 'title' ? 'tx-error' : undefined} class="fin-input" bind:value={draft.title} placeholder="Např. Klientská platba" /></div>
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+    <div class="fin-fields">
       <div class="fin-field">
         <label for="tx-project">Projekt</label>
         <select id="tx-project" class="fin-select" bind:value={draft.project}>
@@ -100,7 +103,7 @@
       </div>
       <div class="fin-field">
         <label for="tx-category">Kategorie</label>
-        <select id="tx-category" class="fin-select" bind:value={draft.category}>
+        <select id="tx-category" required aria-invalid={invalidField === 'category'} aria-describedby={invalidField === 'category' ? 'tx-error' : undefined} class="fin-select" bind:value={draft.category}>
           <option value="">— vyber —</option>
           {#each cats as c}<option value={c.id}>{c.label}</option>{/each}
         </select>
@@ -126,12 +129,12 @@
 
     <div class="fin-field"><label for="tx-note">Poznámka</label><input id="tx-note" class="fin-input" bind:value={draft.note} placeholder="Volitelné" /></div>
 
-    <button type="button" class="dash-btn" style="width:100%; margin-bottom:12px;" on:click={() => (showOptional = !showOptional)}>
+    <button type="button" class="dash-btn" style="width:100%; margin-bottom:12px;" aria-expanded={showOptional} on:click={() => (showOptional = !showOptional)}>
       {showOptional ? '− Skrýt' : '+ Volitelné'} (klient, faktura, splatnost, opakování)
     </button>
 
     {#if showOptional}
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="fin-fields">
         <div class="fin-field"><label for="tx-client">Klient</label><input id="tx-client" class="fin-input" bind:value={draft.client} /></div>
         <div class="fin-field"><label for="tx-invoiceNumber">Číslo faktury</label><input id="tx-invoiceNumber" class="fin-input" bind:value={draft.invoiceNumber} /></div>
         <div class="fin-field"><label for="tx-dueDate">Splatnost</label><input id="tx-dueDate" class="fin-input" type="date" bind:value={draft.dueDate} /></div>
@@ -155,15 +158,15 @@
       </div>
     {/if}
 
-    {#if err}<p style="color:var(--color-rose); font-size:0.82rem;">{err}</p>{/if}
+    {#if err}<p id="tx-error" role="alert" style="color:var(--color-rose); font-size:0.82rem;">{err}</p>{/if}
   </div>
 
   <div class="fin-drawer-actions">
-    <button class="fin-add" on:click={() => save(false)} disabled={saving}>{tx ? 'Uložit' : 'Uložit'}</button>
+    <button class="fin-add" on:click={() => save(false)} disabled={saving}>Uložit</button>
     {#if !tx}<button class="dash-btn" on:click={() => save(true)} disabled={saving}>Uložit a přidat další</button>{/if}
     {#if tx}
-      <button class="dash-btn" on:click={dup}>Duplikovat</button>
-      <button class="dash-btn" style="border-color:var(--color-rose); color:var(--color-rose);" on:click={del}>Odstranit</button>
+      <button class="dash-btn" disabled={saving} on:click={dup}>Duplikovat</button>
+      <button class="dash-btn" style="border-color:var(--color-rose); color:var(--color-rose);" disabled={saving} on:click={() => onDelete(tx)}>Odstranit</button>
     {/if}
     <button class="dash-btn" on:click={onClose}>Zrušit</button>
   </div>

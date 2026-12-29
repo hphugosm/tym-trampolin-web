@@ -1,5 +1,5 @@
 <script>
-  import { filtered, updateTx, removeTx, duplicateTx } from '../../../features/finance/store';
+  import { filtered, updateTx, duplicateTx } from '../../../features/finance/store';
   import { projectLabel, projectAccent, categoryLabel, STATUS_LABELS, STATUS_ACCENT, PROJECTS, categoriesFor } from '../../../features/finance/config';
   import { fmtCZK } from '../../../features/finance/service';
 
@@ -39,7 +39,9 @@
   }
   const isEdit = (id, field) => edit && edit.id === id && edit.field === field;
 
-  function menuAction(tx, action) {
+  function menuAction(tx, action, event) {
+    // The menu item is removed before the confirmation dialog opens.
+    event.currentTarget.closest('td').querySelector('.fin-rowmenu-btn').focus({ preventScroll: true });
     menuFor = null;
     if (action === 'duplicate') duplicateTx(tx);
     else if (action === 'paid') updateTx(tx.id, { status: 'paid' });
@@ -48,7 +50,12 @@
   }
 </script>
 
-<svelte:window on:click={() => (menuFor = null)} />
+<svelte:window on:click={() => (menuFor = null)} on:keydown={(e) => {
+  if (menuFor && e.key === 'Escape') {
+    document.querySelector('.fin-rowmenu-btn[aria-expanded="true"]')?.focus();
+    menuFor = null;
+  }
+}} />
 
 <div class="dash-scroll">
   <table class="dash-table">
@@ -111,10 +118,10 @@
             <button class="fin-rowmenu-btn" on:click={() => (menuFor = menuFor === tx.id ? null : tx.id)} aria-label={'Akce – ' + tx.title} aria-expanded={menuFor===tx.id}>⋯</button>
             {#if menuFor === tx.id}
               <div class="fin-menu" style="left:auto; right:0;">
-                <button on:click={() => menuAction(tx, 'duplicate')}>Duplikovat</button>
-                <button on:click={() => menuAction(tx, 'paid')}>Označit jako zaplaceno</button>
-                <button on:click={() => menuAction(tx, 'archive')}>Archivovat</button>
-                <button on:click={() => menuAction(tx, 'delete')} style="color:var(--color-rose);">Smazat</button>
+                <button on:click={(e) => menuAction(tx, 'duplicate', e)}>Duplikovat</button>
+                <button on:click={(e) => menuAction(tx, 'paid', e)}>Označit jako zaplaceno</button>
+                <button on:click={(e) => menuAction(tx, 'archive', e)}>Archivovat</button>
+                <button on:click={(e) => menuAction(tx, 'delete', e)} style="color:var(--color-rose);">Smazat</button>
               </div>
             {/if}
           </td>

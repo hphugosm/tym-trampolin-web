@@ -26,7 +26,7 @@ const base = import.meta.env.BASE_URL;
 </head>
 <body class="dash-body">
   <!-- GATE -->
-  <div id="dash-gate" class="dash-gate dash-hidden" transition:persist>
+  <div id="dash-gate" class="dash-gate dash-hidden" role="dialog" aria-modal="true" aria-label="Přihlášení do administrace" transition:persist>
     <div class="dash-gate-box">
       <div class="dash-brand" style="padding-left:0;">
         <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
@@ -37,16 +37,16 @@ const base = import.meta.env.BASE_URL;
         </svg>
         <div><div class="lbl">Mission Control</div><div class="sub">Tým Trampolín</div></div>
       </div>
-      <p class="dash-muted text-sm mb-3">Zadej přístupový token.</p>
-      <input id="dash-token" type="password" placeholder="přístupový token" autocomplete="off" />
+      <label for="dash-token" class="dash-muted text-sm mb-3 block">Zadej přístupový token.</label>
+      <input id="dash-token" aria-describedby="dash-gate-err" type="password" placeholder="přístupový token" autocomplete="off" />
       <div class="flex items-center gap-3 mt-3">
         <button id="dash-unlock" class="dash-btn" style="border-color:var(--color-brand); color:var(--color-brand-hot);">Odemknout</button>
-        <span id="dash-gate-err" class="text-sm" style="color:var(--color-rose);"></span>
+        <span id="dash-gate-err" role="alert" class="text-sm" style="color:var(--color-rose);"></span>
       </div>
     </div>
   </div>
 
-  <div class="dash-shell">
+  <div class="dash-shell" inert>
     <!-- SIDEBAR -->
     <aside class="dash-sidebar" id="dash-sidebar" transition:persist>
       <a href={`${base}admin/`} class="dash-brand no-underline">
@@ -75,7 +75,7 @@ const base = import.meta.env.BASE_URL;
     <main class="dash-main">
       <div class="dash-topbar">
         <div class="flex items-center gap-3">
-          <button id="dash-menu" class="dash-btn dash-menu-btn" aria-label="Menu">☰</button>
+          <button id="dash-menu" class="dash-btn dash-menu-btn" aria-controls="dash-sidebar" aria-expanded="false" aria-label="Menu">☰</button>
           <h1>{title}</h1>
         </div>
         <div class="flex items-center gap-2">
@@ -93,12 +93,28 @@ const base = import.meta.env.BASE_URL;
 
     function el(id: string) { return document.getElementById(id); }
 
-    function showGate() { el('dash-gate')?.classList.remove('dash-hidden'); }
-    function hideGate() { el('dash-gate')?.classList.add('dash-hidden'); }
+    function showGate() {
+      const gate = el('dash-gate');
+      if (!gate) return;
+      document.querySelector('.dash-shell')?.setAttribute('inert', '');
+      gate.classList.remove('dash-hidden');
+      el('dash-token')?.focus();
+    }
+    function hideGate() {
+      el('dash-gate')?.classList.add('dash-hidden');
+      document.querySelector('.dash-shell')?.removeAttribute('inert');
+      const field = el('dash-token') as HTMLInputElement | null;
+      if (field) field.value = '';
+      const error = el('dash-gate-err');
+      if (error) error.textContent = '';
+    }
 
     async function tryUnlock(token: string) {
       const err = el('dash-gate-err');
       if (!token) { if (err) err.textContent = 'Zadej token.'; return; }
+      const unlock = el('dash-unlock') as HTMLButtonElement | null;
+      if (!unlock || unlock.disabled) return;
+      unlock.disabled = true;
       setToken(token);
       try {
         const d = await fetchOverview(true);
@@ -109,6 +125,8 @@ const base = import.meta.env.BASE_URL;
         clearToken();
         if (err) err.textContent = e instanceof AuthError ? 'Neplatný token.' : 'Chyba serveru, zkus to znovu.';
         showGate();
+      } finally {
+        unlock.disabled = false;
       }
     }
 
@@ -124,24 +142,43 @@ const base = import.meta.env.BASE_URL;
       catch (e) { if (e instanceof AuthError) showGate(); }
     }
 
+    // The gate and sidebar persist across Astro navigations. Attach each
+    // handler once to the current shell, even on the first page-load event.
+    let bindings: AbortController | undefined;
     function wire() {
-      el('dash-unlock')?.addEventListener('click', () => tryUnlock((el('dash-token') as HTMLInputElement)?.value.trim() || ''));
-      el('dash-token')?.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') tryUnlock((el('dash-token') as HTMLInputElement).value.trim()); });
-      el('dash-logout')?.addEventListener('click', () => { clearToken(); location.reload(); });
+      bindings?.abort();
+      if (!el('dash-gate')) return;
+      bindings = new AbortController();
+      const { signal } = bindings;
+      const submit = () => tryUnlock((el('dash-token') as HTMLInputElement).value.trim());
+      el('dash-unlock')?.addEventListener('click', submit, { signal });
+      el('dash-token')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); }, { signal });
+      el('dash-logout')?.addEventListener('click', () => { clearToken(); location.reload(); }, { signal });
       el('dash-refresh')?.addEventListener('click', async () => {
         try { const d = await fetchOverview(true); stampAsOf(d.generated_at); document.dispatchEvent(new Event('tt:auth')); }
         catch (e) { if (e instanceof AuthError) showGate(); }
-      });
-      const sb = el('dash-sidebar');
-      el('dash-menu')?.addEventListener('click', () => sb?.classList.toggle('open'));
-      sb?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => sb.classList.remove('open')));
-      // stránky hlásí neplatný token
-      document.addEventListener('tt:authfail', showGate);
+      }, { signal });
+      const sidebar = el('dash-sidebar');
+      const menu = el('dash-menu');
+      const toggleMenu = (open: boolean) => {
+        sidebar?.classList.toggle('open', open);
+        menu?.setAttribute('aria-expanded', String(open));
+        if (open) sidebar?.querySelector('a')?.focus();
+      };
+      toggleMenu(false);
+      menu?.addEventListener('click', () => toggleMenu(!sidebar?.classList.contains('open')), { signal });
+      sidebar?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggleMenu(false), { signal }));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sidebar?.classList.contains('open')) {
+          toggleMenu(false);
+          menu?.focus();
+        }
+      }, { signal });
+      document.addEventListener('tt:authfail', showGate, { signal });
+      initAuth();
     }
 
-    wire();
-    initAuth();
-    document.addEventListener('astro:page-load', () => { wire(); initAuth(); });
+    document.addEventListener('astro:page-load', wire);
   </script>
 </body>
 </html>

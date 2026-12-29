@@ -616,11 +616,106 @@ async function noJS(){
   }
 }
 
+async function finance(){
+  const p=await opened(1280);
+  // App-side fixture, separate from the network restriction on the context.
+  // Never connect to a real admin endpoint or allow a mutation through.
+  await p.context().addInitScript(()=>{
+    const request=window.fetch.bind(window);
+    window.testLedgerRequests=[];
+    window.fetch=async (input,init)=>{
+      const url=new URL(input instanceof Request?input.url:input,location.href);
+      if(url.origin===location.origin) return request(input,init);
+      const now=new Date().toISOString();
+      const action=init?.body && JSON.parse(init.body).action;
+      window.testLedgerRequests.push(action||url.pathname);
+      if(url.pathname==="/functions/v1/tt-admin") return Response.json({generated_at:now});
+      if(url.pathname==="/functions/v1/tt-finance"&&action==="list"){
+        if(!init.headers["x-admin-token"]) return Response.json({},{status:401});
+        return Response.json({transactions:[{
+          id:"qa-1",title:"Testovací výdaj",amount:123,type:"expense",status:"paid",category:"hardware",
+          date:now.slice(0,10),project:"general",created_at:now,updated_at:now
+        }]});
+      }
+      throw new Error("Unexpected operation in offline ledger fixture");
+    };
+  });
+  await goto(p,"/admin/finance/");
+  await visible(p,"#dash-gate");
+  assert(await p.locator(".dash-shell").evaluate(e=>e.inert));
+  await p.locator("#dash-token").fill("demo-local-offline");
+  await p.locator("#dash-token").press("Enter");
+  await visible(p,".fin-open");
+  assert(!await p.locator(".dash-shell").evaluate(e=>e.inert));
+  const open=p.locator(".fin-open"),drawer=p.locator("dialog.fin-drawer");
+  await open.press("Enter");
+  await visible(p,"dialog.fin-drawer[open]");
+  assert.equal(await p.getByLabel("Název",{exact:true}).inputValue(),"Testovací výdaj");
+  await focusIs(p,".fin-drawer-head button");
+  await p.keyboard.press("Escape");
+  await drawer.waitFor({state:"detached"});
+  await focusIs(p,".fin-open");
+  await open.press("Enter");
+  await drawer.getByRole("button",{name:"Odstranit"}).press("Enter");
+  await visible(p,"dialog.fin-confirm[open]");
+  await focusIs(p,".fin-confirm .dash-btn");
+  await p.keyboard.press("Escape");
+  await p.locator(".fin-confirm").waitFor({state:"detached"});
+  await focusIs(p,".fin-drawer-actions button:nth-child(3)");
+  await p.keyboard.press("Escape");
+  await focusIs(p,".fin-open");
+  const add=p.locator(".fin-addwrap .fin-add").first();
+  await add.press("Enter");
+  await visible(p,"dialog.fin-drawer[open]");
+  await drawer.getByRole("button",{name:"Uložit",exact:true}).press("Enter");
+  await drawer.getByText("Zadej název.").waitFor();
+  await focusIs(p,'#tx-title[aria-invalid="true"]');
+  await p.locator("#tx-title").fill("Návrh");
+  await drawer.getByRole("button",{name:"Uložit",exact:true}).press("Enter");
+  await focusIs(p,'#tx-amount[aria-invalid="true"]');
+  await p.locator("#tx-amount").fill("50");
+  await drawer.getByRole("button",{name:"Uložit",exact:true}).press("Enter");
+  await focusIs(p,'#tx-category[aria-invalid="true"]');
+  await scan(p,"Finance drawer validation");
+  await drawer.getByRole("button",{name:"Zrušit"}).press("Enter");
+  await focusIs(p,".fin-addwrap .fin-add");
+  const menu=p.locator(".fin-rowmenu-btn");
+  await menu.press("Enter");
+  await p.locator(".fin-menu").getByRole("button",{name:"Smazat"}).press("Enter");
+  await visible(p,"dialog.fin-confirm[open]");
+  await focusIs(p,".fin-confirm .dash-btn");
+  await p.keyboard.press("Enter");
+  await p.locator(".fin-confirm").waitFor({state:"detached"});
+  await focusIs(p,".fin-rowmenu-btn");
+  assert.equal(await open.textContent(),"Testovací výdaj");
+  await scan(p,"Finance filters and row actions");
+  for (const width of [820,390,320]) {
+    await p.setViewportSize(viewport(width));
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"finance width "+width);
+    await p.locator("#dash-menu").press("Enter");
+    await focusIs(p,"#dash-sidebar.open a");
+    await p.keyboard.press("Escape");
+    await focusIs(p,'#dash-menu[aria-expanded="false"]');
+    await add.press("Enter");
+    await visible(p,"dialog.fin-drawer[open]");
+    await drawer.getByRole("button",{name:/Volitelné/}).press("Enter");
+    assert(await drawer.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"drawer width "+width);
+    await p.keyboard.press("Escape");
+    await focusIs(p,".fin-addwrap .fin-add");
+  }
+  const requests=await p.evaluate(()=>window.testLedgerRequests);
+  assert.equal(requests.filter(x=>x==="/functions/v1/tt-admin").length,1);
+  assert.equal(requests.filter(x=>x==="list").length,1);
+  assert.deepEqual(requests.filter(x=>!["list","/functions/v1/tt-admin"].includes(x)),[]);
+}
+
 async function admin(){
   const p=await opened(1440);
   for(const sub of ["","ai/","doom/","finance/","github/","infra/","logs/","projekty/","spoluprace/","uspechy/","web/"]){
     await goto(p,"/admin/"+sub);
     await visible(p,"#dash-gate");
+    await focusIs(p,"#dash-token");
+    if (sub==="finance/") await scan(p,"Administrative gate");
     const token=p.locator("#dash-token");
     assert.equal(await token.getAttribute("type"),"password");
     await token.press("Enter");
@@ -649,6 +744,7 @@ try{
   if(engine==="chromium") await test("Offline game service worker",offlineGame);
   await test("Reading without JavaScript",noJS);
   await test("Administrative gates without credentials",admin);
+  await test("Finance dialogs with an isolated ledger",finance);
 } finally {
   if(browser)await browser.close();
   server.kill();

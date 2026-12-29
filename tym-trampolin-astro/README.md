@@ -55,7 +55,7 @@ npx playwright install webkit
 ENGINE=webkit npm test
 ```
 
-The suite starts a temporary server on a random loopback port. It checks language links, redirects, keyboard and touch, downloads, the atlas, story and project interactions, video captions, playback, the newsletter and the signed-out admin screens. It blocks external traffic. The subscription test uses intercepted offline responses for success, duplicate and failure. Chrome also exercises the game service worker and checks accessibility rules with axe. No real subscriber or admin credentials are needed. Automated checks cover part of WCAG 2.2 AA. Review focus order, zoom, captions, screen reader output and game controls manually.
+The suite starts a temporary server on a random loopback port. It checks language links, redirects, keyboard and touch, downloads, the atlas, story and project interactions, video captions, playback, the newsletter, signed-out admin screens and finance dialogs with a single fictional transaction. It blocks external traffic. The subscription test uses intercepted offline responses for success, duplicate and failure. The finance fixture checks validation, confirmation and cancellation, keyboard focus, and that no write is attempted. Chrome also exercises the game service worker and checks accessibility rules with axe. No real subscriber or admin credentials are needed. Automated checks cover part of WCAG 2.2 AA. Review focus order, zoom, captions, screen reader output and game controls manually.
 
 ## Documents, illustrations and sharing images
 

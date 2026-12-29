@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { getToken } from '../../../scripts/dashboard';
   import { transactions, filtered, loading, loadError, toast, load, addTx, removeTx } from '../../../features/finance/store';
   import { toCSV } from '../../../features/finance/service';
   import { QUICK_ADD } from '../../../features/finance/config';
@@ -49,7 +50,7 @@
   }
 
   function onKey(e) {
-    if (drawerOpen || confirmTx || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('.dash-shell')?.inert || drawerOpen || confirmTx || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches('input, select, textarea')) {
       if (e.key === 'Escape') e.target.blur();
       return;
@@ -60,11 +61,17 @@
   }
 
   onMount(() => {
-    load();
+    if (getToken()) load();
     const reload = () => load();
+    const lock = () => { closeDrawer(); confirmTx = null; quickOpen = false; };
     document.addEventListener('tt:auth', reload);
+    document.addEventListener('tt:authfail', lock);
     window.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('tt:auth', reload); window.removeEventListener('keydown', onKey); };
+    return () => {
+      document.removeEventListener('tt:auth', reload);
+      document.removeEventListener('tt:authfail', lock);
+      window.removeEventListener('keydown', onKey);
+    };
   });
 </script>
 
@@ -72,14 +79,14 @@
   <div style="display:flex; align-items:baseline; gap:10px;">
     <span class="dash-mono" style="font-size:0.72rem; color:var(--color-text-muted);">{$filtered.length} z {$transactions.length} transakcí</span>
   </div>
-  <div style="display:flex; gap:8px; align-items:center;">
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
     <button class="dash-btn" on:click={exportCSV}>Export CSV</button>
     <button class="dash-btn" on:click={exportJSON}>Export JSON</button>
     <button class="dash-btn" on:click={() => fileInput.click()}>Import</button>
     <input bind:this={fileInput} type="file" accept="application/json" on:change={onImport} style="display:none;" />
     <div class="fin-addwrap">
       <button class="fin-add" on:click={() => openNew()}>+ Přidat položku</button>
-      <button class="fin-add fin-add-caret" on:click|stopPropagation={() => (quickOpen = !quickOpen)} aria-label="Rychlé přidání">▾</button>
+      <button aria-expanded={quickOpen} class="fin-add fin-add-caret" on:click|stopPropagation={() => (quickOpen = !quickOpen)} aria-label="Rychlé přidání">▾</button>
       {#if quickOpen}
         <div class="fin-menu">
           <div class="dash-mono" style="font-size:0.58rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--color-text-muted); padding:4px 10px;">Rychlé přidání</div>
@@ -108,17 +115,22 @@
 {/if}
 
 {#if drawerOpen}
-  <TxDrawer tx={drawerTx} preset={drawerPreset} onClose={closeDrawer} />
+  <TxDrawer tx={drawerTx} preset={drawerPreset} onClose={closeDrawer} onDelete={(tx) => (confirmTx = tx)} />
 {/if}
 
 {#if confirmTx}
   <Confirm
-    text={`Smazat transakci „${confirmTx.title}"? Nelze vrátit.`}
+    text={`Smazat transakci „${confirmTx.title}“? Tento krok nelze vrátit.`}
     onCancel={() => (confirmTx = null)}
-    onConfirm={() => { removeTx(confirmTx.id); confirmTx = null; }}
+    onConfirm={() => {
+      const id = confirmTx.id;
+      confirmTx = null;
+      if (drawerOpen) closeDrawer();
+      removeTx(id);
+    }}
   />
 {/if}
 
 {#if $toast}
-  <div class="fin-toast {$toast.kind}">{$toast.msg}</div>
+  <div role="status" class="fin-toast {$toast.kind}">{$toast.msg}</div>
 {/if}
