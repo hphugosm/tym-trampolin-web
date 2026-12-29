@@ -1,5 +1,5 @@
 import { pagePath, projectPath, type Locale } from "../i18n/routes";
-import { sources } from "./evidence";
+import { messageSource, sources } from "./evidence";
 
 export interface WorkSample {
   date: string;
@@ -9,10 +9,11 @@ export interface WorkSample {
   href: string;
   label: string;
   context?: [string, string];
+  printSource?: [string, string];
   quote?: boolean;
 }
 
-/** One source per observation in print. The screen also links to the wider context. */
+/** In a printout, replace local interactive links with the public primary records. */
 export function workSamples(id:string, locale:Locale): WorkSample[] {
   const cs = locale === "cs";
   const t = (en:string,cz:string) => cs ? cz : en;
@@ -25,6 +26,7 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
         text:t("Hugo’s October change added a check for charging stations that share an address, operator and three other fields. His test keeps two matching rows, flags both and leaves an area with no records blank.",
           "Hugova říjnová úprava zachytí dobíjecí stanice se stejnou adresou, provozovatelem a třemi dalšími údaji. V jeho testu zůstanou oba shodné řádky označené a obec bez záznamu má prázdnou hodnotu."),
         href:sources.chargingChange,label:t("Original change · 86c0c22","Původní změna · 86c0c22"),
+        printSource:[sources.chargingTest,t("Test cases","Testovací případy")],
         context:[projectPath(locale,"energomapa")+"#charging",t("Inspect the data and test","Prohlédnout data a test")],
       },
       {
@@ -33,6 +35,7 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
         text:t("Hugo’s classifier labelled 74 of 88 phishing messages correctly. The application deferred all 88 for review when no language was given. Devpost names Hugo as the sole creator. He reports using Codex for implementation and tests.",
           "Hugův klasifikátor správně zařadil 74 z 88 phishingových zpráv. Bez údaje o jazyce aplikace předala všech 88 k posouzení. Devpost uvádí Huga jako jediného autora. Při vývoji a testování využil Codex."),
         href:sources.evo,label:t("Creator and award · Devpost","Autor a ocenění · Devpost"),
+        printSource:[messageSource+"docs/MODEL_CARD.md",t("Evaluation and review policy","Vyhodnocení a pravidla aplikace")],
         context:[projectPath(locale,"clearmessage")+"?stage=policy#explore",t("Compare the decisions","Porovnat rozhodnutí")],
       },
       {
@@ -42,6 +45,7 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
         text:t("Hugo Kubíček, translated from his article for the school magazine. He describes the problem his team faced in the national final at CTU Prague.",
           "Hugo Kubíček v článku pro školní časopis o úloze, kterou tým řešil v celostátním finále na FEL ČVUT."),
         href:sources.island,label:t("Read Hugo’s article (Czech)","Přečíst Hugův článek"),
+        printSource:[sources.calculator,t("Competition calculator","Soutěžní kalkulačka")],
         context:[pagePath(locale,"olympiad"),t("Explore the island model","Prozkoumat model ostrova")],
       },
     ];
@@ -49,7 +53,7 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
       {
         date:t("Spring 2026","Jaro 2026"), project:t("Fundraising site","Web pro podporovatele"),
         title:t("Learning on a real website","První zkušenost na vlastním webu"),
-        text:t("In the school podcast, Hugo explains how he and Daniel learnt to work with AI on the website for their campaign. The pair later used the same approach in a timed task to turn class notes into a quiz.",
+        text:t("In the school podcast, Hugo explains how he and Daniel learnt to work with AI on the website for their campaign. In the timed competition task, the pair were asked to turn class notes into a quiz.",
           "Ve školním podcastu Hugo popisuje, jak se s Danielem na webu pro podporovatele učili pracovat s AI. V soutěži pak dostali úkol vytvořit v časovém limitu z výpisků kvíz."),
         href:sources.lookupWeb, label:interview("14:02"),
         context:[sources.lookupCoding,t("Hear the quiz brief · 26:35","Poslechnout si zadání · 26:35")],

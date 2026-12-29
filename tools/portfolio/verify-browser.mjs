@@ -372,7 +372,8 @@ async function projects(locale){
     assert.equal(download.suggestedFilename(),file.split("/").pop());
     assert((await readFile(await download.path())).equals(await readFile(join(dist,file))));
   }
-  assert.equal(await p.locator(".documents a[download]").count(),4);
+  assert.equal(await p.locator(".documents .doc[download]").count(),5);
+  assert.equal(await p.locator('.documents a[download][href="/press/press-kit.zip"]').count(),1);
   assert.equal(await p.locator("#reproduce a[download]").count(),1);
 }
 
@@ -642,6 +643,68 @@ async function offlineGame() {
   await visible(p,"#startBtn");
 }
 
+async function forecasts(locale) {
+  const p=await opened(locale==="cs"?320:820,{hasTouch:true});
+  const site=paths.forecast;
+  const next=locale==="cs"?"en":"cs";
+  const fmt=(s,l=locale)=>l==="cs"?s.replace(".",","):s;
+  const result=async(mask,l=locale)=>{
+    // Expected values recomputed directly from the 2,124 municipal observations.
+    const expected=[["—","—"],["45.45","17.72"],["16.50","21.77"],["30.98","19.74"],
+      ["14.09","20.28"],["29.77","19.00"],["15.30","21.02"],["25.35","19.92"]];
+    const data=await p.locator("#compare [data-last],#compare [data-average]").allTextContents();
+    assert.deepEqual(data,expected[mask].map(v=>fmt(v,l)));
+    const years=[2023,2024,2025].filter((_,i)=>mask&(1<<i));
+    const n=years.length;
+    assert.equal(await p.locator("#compare [data-period]").textContent(),n?" · "+years.join(", "):"");
+    assert.equal(await p.locator("#compare .pair.excluded [data-excluded]:not([hidden])").count(),3-n);
+    const count=(await p.locator("[data-sample]").textContent()).replace(/\D/g,"");
+    assert.equal(count,n?String(354*n):"");
+  };
+  await goto(p,site[locale]+"?years=foo&place=none&target=2020&other=123#compare");
+  await result(7);
+  assert.equal(await p.locator("#forecast-place option").count(),355);
+  assert.equal(await p.locator("#forecast-place").inputValue(),"CZ042");
+  const errors=async()=>p.locator("#trace [data-error]").evaluateAll((els,lang)=>els.map(el=>
+    +(lang==="cs"?el.textContent.replace(",","."):el.textContent.replaceAll(",","")).replace(/\s/g,"")),locale);
+  assert.deepEqual(await errors(),[14044,3365.33]);
+  const checked=p.locator("#compare input[type=checkbox]");
+  // Visit all eight subsets, with one toggle per step.
+  for(const mask of [5,4,0,1,3,2,6]){
+    for(let i=0;i<3;i++)await checked.nth(i).setChecked(!!(mask&(1<<i)));
+    await result(mask);
+  }
+  await p.locator("#compare .share-study button").tap();
+  const years="?years=2024-2025";
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+site[locale]+years+"#compare");
+  await p.locator("#forecast-place").selectOption("562335");
+  assert.deepEqual(await errors(),[494,74]);
+  await p.locator('#trace input[value="2023"]').focus();
+  await p.keyboard.press("ArrowRight");
+  assert.deepEqual(await errors(),[5,161.33]);
+  assert.deepEqual(await p.locator(".window li.used span").allTextContents(),["2021","2022","2023"]);
+  assert.equal(await p.locator(".window li.target span").textContent(),"2024");
+  assert.deepEqual(await p.locator("#trace [data-formula]").allTextContents(),["−161",fmt("(−156 + 333 − 161) ÷ 3 = 5.33")]);
+  await p.locator("#trace .share-study button").tap();
+  const trace="place=562335&target=2024#trace";
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+site[locale]+"?"+trace);
+  await p.locator("#trace summary").tap();
+  assert.equal(await p.locator("#trace tbody tr:visible").count(),3);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await scan(p,"forecast-"+locale);
+  const target=base+site[next]+years+"&"+trace;
+  const link=p.locator('.lang-link[hreflang="'+next+'"]');
+  assert.equal(await link.evaluate(a=>a.href),target);
+  await link.tap();
+  await p.waitForURL(target);
+  await p.reload();
+  await visible(p,"#forecast-place");
+  await result(6,next);
+  assert.equal(await p.locator("#forecast-place").inputValue(),"562335");
+  assert.equal(await p.locator("#trace [data-place]").textContent(),"Děčín · 2024");
+  assert.deepEqual(await p.locator("#trace [data-error]").allTextContents(),["5",fmt("161.33",next)]);
+}
+
 async function participation(locale) {
   const p=await opened(390,{hasTouch:true});
   const site=l=>paths.projects[l]+"democraticon/";
@@ -704,7 +767,8 @@ async function members(locale) {
     await p.keyboard.press("Enter");
     await p.waitForFunction(()=>window.printInvoked);
     await p.emulateMedia({media:"print"});
-    assert.equal(await p.locator(".sample .links a:visible").count(),i===2?2:3);
+    assert.equal(await p.locator(".sample .links a:visible").count(),i===2?4:6);
+    assert.ok(await p.locator(".sample .links a:visible").evaluateAll(links=>links.every(a=>a.protocol==="https:")));
     await visible(p,".print-only");
     await p.emulateMedia({media:"screen"});
     if(i===0){
@@ -930,6 +994,12 @@ async function noJS(){
     await goto(p,paths.olympiad[l]);
     assert.equal(await p.locator("#calculator tbody tr").count(),4);
     assert(!await p.locator("#battery-price").isVisible());
+    await goto(p,paths.forecast[l]);
+    assert.equal(await p.locator("#compare fieldset:visible,#trace .controls:visible").count(),0);
+    assert.equal(await p.locator("#compare .pair:visible").count(),3);
+    assert.equal(await p.locator("#trace .used:visible").count(),3);
+    await p.locator("#trace summary").click();
+    assert.equal(await p.locator("#trace tbody tr:visible").count(),3);
     await goto(p,paths.projects[l]+"democraticon/");
     assert.equal(await p.locator(".club .plans").isVisible(),false);
     await p.locator(".club summary").first().click();
@@ -1102,6 +1172,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Forecast note, year subsets and municipal calculations · "+lang,()=>forecasts(lang));
     await test("Book club lesson, 12 plans and private notes · "+lang,()=>participation(lang));
     await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
     await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));

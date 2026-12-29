@@ -1,10 +1,12 @@
 """Create and verify the small offline teaching archive. No network or third-party packages."""
 import csv
 import json
+from io import StringIO
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import recalculate
+import regional_forecast as forecasts
 
 TOOLS = Path(__file__).resolve().parent
 APP = TOOLS.parent / 'tym-trampolin-astro'
@@ -13,8 +15,11 @@ NAME = 'reproduce.zip'
 
 def contents(folder):
     files = {name + '.csv': folder / (name + '.csv') for name in
-             ('solar-population', 'charging-groups', 'island-cases', 'migration-errors', 'kitchen-portions', 'kitchen-changes')}
-    files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py'})
+             ('solar-population', 'charging-groups', 'island-cases', 'migration-errors',
+              'migration-input', 'migration-forecasts', 'kitchen-portions', 'kitchen-changes')}
+    files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py',
+                  'regional_forecast.py': TOOLS / 'regional_forecast.py', 'check_workbooks.py': TOOLS / 'check_workbooks.py',
+                  'czso-workbooks.json': TOOLS / 'portfolio/czso-workbooks.json'})
     return files
 
 
@@ -67,6 +72,17 @@ def check(folder):
             area = changed[row['case_id']]
             assert [float(row[v + '_reserve_restore_min']) for v in ('F24', 'F24P')] == [area['before'], area['after']]
 
+    series, names = forecasts.read_panel(folder)
+    assert source('forecast') == {code: {'name': names[code], 'net': [years[y] for y in forecasts.YEARS]}
+                                  for code, years in series.items()}
+    predictions = list(forecasts.evaluate(series))
+    copy = StringIO()
+    forecasts.export(predictions, copy)
+    assert (folder / forecasts.OUTPUT).read_text(encoding='utf-8') == copy.getvalue()
+    assert [round(float(x), 6) for x in forecasts.mae(predictions)] == [25.348399, 19.921532]
+    assert [round(float(x), 6) for x in forecasts.mae(predictions, regional=True)] == [5505.333333, 4633.777778]
+    assert [min(range(2), key=forecasts.mae(predictions, [year]).__getitem__) for year in forecasts.TARGETS] == [1, 0, 0]
+
     totals, removed = recalculate.kitchen(folder)
     decisions = {(item['packs'], item['status']): item for item in source('kitchen')}
     for (packs, status, strategy), n in totals.items():
@@ -92,4 +108,4 @@ if __name__ == '__main__':
             info.external_attr = 0o100644 << 16
             archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
     check(destination)
-    print('Verified five recalculations and eight files in', NAME)
+    print('Verified six recalculations and thirteen files in', NAME)

@@ -78,7 +78,8 @@ const entries=[
       <div>
         <p>{item.text}</p>
         <div class="links"><a href={item.href}>{item.label} <Arrow size={16}/></a>
-          {item.context&&<a class="context" href={item.context[0]}>{item.context[1]} <Arrow size={16}/></a>}
+          {item.context&&<a class:list={{"on-screen":item.printSource}} href={item.context[0]}>{item.context[1]} <Arrow size={16}/></a>}
+          {item.printSource&&<a class="on-paper" href={item.printSource[0]}>{item.printSource[1]}</a>}
         </div>
       </div>
     </li>)}</ul>
@@ -149,6 +150,7 @@ h3 {font-size:clamp(1.55rem,2.25vw,2.6rem);letter-spacing:-.045em;line-height:1.
 .links {display:flex;flex-wrap:wrap;gap:.15rem 1.3rem;margin-top:.8rem}
 .links a {min-height:36px;display:inline-flex;align-items:center;gap:.35rem;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;font-size:.95rem;font-weight:520}
 .links a:hover {color:var(--ink)}
+@media screen {.links .on-paper {display:none}}
 .links :global(svg) {flex-shrink:0}
 .project {border-bottom:1px solid var(--line);padding-block:1.4rem}
 li:first-child .project {padding-top:.6rem}
@@ -181,7 +183,7 @@ a:not(.button):hover {color:var(--blue)}
 @media print{
  @page {size:A4;margin:16mm 17mm}
  :global(body:has(.profile) .masthead) {display:none}
- .back,.next,.symbol,.actions,figure,.with-samples .split,.links .context,.links :global(svg) {display:none}
+ .back,.next,.symbol,.actions,figure,.with-samples .split,.links .on-screen,.links :global(svg) {display:none}
  header,.sample,#work-samples ul {display:block}
  article {width:100%}
  .eyebrow {font-size:9pt;color:var(--blue)}
@@ -200,7 +202,7 @@ a:not(.button):hover {color:var(--blue)}
  .when small,.when .mono {font-size:9pt}
  .sample h3 {font-size:14pt;line-height:1.15;margin:1.8mm 0}
  .sample p {font-size:10.8pt;line-height:1.37;max-width:none}
- .links {margin-top:1.25mm}
+ .links {margin-top:1.25mm;column-gap:5mm}
  .links a {min-height:auto;font-size:10pt}
  .print-only {display:block;break-inside:avoid;border-top:1px solid var(--ink);margin-top:7mm;padding-top:4mm;font-size:10pt}
 }

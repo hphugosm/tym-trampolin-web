@@ -193,8 +193,12 @@ def check_public(page, pair, locale, article):
         assert 'reveal' not in page.one('section', id='player-card').get('class', '')
         assert page.one('input', id='progress-bar', type='range')['aria-label']
         assert len([a for a in page.find('button') if 'data-src' in a]) == 10
+    if path == PATHS['forecast'][locale]:
+        assert item['@type'] == 'Article' and 'author' not in item and len(item['citation']) == 3
+        assert 'download' in page.one('a', href=f'/press/forecast-note-{locale}.pdf')
+        assert len(page.find('option')) == 355
     if path == PATHS['academics'][locale]:
-        for document in ('team-profile', 'selected-projects', 'achievements'):
+        for document in ('team-profile', 'selected-projects', 'achievements', 'solar-method', 'forecast-note'):
             assert 'download' in page.one('a', href=f'/press/{document}-{locale}.pdf')
     if path.endswith('/ai-radio/'):
         assert ('Vysílání pozastaveno' if locale == 'cs' else 'Broadcasting paused') in text
@@ -266,7 +270,7 @@ def check_media():
         expected.update('FONT-LICENSE-' + name + '.txt' for name in ('inter', 'newsreader', 'space-grotesk'))
         for lang in ('cs', 'en'):
             expected.add('team-facts-' + lang + '.txt')
-            for doc in ('team-profile', 'selected-projects', 'achievements', 'solar-method'):
+            for doc in ('team-profile', 'selected-projects', 'achievements', 'solar-method', 'forecast-note'):
                 expected.add(doc + '-' + lang + '.pdf')
         assert set(archive.namelist()) == expected, 'Unexpected or missing material in press kit'
         for file in expected:

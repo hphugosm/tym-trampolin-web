@@ -182,6 +182,11 @@ export const pageCopy = {
       heading: "For institutions",
       description: "A guide for universities, scholarship panels and mentors. Explore individual contributions, selected projects, verifiable results and printable materials.",
     },
+    forecast: {
+      title: "Testing migration forecasts, 2023–2025",
+      heading: "How much can one year change?",
+      description: "Compare two forecasting rules in 354 Czech municipalities. Choose the years, inspect the inputs and repeat the calculations from the published tables.",
+    },
     olympiad: {
       title: "Energy Olympiad 2026",
       heading: "Energy Olympiad",
@@ -263,6 +268,11 @@ export const pageCopy = {
       title: "Akademický profil",
       heading: "Pro instituce",
       description: "Podklady pro univerzity, stipendijní komise a mentory. Podíl jednotlivých členů, vybrané projekty, doklady výsledků a materiály k tisku.",
+    },
+    forecast: {
+      title: "Test předpovědí migrace 2023–2025",
+      heading: "Co změní jediný rok?",
+      description: "Srovnání dvou předpovědí pro 354 obcí Ústeckého kraje. Vyberte roky, prozkoumejte jednotlivé obce a ověřte si výpočty z veřejných dat.",
     },
     olympiad: {
       title: "Energetická olympiáda 2026",

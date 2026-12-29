@@ -29,6 +29,10 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
         "https://tymtrampolin.cz/"+t("projects/","cs/projekty/")+p.id+"/",
         ...p.links.slice(0,3).map(a=>a.label[l]+" · "+a.href)
       ].join("\n")+"\n"),
+      t("FOLLOW-UP · DECEMBER 2026","NAVAZUJÍCÍ ROZBOR · PROSINEC 2026"),
+      t("Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.",
+        "Codex pro toto portfolio porovnal dvě jednoduché předpovědi migrace. Prosincový výpočet je oddělený od říjnové práce týmu."),
+      "https://tymtrampolin.cz"+d.paths.forecast[l],"",
       t("IN PROGRESS","PROBÍHAJÍCÍ SOUTĚŽ"),
       ...d.projects.filter(p=>p.id==="tour-de-app").map(p=>[
         p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.limit[l],...p.links.map(a=>a.href)
@@ -42,12 +46,13 @@ https://tymtrampolin.cz/  •  team@tymtrampolin.cz
 
 ENGLISH
 
-All eight documents are A4 PDFs with selectable text, linked sources and QR codes for use on paper. Choose the files ending in -en for English and -cs for Czech.
+All ten documents are A4 PDFs with selectable text, linked sources and QR codes for use on paper. Choose the files ending in -en for English and -cs for Czech.
 
 • team-profile — one-page team overview and individual roles.
 • selected-projects — eight projects, one study per page.
 • achievements — two pages of results and sources.
 • solar-method — a short exercise with a separate answer key on page two.
+• forecast-note — a one-page retrospective comparison, prepared by Codex for this portfolio after the hackathon.
 • team-facts — plain-text summaries, credits and public links.
 • partner-onepager.pdf — the Czech team profile at its historical filename.
 
@@ -57,12 +62,13 @@ Logo.png is the supplied original. Logo-web.webp is its approved transparent web
 
 ČEŠTINA
 
-Všech osm dokumentů je ve formátu A4 s označitelným textem, odkazy a QR kódy pro práci s výtiskem. Soubory s koncovkou -cs jsou česky a -en anglicky.
+Všech deset dokumentů je ve formátu A4 s označitelným textem, odkazy a QR kódy pro práci s výtiskem. Soubory s koncovkou -cs jsou česky a -en anglicky.
 
 • team-profile — jednostránkový profil týmu s příspěvky členů.
 • selected-projects — osm projektů, každý na samostatné straně.
 • achievements — dvě strany výsledků a odkazů na doklady.
 • solar-method — krátký pracovní list, na druhé straně samostatné řešení.
+• forecast-note — jednostránkové zpětné srovnání, které pro portfolio po hackathonu připravil Codex.
 • team-facts — stručné údaje pro redakce, autorství a veřejné odkazy.
 • partner-onepager.pdf — český profil týmu pod původním názvem.
 

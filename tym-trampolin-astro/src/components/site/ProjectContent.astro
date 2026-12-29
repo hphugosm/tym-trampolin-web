@@ -156,6 +156,8 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       {(atlas||migration||p.id==="nokitchen") && <p><a href={pagePath(l,"academics")+"#reproduce"}>{cs?"Ověřit výpočty v tabulce nebo Pythonu":"Repeat the calculations in a spreadsheet or Python"} <Arrow size={16}/></a></p>}
       <h3>{cs?"Další krok":"Next step"}</h3>
       <p>{p.next[l]}</p>
+      {migration&&<p><a href={pagePath(l,"forecast")}>{cs?"Navazující rozbor 2023–2025":"Follow-up analysis, 2023–2025"} <Arrow size={16}/></a>{" "}
+        {cs?"Codex pro toto portfolio porovnal dvě jednoduchá pravidla. Všech 2 124 vstupních řádků souhlasí se zdrojovými sešity ČSÚ.":"For this portfolio, Codex compared two simple rules. All 2,124 input rows matched the original CZSO spreadsheets."}</p>}
     </div>
   </section>
   {atlas && <><ChargingRecords locale={l}/><AtlasHistory locale={l} /></>}

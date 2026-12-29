@@ -92,5 +92,10 @@ tfoot th,tfoot td {border-block:1px solid var(--ink);font-weight:630}
 .note a {text-decoration:underline;text-underline-offset:.2em;color:var(--blue)}
 @media(max-width:62rem){.breakdown{grid-template-columns:minmax(0,1fr);gap:1.7rem}}
 @media(max-width:30rem){table{font-size:.815rem;letter-spacing:-.04em}th,td {padding:.62em .2em}}
+@media(max-width:22rem){
+ table {justify-self:center;width:max-content;min-width:100%;max-width:calc(100% + 1rem)}
+ th,td {padding-inline:.14em}
+ th {hyphens:auto}
+}
 @media(forced-colors:active){.approval button[aria-pressed=true]{outline:3px double CanvasText;outline-offset:-4px}}
 </style>

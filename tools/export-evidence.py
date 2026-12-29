@@ -10,6 +10,8 @@ import json
 import subprocess
 import sys
 from collections import Counter, defaultdict
+
+import regional_forecast as forecasts
 from pathlib import Path
 from statistics import mean
 
@@ -166,6 +168,25 @@ def paired(base):
     print('Migration OK: 2,478 pairs, 354 complete seven-year series', dict(counts))
 
 
+def forecast(base):
+    assert command('git', '-C', base, 'rev-parse', 'HEAD') == MIGRATION
+    columns = ('code', 'name', 'year', 'incoming', 'outgoing')
+    observations = [{k: row[k] for k in columns} for row in read(base, 'data/radar-data.json')['records']
+                    if row['year'] in forecasts.YEARS]
+    write_table('migration-input.csv', sorted(observations, key=lambda x: (x['code'], x['year'])))
+    panel, names = forecasts.read_panel(TABLES)
+    with (base / 'hypoteza/data/kraj-rocni-reference.csv').open(encoding='utf-8') as file:
+        reference = {int(r['rok']): int(r['migracni_prirustek_kraj']) for r in csv.DictReader(file)}
+    assert all(reference[y] == panel[forecasts.REGION][y] for y in forecasts.YEARS)
+    results = list(forecasts.evaluate(panel))
+    with (TABLES / forecasts.OUTPUT).open('w', encoding='utf-8', newline='') as file:
+        forecasts.export(results, file)
+    # Net counts only. The two forecasting rules run on the site and in Python.
+    write_json('forecast.json', {code: dict(name=names[code], net=[panel[code][y] for y in forecasts.YEARS])
+                                 for code in sorted(panel)})
+    print('Forecast check:', len(observations), 'inputs,', len(results), 'paired outcomes')
+
+
 def kitchen(file):
     assert command('git', 'hash-object', file) == KITCHEN_FILE
     report = read(file.parent, file.name)
@@ -224,4 +245,5 @@ if __name__ == '__main__':
     solar(Path(sys.argv[1]))
     charging(Path(sys.argv[1]))
     paired(Path(sys.argv[2]))
+    forecast(Path(sys.argv[2]))
     kitchen(Path(sys.argv[3]))

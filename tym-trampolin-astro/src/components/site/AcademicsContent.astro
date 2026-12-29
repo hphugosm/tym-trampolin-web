@@ -13,6 +13,8 @@ const downloads=[
   {id:"team-profile", title:tr("Team Academic Profile","Akademický profil týmu")},
   {id:"selected-projects", title:tr("Selected Projects Portfolio","Portfolio vybraných projektů")},
   {id:"achievements", title:tr("Achievements & Evidence","Výsledky a doklady")},
+  {id:"forecast-note", title:tr("Migration research note","Studie migrace")},
+  {id:"solar-method", title:tr("Solar capacity worksheet","Pracovní list o fotovoltaice")},
 ];
 const examples = [
   ["energomapa",tr("Data engineering","Datové inženýrství"),tr("What would disappear if we kept just one row for each group of matching charging records?","Co by z mapy zmizelo, kdybychom opakované záznamy dobíjecích stanic sloučili?")],
@@ -48,6 +50,11 @@ const examples = [
       </div>
     </section>
   </header>
+  <a class="report" href={pagePath(l,"forecast")}>
+    <span class="mono">{cs?"Nový rozbor s AI · Migrace":"New analysis with AI · Migration"}</span>
+    <span>{cs?"Co změní jediný rok?":"How much can one year change?"}</span>
+    <Arrow size={32}/>
+  </a>
   <section id="results" aria-labelledby="r-heading">
     <div class="section-top">
       <h2 id="r-heading">{cs?"Ověřitelné výsledky":"Verified results"}</h2>
@@ -64,7 +71,7 @@ const examples = [
       <a class="text-link" href={pagePath(l,"projects")}>{cs?"Celé portfolio":"Full portfolio"} <Arrow dir="right" size={18}/></a>
       <section id="reproduce" aria-labelledby="rerun">
         <h3 id="rerun">{cs?"Ověřte si výpočty":"Check the calculations"}</h3>
-        <p>{cs?"V šesti tabulkách najdete podklady k fotovoltaice, dobíjení, migraci, ostrovní síti a NoKitchen. Pět výpočtů si zopakujete i bez internetu v tabulkovém procesoru nebo v Pythonu.":"Six tables cover solar capacity, charging stations, migration, island storage and NoKitchen. Repeat five calculations offline with a spreadsheet or the included Python script."}</p>
+        <p>{cs?"Osm tabulek pokrývá fotovoltaiku, dobíjení, dva rozbory migrace, ostrovní síť a NoKitchen. Šest výpočtů si zopakujete bez internetu v tabulkovém procesoru nebo v Pythonu.":"Eight tables cover solar capacity, charging stations, two migration studies, island storage and NoKitchen. Repeat six calculations offline in a spreadsheet or Python."}</p>
         <a class="text-link" href="/media/portfolio/reproduce.zip" download>{cs?"Data, návod a skript":"Data, guide and script"} · ZIP <Arrow dir="down" size={17}/></a>
         <small>{cs?"Návod v češtině i angličtině · Python 3.9+":"Instructions in English and Czech · Python 3.9+"}</small>
       </section>
@@ -94,7 +101,7 @@ const examples = [
     </div>
     <div>
       <p class="lede">{cs?"Hledáme někoho, kdo s námi navrhne nezávislý test klasifikátoru zpráv, zkontroluje srovnání migračních modelů nebo pomůže ověřit, co si čtenáři odnesou z krátkého kurzu.":"We welcome help designing an independent test of the message classifier, checking the comparison of migration forecasts or assessing what learners retain from a short course."}</p>
-      <p>{cs?"S podporou nadace bychom chtěli zopakovat srovnání migračních modelů na novějším období a zveřejnit spustitelný výpočet, zdrojová data s licencemi a tabulku chyb. Uvítáme i příležitost představit výsledky na studentském semináři.":"With a foundation’s support, we would like to repeat the migration comparison on more recent data and publish a runnable notebook, licensed data sources and an error table. We would also welcome a chance to present the findings at a student seminar."}</p>
+      <p>{cs?"S podporou nadace bychom chtěli předem určit pravidla pro příští předpověď, zveřejnit ji ještě před vydáním výsledků ČSÚ a pak otevřeně porovnat chyby. Uvítáme i příležitost představit postup na studentském semináři.":"With a foundation’s support we would like to set the rules for the next forecast in advance, publish it before the official figures arrive and then report the errors. We would welcome a chance to present the method at a student seminar."}</p>
       <div class="actions">
         <a class="button" href={`mailto:${contact.email}`}>{contact.email} <Arrow size={17}/></a>
         <a class="text-link" href={pagePath(l,"collaborate")+"#collab-mentor"}>{cs?"Navrhnout konzultaci":"Propose a review"} <Arrow size={17}/></a>
@@ -103,6 +110,11 @@ const examples = [
   </section>
 </div>
 <style>
+.report {display:flex;align-items:center;gap:1.55rem;padding:1.55rem 1.85rem;background:var(--wash);color:var(--blue);margin-bottom:3rem}
+.report span+span {font:560 clamp(1.45rem,2.38vw,2.6rem)/1.13 var(--display);letter-spacing:-.043em}
+.report :global(svg) {margin-left:auto}
+.report:hover {background:#dce4ff}
+@media (max-width:48rem){.report{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;padding:1.25rem}.report .mono{grid-column:span 2}}
 .page-intro {display:grid;grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,7.5rem)}
 h1 {font-size:clamp(3.2rem,7.65vw,8.5rem)}
 h1 .accent {display:inline-block;margin-top:.04em}

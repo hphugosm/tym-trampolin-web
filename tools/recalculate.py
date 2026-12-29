@@ -1,4 +1,4 @@
-"""Recompute five comparisons from the six accompanying CSVs, offline.
+"""Recompute six comparisons from the eight accompanying CSVs, offline.
 
 Python 3.9+. Run python3 recalculate.py or python3 recalculate.py --cs.
 Methods, provenance and limits are in README.md. Only standard modules are used.
@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean, median
 import sys
+
+import regional_forecast
 
 
 def rows(folder, name):
@@ -143,6 +145,17 @@ def report(folder, cs):
           local(f'{average:+.6f} / {middle:.6f} / {exclusions["567451"]:+.6f}'))
     print(t('Exclusions that reverse the sign', 'Kódy obcí, jejichž vynechání obrátí znaménko'),
           ', '.join(c for c, value in exclusions.items() if value * average < 0))
+
+    estimates = regional_forecast.run(folder)
+    print(t('Follow-up · MAE in people · previous / 3-year mean',
+            'Nový rozbor · průměrná absolutní chyba v osobách · minulý rok / průměr tří let'))
+    for year in regional_forecast.TARGETS:
+        left, right = regional_forecast.mae(estimates, [year])
+        print(year, local(f'{float(left):.6f} / {float(right):.6f}'))
+    for area in (False, True):
+        left, right = regional_forecast.mae(estimates, regional=area)
+        label = t('Region', 'Kraj') if area else t('Municipalities', 'Obce')
+        print(label, local(f'{float(left):.6f} / {float(right):.6f}'))
 
     outcomes, (final, raw) = island(folder)
     print(t('Reserve restoration · faster / same / slower', 'Obnova rezervy · rychleji / stejně / pomaleji'), show_counts(outcomes))

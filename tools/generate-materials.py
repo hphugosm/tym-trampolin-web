@@ -16,7 +16,7 @@ def pack():
         *(f"FONT-LICENSE-{name}.txt" for name in ("space-grotesk", "newsreader", "inter")),
     ]
     for language in ("cs", "en"):
-        files += [f"{name}-{language}.pdf" for name in ("team-profile", "selected-projects", "achievements", "solar-method")]
+        files += [f"{name}-{language}.pdf" for name in ("team-profile", "selected-projects", "achievements", "solar-method", "forecast-note")]
         files.append(f"team-facts-{language}.txt")
     for filename in files:
         assert (PRESS / filename).stat().st_size > 0, f"Missing material: {filename}"

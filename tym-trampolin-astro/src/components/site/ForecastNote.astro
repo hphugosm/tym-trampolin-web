@@ -1,0 +1,292 @@
+---
+import { type Locale, pagePath, projectPath } from "../../i18n/routes";
+import { sources } from "../../data/evidence";
+import { conclusion, municipal, region, panel, years, scores, numbers, regional, prediction, firstGap, laterGains } from "../../data/rolling-forecast";
+import ShareStudy from "./ShareStudy.astro";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const t=(en:string,cz:string)=>cs?cz:en;
+const {number,thirds,change,expression}=numbers(l);
+const labels=[t("Previous year","Minulý rok"),t("Three-year mean","Průměr tří let")];
+const all=conclusion(l,municipal);
+const regionScore=scores(region)!;
+const examples=Object.keys(panel).filter(c=>c!==regional).sort((a,b)=>panel[a].name.localeCompare(panel[b].name,"cs")||a.localeCompare(b));
+const initial=panel[regional];
+const example=prediction(initial.net,years[0]);
+const filenames="/media/portfolio/";
+const docs="/press/forecast-note-"+l+".pdf";
+---
+<article class="wrap research" data-locale={l}>
+  <a class="back" href={pagePath(l,"academics")}><Arrow dir="left" size={18}/>{t("Academic profile","Akademický profil")}</a>
+  <div class="opening">
+    <header>
+      <p class="eyebrow">{t("Migration study","Studie migrace")} · 29. 12. 2026</p>
+      <h1>{t("How much can","Co změní")} <em class="accent">{t("one year","jediný rok")}</em>{t(" change?","?")}</h1>
+      <p class="lede">{t("Using last year’s value produced less error in 2024 and 2025. Over all three years, the three-year mean won. What happened in 2023?",
+        "Loňská hodnota dala v letech 2024 a 2025 přesnější předpověď. Za celé tři roky ale vyšel lépe tříletý průměr. Co se stalo v roce 2023?")}</p>
+      <p>{t("We compared two ways to predict net migration in 354 municipalities of the Ústí nad Labem Region in Czechia. For each place, we subtract departures from arrivals and predict next year’s balance.",
+        "Ve 354 obcích Ústeckého kraje jsme porovnali dva způsoby předpovědi migračního salda. V každé obci odečteme od počtu přistěhovalých počet vystěhovalých a odhadneme saldo na příští rok.")}</p>
+      <div class="actions">
+        <a class="button" href="#trace">{t("Trace one forecast","Rozebrat předpověď")}<Arrow dir="down" size={18}/></a>
+        <a class="text-link" href={docs} download>{t("One-page brief","Shrnutí na A4")} · PDF <Arrow dir="down" size={16}/></a>
+      </div>
+      <p class="origin">{t("Codex prepared this analysis and its code for the portfolio using data from","Rozbor a kód pro toto portfolio připravil Codex nad daty projektu")} <a href={projectPath(l,"tt-decin")}>TT-Decin</a>{t(" after the hackathon.", " po skončení hackathonu.")}</p>
+    </header>
+    <section class="plot" id="compare" aria-labelledby="plot-title">
+      <h2 id="plot-title">{t("Error per municipality","Chyba na obec")}</h2>
+      <p>{t("Mean absolute error in people. Shorter bars are better.","Průměrná absolutní chyba v osobách. Kratší sloupec znamená menší chybu.")}</p>
+      <ul class="legend">{labels.map((label,i)=><li><i class:list={{last:!i}}/>{label}</li>)}</ul>
+      <div class="bars">
+        <div class="axis" aria-hidden="true">{Array.from({length:6},(_,i)=><span>{10*i}</span>)}</div>
+        {municipal.map(row=><div class="pair" data-year={row.year}>
+          <b>{row.year}<span class="sr-only" data-excluded hidden>{t(" (excluded)"," (nezapočítáno)")}</span></b>
+          <div class="lines">
+            {[scores([row])!.last,scores([row])!.average].map((v,i)=><div class="bar">
+              <span class="sr-only">{labels[i]}</span>
+              <span class="extent"><i class:list={{last:!i}} style={`width:${2*v}%`}/></span>
+              <span class="value">{number(v)}</span>
+            </div>)}
+          </div>
+        </div>)}
+      </div>
+      <fieldset hidden>
+        <legend>{t("Which years should count?","Které roky započítat?")}</legend>
+        {years.map(y=><label><input type="checkbox" checked value={y}/>{y}</label>)}
+      </fieldset>
+      <div class="scores" role="status" aria-atomic="true">
+        <p><span data-sample>{all.sample}</span><span data-period> · {years.join(", ")}</span></p>
+        <div>
+          <p>{labels[0]}<strong data-last>{all.last}</strong></p>
+          <p>{labels[1]}<strong data-average>{all.average}</strong></p>
+        </div>
+        <p data-result>{all.result}</p>
+      </div>
+      <ShareStudy locale={l}/>
+    </section>
+  </div>
+  <p class="conclusion">{t(`In 2023 the previous-year rule lost by ${number(firstGap)} people per municipality. Its next two wins added up to just ${number(laterGains)}. All three years have equal weight.`,
+    `V roce 2023 loňská hodnota zaostala o ${number(firstGap)} osoby na obec. V dalších dvou letech získala v součtu náskok jen ${number(laterGains)} osoby. Všechny roky mají stejnou váhu.`)}</p>
+  <section id="trace" aria-labelledby="trace-title">
+    <div class="pre">
+      <div>
+        <p class="eyebrow">{t("The three-year window","Tříleté okno")}</p>
+        <h2 id="trace-title">{t("Where does 2022 go?","Kam se promítá rok 2022?")}</h2>
+      </div>
+      <div class="prose">
+        <p>{t("The regional balance rose from +1,201 in 2021 to +16,061 in 2022. The previous-year rule carries that large number straight into 2023. A three-year mean spreads its influence over three forecasts.",
+          "Saldo kraje se změnilo z +1 201 osob v roce 2021 na +16 061 v roce 2022. První pravidlo přenese vysokou hodnotu beze změny do roku 2023. Do tříletého průměru se promítne ještě ve dvou dalších předpovědích.")}</p>
+        <p>{t("For a regional forecast we add the municipal balances first. An overestimate in one town can cancel out an underestimate in another.","Pro kraj nejprve sečteme salda obcí. Chyby v opačném směru se tak mohou navzájem vyrušit.")}</p>
+      </div>
+    </div>
+    <div class="walk">
+      <div class="controls" hidden>
+        <label for="forecast-place">{t("Region or municipality","Kraj nebo obec")}
+          <select id="forecast-place">
+            <option value={regional}>{t("Region · 354 municipalities","Kraj · 354 obcí")}</option>
+            {examples.map(id=><option value={id}>{panel[id].name} · {id}</option>)}
+          </select>
+        </label>
+        <fieldset>
+          <legend>{t("Year to predict","Předpovídaný rok")}</legend>
+          {years.map((y,i)=><label><input name="forecast-year" type="radio" value={y} checked={i===0}/>{y}</label>)}
+        </fieldset>
+      </div>
+      <div class="readout" role="status" aria-atomic="true">
+        <h3 data-place>{initial.name} · 2023</h3>
+        <p>{t("Net migration in people","Saldo stěhování v osobách")}</p>
+        <ol class="window">
+          {initial.net.map((v,i)=><li class:list={{used:i<3,target:i===3}}>
+            <span>{2020+i}</span><b>{change(v)}</b>
+            <small>{i<3?t("Input","Vstup"):i===3?t("Observed","Skutečnost"):t("Later","Později")}</small>
+          </li>)}
+        </ol>
+        <div class="calculation">
+          <div>
+            <h4>{labels[0]}</h4>
+            <p data-formula>{thirds(example.previous)}</p>
+            <span>{t("Absolute error","Absolutní chyba")}<b data-error>{thirds(example.aePrevious)}</b></span>
+          </div>
+          <div>
+            <h4>{labels[1]}</h4>
+            <p data-formula>({expression(example.past)}) ÷ 3 = {thirds(example.mean)}</p>
+            <span>{t("Absolute error","Absolutní chyba")}<b data-error>{thirds(example.aeMean)}</b></span>
+          </div>
+        </div>
+      </div>
+      <p class="note">{t("Count only observations before the chosen year. We round for display after measuring the error.","Počítáme jen z hodnot před vybraným rokem. Zaokrouhlujeme až po výpočtu chyby pro zobrazení na stránce.")}</p>
+    </div>
+    <ShareStudy locale={l}/>
+    <details>
+      <summary>{t("All three regional forecasts","Všechny tři krajské předpovědi")}</summary>
+      <table>
+        <caption>{t("Net migration, Ústí nad Labem Region · people","Saldo stěhování, Ústecký kraj · osoby")}</caption>
+        <thead><tr>{[t("Year","Rok"),t("Observed","Skutečnost"),...labels].map(h=><th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          {years.map(y=>{
+            const r=prediction(initial.net,y);
+            return <tr>
+              <th scope="row">{y}</th>
+              {[r.actual,r.previous,r.mean].map(v=><td>{thirds(v)}</td>)}
+            </tr>
+          })}
+        </tbody>
+      </table>
+      <p>{t(`Across three regional forecasts, the previous-year rule has a mean absolute error of ${number(regionScore.last)} people. The three-year mean gives ${number(regionScore.average)}.`,
+        `U tří krajských předpovědí vychází průměrná absolutní chyba ${number(regionScore.last)} osoby pro loňskou hodnotu a ${number(regionScore.average)} osoby pro tříletý průměr.`)}</p>
+    </details>
+  </section>
+  <section class="method split" id="method" aria-labelledby="method-title">
+    <div>
+      <p class="eyebrow">{t("Methods and limits","Postup a omezení")}</p>
+      <h2 id="method-title">{t("How to read this test","Jak test číst")}</h2>
+    </div>
+    <div class="prose">
+      <p>{t("For each year, both rules make a one-year forecast using only earlier observations. To predict 2024 we can use the observed value for 2023. We compare forecasts against the latest published series used here. Data available at the time might have differed.",
+        "V každém roce používají obě pravidla jen dřívější pozorování. Pro odhad roku 2024 už tedy známe skutečnou hodnotu za rok 2023. Test jsme provedli zpětně nad jedním vydáním dat. Dobová čísla se mohla lišit.")}</p>
+      <p>{t("Each municipality-year has equal weight. We average the absolute distances between forecasts and observations. A large miss can outweigh two smaller wins. Only three years were tested, and nearby towns and successive years can move together.",
+        "Každá dvojice obec a rok má stejnou váhu. Počítáme průměr absolutních rozdílů předpovědi a skutečnosti. Jedna velká chyba může převážit dvě menší výhody. Máme jen tři roky a vývoj blízkých obcí i sousedních let může souviset.")}</p>
+      <p>{t("From 2022 the ","Od roku 2022 ")}<a href={sources.csoMethods}>{t("Czech Statistical Office","ČSÚ")}</a>{t(" included people granted temporary protection with usual residence in Czechia. The totals alone cannot identify the cause of the spike or tell us which rule will work better in the future.",
+        " do statistiky zahrnuje i osoby s udělenou dočasnou ochranou s obvyklým pobytem v Česku. Součty samy o sobě neurčí příčinu skoku ani to, které pravidlo bude lepší v budoucnu.")}</p>
+      <p>{t("The ","V ")}<a href={projectPath(l,"tt-decin")+"#pairs"}>{t("earlier comparison","dřívějším srovnání")}</a>{t(" evaluated B2 and a model selector in 2015–2021. This test uses different years and two fixed rules. No models were retrained.",
+        " za roky 2015–2021 se hodnotil model B2 a postup vybírající z více modelů. Tento test používá jiné období a dvě pevná pravidla. Žádné modely jsme znovu netrénovali.")}</p>
+    </div>
+  </section>
+  <section class="download split" id="reproduce" aria-labelledby="files-title">
+    <div>
+      <p class="eyebrow">{t("Data and code","Data a kód")}</p>
+      <h2 id="files-title">{t("Repeat the test","Zopakujte si test")}</h2>
+      <a class="button" href={filenames+"reproduce.zip"} download>{t("Data and Python","Data a Python")} · ZIP <Arrow dir="down" size={18}/></a>
+    </div>
+    <div class="prose">
+      <p>{t("Extract the archive. Run the following in that folder with Python 3.9 or later. No internet connection or third-party packages are needed.",
+        "Rozbalte archiv. Ve složce spusťte tento příkaz s Pythonem 3.9 nebo novějším. Připojení k internetu ani další knihovny nepotřebujete.")}</p>
+      <pre><code>python3 regional_forecast.py &gt; results.csv</code></pre>
+      <p><a download href={filenames+"migration-input.csv"}>{t("2,124 input rows","2 124 vstupních řádků")} · CSV</a> &nbsp; <a download href={filenames+"migration-forecasts.csv"}>{t("1,065 forecast pairs","1 065 dvojic předpovědí")} · CSV</a></p>
+      <p>{t("We checked all 2,124 input rows from the ","Všech 2 124 řádků z ")}<a href={sources.municipalPanel}>{t("pinned atlas export","datového výstupu atlasu")}</a>{t(" against seven district spreadsheets in the "," jsme porovnali se sedmi okresními sešity ")}<a href={sources.csoData}>{t("CZSO database","databáze ČSÚ")}</a>{t(". Arrivals and departures matched in every row. The archive includes the spreadsheet links, file hashes and an optional checker.",
+        ". Počty přistěhovalých i vystěhovalých všude souhlasí. Archiv obsahuje odkazy na sešity, jejich kontrolní součty a skript k ověření.")}</p>
+      <p class="note">{t("Data derived from","Upravená data")} <a href={sources.csoTerms}>{t("CZSO","ČSÚ")}</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {t("2020–25 subset, net balances, forecasts and errors.","výběr za roky 2020–25, salda, předpovědi a chyby.")} <a href={sources.csoDefinitions}>{t("Definitions","Vysvětlivky")}</a></p>
+    </div>
+  </section>
+</article>
+<script>
+  import {mountForecast} from "../../scripts/forecast";
+  mountForecast();
+</script>
+<style>
+.research {--contrast:#c34416;--row-gap:clamp(2rem,4vw,4.2rem)}
+.back {display:flex;align-items:center;gap:.7rem;min-height:44px;font-weight:550;font-size:.95rem;margin:1.55rem 0 2.45rem;width:fit-content}
+.back:hover {color:var(--blue)}
+.opening,.pre {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:var(--row-gap)}
+h1 {font-size:clamp(3.55rem,6.85vw,7.85rem);line-height:1;letter-spacing:-.063em;margin:.32em 0;max-width:9.1em}
+h1 em {white-space:nowrap;line-height:.98}
+header .eyebrow {white-space:normal}
+header>p:not(.eyebrow,.lede,.origin) {font-size:clamp(1.05rem,1.27vw,1.4rem);max-width:34em;margin-top:1.2em}
+.lede {max-width:27em}
+.actions {margin-top:1.6rem}
+.origin {max-width:36em;color:var(--muted);font-size:.92rem;margin-top:1.1rem}
+.plot {background:#fff;border:1px solid var(--ink);padding:clamp(1.4rem,2.7vw,3rem);font-variant-numeric:tabular-nums}
+.plot h2 {font-size:clamp(1.95rem,2.85vw,3.55rem);margin-bottom:.45em}
+.plot>p {font-size:1rem;color:#41434c}
+.legend {padding:0;display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;margin:1.25rem 0;font-size:.92rem;font-weight:530;list-style:none}
+.legend li {display:flex;gap:.47rem;align-items:center}
+i {display:block;background:repeating-linear-gradient(130deg,var(--contrast) 0 3px,#ffd9c9 3px 4.5px);height:100%;border:1px solid var(--contrast)}
+i.last {background:var(--blue);border-color:var(--blue)}
+.legend i {width:1.2rem;height:.85rem}
+.bars {margin:1rem 0 1.5rem;--left:4.15rem;--right:3.8rem}
+.axis {display:flex;justify-content:space-between;margin:0 var(--right) .35rem var(--left);color:var(--muted);font:500 .78rem var(--mono)}
+.axis span {width:0;display:grid;justify-content:center}
+.pair {display:grid;grid-template-columns:3.3rem minmax(0,1fr);align-items:center;gap:.85rem;border-top:1px solid var(--line);padding:.9rem 0}
+.pair:last-child {border-bottom:1px solid var(--line)}
+.pair b {font:600 clamp(1.05rem,1.4vw,1.48rem) var(--display);letter-spacing:-.04em}
+.lines {display:grid;gap:.4rem}
+.bar {display:grid;grid-template-columns:minmax(0,1fr) 3.8rem;align-items:center;text-align:right;font-size:.98rem;font-weight:580;line-height:1.08}
+.extent {height:1.04rem;background:linear-gradient(to right,#dbdde3 1px,transparent 1px) left top/20% 100%}
+.excluded i {background:transparent;border-color:var(--muted);border-style:dashed}
+.excluded b {text-decoration:line-through;color:var(--muted)}
+fieldset {min-width:0;display:flex;flex-wrap:wrap;gap:.1rem 1.1rem}
+legend,.controls>label {display:block;font-weight:590;font-size:1.05rem;letter-spacing:-.025em;padding:0;line-height:1.3}
+fieldset label {display:flex;gap:.5rem;align-items:center;cursor:pointer;min-height:44px}
+input {height:1.25rem;width:1.25rem;accent-color:var(--blue)}
+.scores {background:var(--wash);padding:1.2rem 1.4rem;color:var(--blue);margin-top:.65rem}
+.scores>p:first-child {font-size:.9rem;font-weight:530}
+.scores>div {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.5rem 0}
+.scores>div p {font-size:.97rem;font-weight:540;display:flex;flex-direction:column;justify-content:space-between}
+.scores strong {display:block;font:560 clamp(2.1rem,3.3vw,3.9rem)/1.08 var(--display);letter-spacing:-.055em}
+.scores p:last-child {font-weight:550}
+.conclusion {font:500 clamp(1.7rem,2.95vw,3.55rem)/1.14 var(--display);letter-spacing:-.045em;max-width:31em;color:var(--blue);margin-top:clamp(2rem,4vw,4rem)}
+#trace,.method,.download {margin-block:var(--space);border-top:1px solid var(--ink);padding-top:2.5rem}
+.pre {align-items:start}
+.eyebrow+h2 {margin-top:.5em;max-width:10em}
+.walk {margin-top:var(--row-gap);background:var(--wash);padding:clamp(1.3rem,3.35vw,4rem)}
+.controls {display:flex;align-items:end;flex-wrap:wrap;gap:1.5rem var(--row-gap);margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid #aeb9d9}
+.controls>label {min-width:0;width:min(100%,25rem)}
+select {display:block;max-width:100%;width:100%;min-height:48px;color:var(--ink);font:500 1rem var(--body);padding:.72rem .8rem;margin-top:.7rem;border:1px solid var(--ink);background:white}
+.controls legend {margin-bottom:.7rem}
+.readout h3 {font-size:clamp(1.85rem,3.3vw,3.8rem)}
+.readout>p {margin-top:.6rem;font-size:1rem;color:#393d47}
+.window {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;margin:1.45rem 0 2rem;padding:0;gap:.34rem}
+.window li {display:grid;gap:.4rem;text-align:center;padding:clamp(.65rem,1.25vw,1.55rem) .35rem;border:1px solid #909ab6;color:#535963;font-size:.95rem;align-items:start}
+.window b {font:550 clamp(1.35rem,2.7vw,3.2rem)/1.1 var(--display);letter-spacing:-.06em;align-self:end}
+.window .used {color:white;background:var(--blue);border-color:var(--blue)}
+.window .target {color:var(--ink);border-color:#b73c0f;background:#ffb297}
+.calculation {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--gap)}
+.calculation>div {display:flex;flex-direction:column}
+.calculation h4 {font-size:1.17rem;line-height:1.2;letter-spacing:-.04em}
+.calculation p {font-size:clamp(1.17rem,2.05vw,2.15rem);line-height:1.3;font-weight:530;color:var(--blue);letter-spacing:-.048em;margin:1rem 0;overflow-wrap:normal}
+.calculation span {display:flex;align-items:baseline;justify-content:space-between;gap:.25rem .4rem;flex-wrap:wrap;border-top:1px solid #909ab6;padding-top:.7rem;margin-top:auto}
+.calculation b {font:570 clamp(1.6rem,2.4vw,2.6rem) var(--display);letter-spacing:-.04em}
+.walk>.note {margin-top:1.45rem}
+details {margin-top:1.3rem;border-block:1px solid var(--line)}
+summary {padding:.95em 0;cursor:pointer;color:var(--blue);font:560 clamp(1.2rem,1.8vw,2rem)/1.25 var(--display);letter-spacing:-.035em}
+summary:hover {text-decoration:underline;text-underline-offset:.2em}
+table {border-collapse:collapse;width:100%;max-width:48rem;text-align:right;font-variant-numeric:tabular-nums}
+caption {text-align:left;color:var(--muted);padding-bottom:1rem}
+th,td {padding:.72rem .25rem;border-bottom:1px solid var(--line)}
+th:first-child {text-align:left}
+details p {margin-block:1.1rem 1.75rem;max-width:42rem}
+.download .button {margin-top:1.65rem}
+pre {padding:1em;background:var(--wash);white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;color:var(--blue)}
+@media(max-width:68rem){
+ .opening,.pre {grid-template-columns:minmax(0,1fr);gap:2.3rem}
+ header {max-width:51rem}
+ h1 {font-size:clamp(3.65rem,9vw,6.25rem);max-width:11em}
+ .plot {width:100%;max-width:47rem}
+ .eyebrow+h2 {max-width:16em}
+}
+@media (max-width:52rem){
+ .window {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .method,.download {grid-template-columns:minmax(0,1fr)}
+ .calculation {grid-template-columns:minmax(0,1fr)}
+ .calculation p {font-size:1.4rem}
+}
+@media(max-width:32rem){
+ .back {margin:1rem 0 1.5rem}
+ .opening {gap:1.5rem}
+ h1 {font-size:clamp(3rem,13.2vw,4.5rem)}
+ h1 em {white-space:normal}
+ .plot,.walk {padding:1.05rem;margin-inline:-.35rem;width:auto}
+ .bars {--left:3.15rem;--right:3.15rem}
+ .pair {grid-template-columns:2.7rem minmax(0,1fr);gap:.45rem}
+ .bar {grid-template-columns:minmax(0,1fr) 3.15rem;font-size:.88rem}
+ fieldset {gap:0 .72rem}
+ fieldset label {gap:.28rem;font-size:.95rem}
+ .legend {gap:.3rem .85rem;font-size:.84rem}
+ .scores {padding:.9rem .85rem}
+ .scores>div {gap:.5rem}
+ .scores>div p {font-size:.88rem}
+ .scores strong {font-size:1.85rem}
+ .controls {gap:1rem;padding-bottom:1rem;margin-bottom:1.25rem}
+ .window small {font-size:.78rem}
+ .window {margin:1.25rem 0;gap:.22rem}
+ .window b {font-size:clamp(1.15rem,5.55vw,1.72rem)}
+ table {table-layout:fixed;font-size:.85rem;line-height:1.26}
+ th,td {padding:.45rem .12rem;overflow-wrap:anywhere;hyphens:auto}
+ th:first-child {width:15%}
+}
+@media(forced-colors:active){
+ .last,.used {forced-color-adjust:none;background:CanvasText!important;color:Canvas!important}
+ .target {outline:2px solid Highlight}
+}
+</style>

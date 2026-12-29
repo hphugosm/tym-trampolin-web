@@ -22,7 +22,7 @@ export function getStaticPaths() {
   const page = (url: string, props: Props) => ({
     params: { path: url.replace(/^\/|\/$/g, "") }, props,
   });
-  const special = new Set<PageKey>(["home","academics","music","privacy","cookies","missing"]);
+  const special = new Set<PageKey>(["home","academics","forecast","music","privacy","cookies","missing"]);
   return locales.flatMap(locale => [
     ...(Object.keys(pagePaths) as PageKey[])
       .filter(key => !special.has(key))

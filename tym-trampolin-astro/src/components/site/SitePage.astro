@@ -4,7 +4,7 @@ import Navigation from "../Navigation.astro";
 import Footer from "../Footer.astro";
 import { blogAlternates, publishedBlogEntries, type BlogEntry } from "../../data/blog";
 import { pageCopy } from "../../data/site";
-import { members } from "../../data/evidence";
+import { members, sources } from "../../data/evidence";
 import { island } from "../../data/island";
 import { getStudy } from "../../data/portfolio";
 import { type Locale, type PageKey } from "../../i18n/routes";
@@ -23,8 +23,8 @@ const title = page === "home" ? "Tým Trampolín — We take leaps." :
   (blogEntry?.data.title ?? project?.title[locale] ?? member?.name ?? copy.title) + " — Tým Trampolín";
 const description = blogEntry?.data.description ?? project?.summary[locale] ?? member?.bio[locale] ?? copy.description;
 const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) : undefined;
-const imageId = projectId ?? (blogEntry?.data.presentation === "shake-study" ? "shake" :
-  ["academics","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
+const imageId = projectId ?? member?.id ?? (blogEntry?.data.presentation === "shake-study" ? "shake" :
+  ["academics","forecast","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
 const ogImage = `/media/og/${imageId}-${locale}.png`;
 const url = new URL(languagePaths?.[locale] ?? Astro.url.pathname, Astro.site).href;
 const creditedPeople = project?.people.map(name => ({ "@type":"Person", name }));
@@ -44,6 +44,11 @@ const schema = {
     author: { "@type":"Person", name:blogEntry.data.author },
     publisher: { "@type":"Organization", name:"Tým Trampolín", url:Astro.site?.href },
     keywords:blogEntry.data.tags, isBasedOn: blogEntry.data.magazine?.url,
+  } : page === "forecast" ? {
+    "@type":"Article", headline:copy.heading, mainEntityOfPage:url,
+    publisher:{"@type":"Organization",name:"Tým Trampolín",url:Astro.site?.href},
+    citation:[sources.csoData,sources.csoMethods,sources.municipalPanel],
+    about:"Ústecký kraj · 2023–2025",
   } : member ? {
     "@type":"ProfilePage", mainEntity:{ "@type":"Person", name: member.name, memberOf:{"@type":"Organization",name:"Tým Trampolín"} },
   } : { "@type":"WebPage", name:title }),

@@ -23,7 +23,7 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
   </button>
   <nav aria-label={navLabel} id="mobile-menu">
     <div data-desktop-nav>
-      {nav.map(([key, text]) => <a href={pagePath(locale, key)} aria-current={Astro.url.pathname === pagePath(locale, key) ? "page" : undefined} class:list={{active: key === active || (active === "olympiad" && key === "journey")}}>{text}</a>)}
+      {nav.map(([key, text]) => <a href={pagePath(locale, key)} aria-current={Astro.url.pathname === pagePath(locale, key) ? "page" : undefined} class:list={{active: key === active || (active === "olympiad" && key === "journey") || (active === "forecast" && key === "academics")}}>{text}</a>)}
     </div>
     <a class="contact-link" aria-current={active === "collaborate" ? "page" : undefined} href={pagePath(locale, "collaborate")}>
       {choose(locale, "Contact", "Kontakt")}<Arrow size={17} />

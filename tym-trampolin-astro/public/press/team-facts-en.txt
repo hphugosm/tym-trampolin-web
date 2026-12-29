@@ -110,6 +110,10 @@ Explore the story · https://santa.tymtrampolin.cz/
 Published build · https://github.com/hphugosm/santa
 Release notes · https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4
 
+FOLLOW-UP · DECEMBER 2026
+Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.
+https://tymtrampolin.cz/academics/migration-2023-2025/
+
 IN PROGRESS
 Tour de App · 2026/27 season
 We are building a web app in the qualifying round of a competition for secondary school teams.

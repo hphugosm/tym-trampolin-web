@@ -40,7 +40,10 @@ export async function renderCards({catalogue:d,render,tab,root}){
   const covers={
     default:["portfolio/responsive/island-880.webp","island"],yezam:["portfolio/yezam.webp"],
     "triple-t":["portfolio/triple-t.webp","plate"],"tour-de-app":["portfolio/tour-de-app.webp"],
-    energomapa:["portfolio/energy-print.webp"],clearmessage:["portfolio/letter-print.webp","letter"],
+    "hugo-kubicek":["team-coding.webp"],"daniel-vozenilek":["team-consultation.webp"],
+    "vojtech-cakrt":["dekovna-karticka-1.webp","plate"],
+    forecast:["portfolio/migration-print.svg","map"],
+    energomapa:["portfolio/solar-print.webp","map"],clearmessage:["portfolio/clear-example.webp","work"],
     democraticon:["team-trio.webp"],"tt-decin":["portfolio/migration-print.svg","map"],
     nokitchen:["portfolio/nokitchen.webp","work"],"silent-night":["portfolio/silent-night.webp","work"],
     "education-tools":["portfolio/school.webp","work"],"real-estate-video":["../banners/ai-videa-card.jpg"],
@@ -50,12 +53,14 @@ export async function renderCards({catalogue:d,render,tab,root}){
   for (const l of ["en","cs"]){
     const t=(en,cs)=>l==="en"?en:cs;
     const entries=[
-      ...["default","projects","academics","about","journey","blog","olympiad","collaborate","gallery","music","shake"].map(id=>({
+      ...["default","projects","academics","forecast","about","journey","blog","olympiad","collaborate","gallery","music","shake"].map(id=>({
         id,title:id==="default"?"We take<br><em>leaps.</em>":id==="shake"?t("Learning<br>with <em>AI</em>","Učení<br>s <em>AI</em>"):
         id==="academics"?t("Academic<br><em>profile</em>","Akademický<br><em>profil</em>"):
+        id==="forecast"?t("Migration<br><em>2023–25</em>","Migrace<br><em>2023–25</em>"):
         id==="olympiad"?t("Energy<br><em>Olympiad</em>","Energetická<br><em>olympiáda</em>"):escape(d.pageCopy[l][id].title),
-        caption:id==="shake"?"SHAKE  /  TT Blog":id==="olympiad"?t("National competition","Celostátní soutěž"):d.pageCopy[l].home.title,
+        caption:id==="forecast"?t("Research note","Datová studie"):id==="shake"?"SHAKE  /  TT Blog":id==="olympiad"?t("National competition","Celostátní soutěž"):d.pageCopy[l].home.title,
       })),
+      ...d.team.map(m=>({id:m.id,title:escape(m.name).replace(" ","<br>"),caption:m.focus[l]})),
       ...d.projects.map(p=>({id:p.id,title:escape(p.title[l]),caption:p.status[l]})),
     ];
     for(const {id,title,caption} of entries){

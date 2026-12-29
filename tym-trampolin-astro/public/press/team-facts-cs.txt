@@ -110,6 +110,10 @@ Prozkoumat příběh · https://santa.tymtrampolin.cz/
 Publikovaná verze · https://github.com/hphugosm/santa
 Záznam vydání · https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4
 
+NAVAZUJÍCÍ ROZBOR · PROSINEC 2026
+Codex pro toto portfolio porovnal dvě jednoduché předpovědi migrace. Prosincový výpočet je oddělený od říjnové práce týmu.
+https://tymtrampolin.cz/cs/pro-instituce/migrace-2023-2025/
+
 PROBÍHAJÍCÍ SOUTĚŽ
 Tour de App · Ročník 2026/27
 V nominačním kole vývojářské soutěže pro středoškolské týmy připravujeme webovou aplikaci.

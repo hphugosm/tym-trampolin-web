@@ -1,8 +1,8 @@
-# Tým Trampolín • Five checks from six tables
+# Tým Trampolín • Six checks from eight tables
 
-**29 December 2026** · [Český návod](#pět-kontrol-ze-šesti-tabulek)
+**29 December 2026** · [Český návod](#šest-kontrol-z-osmi-tabulek)
 
-Unzip the folder. Open the CSVs as UTF-8, with a comma separator and a decimal point. Keep municipality codes as text. You can follow the recipes below in a spreadsheet. To repeat all five checks from a terminal, use Python 3.9 or later in the unzipped folder.
+Unzip the folder. Open the CSVs as UTF-8, with a comma separator and a decimal point. Keep municipality codes as text. You can follow the recipes below in a spreadsheet. To repeat all six checks from a terminal, use Python 3.9 or later in the unzipped folder.
 
 ```sh
 python3 recalculate.py
@@ -18,11 +18,19 @@ In `solar-population.csv` exclude the national total `CZ` before ranking regions
 
 In `charging-groups.csv` each row represents a flagged station record. Matching address, position, postcode, municipality and operator place two or more records in a group. The 314 rows belong to 149 groups. Compare `points` within each group. In 18 groups, the number varies. To simulate keeping only the first entry, filter to `row` **different from** `group_first_row`. Count these rows and sum `points`. That rule would remove 165 rows carrying 270 charging points. The atlas retains them all. The original workbook has no stable ID that could establish whether two rows refer to one device.
 
-### 02 • Forecast evaluation
+### 02a • Forecast evaluation
 
 Each line of `migration-errors.csv` pairs annual forecasts for one municipality. For each of `B2_net` and `selected_net` subtract `actual` and take the absolute value. Subtract the first error from the second. Group by `code` and average the seven differences within each group. Of the 354 places, 166 have a lower error with the selector, 20 tie within 0.00000001 people and 168 have a higher error. All groups have the same size, so the overall change is also the mean of the 354 averages.
 
 Filter out code 567451 and recalculate. The difference changes from −0.082272 to +0.151996 people. The observation remains in the main result. This exercise changes evaluation weights only. The years cover 2015–2021. The source forecasts use earlier data for each test year.
+
+### 02b • New follow-up, 2023–2025
+
+In `migration-input.csv` subtract departures (`outgoing`) from arrivals (`incoming`) within a municipality and year. For each of 2023, 2024 and 2025 predict net migration from either the previous year or the preceding three years’ mean. Use only earlier observations. Average the absolute differences from the observed counts. With 1,062 equally weighted municipality-years, the errors are 25.348399 and 19.921532 people. For 2024 and 2025 alone, they are 15.296610 and 21.022599. These are retrospective comparisons of two fixed rules, separate from the earlier model selector.
+
+To recreate `migration-forecasts.csv`, run `python3 regional_forecast.py > my-forecasts.csv`. There are 1,062 municipal and three regional comparisons. The regional series (`CZ042`) sums the 354 local net balances before taking errors. Never pool those three records with the municipal rows. The script uses exact fractions and rounds only when writing the table.
+
+Optional primary check: download the seven district spreadsheets to a separate folder using the URLs in `czso-workbooks.json`. Run `python3 check_workbooks.py PATH_TO_SEVEN_XLSX`. The checker reads only the pinned revisions. A mismatch after an update means the file needs review. No spreadsheets are needed for the six offline calculations.
 
 ### 03 • Island storage
 
@@ -32,9 +40,9 @@ In `island-cases.csv` subtract the F24 reserve restoration time from F24P for ea
 
 Filter both `kitchen-portions.csv` and `kitchen-changes.csv` to `packs=12` and `status=approved`. Sum weekly `after` by `strategy` in the first table, once for each household. Keeping the plan covers 309 servings. Replanning covers 310. In the second table, filter to `strategy=coverage` and `kind=removed`. H03 loses Friday dinner and H08 loses Saturday breakfast, three servings each. Entries marked `changed` can change the dish without changing the portion count. The eight households are fictional.
 
-# Pět kontrol ze šesti tabulek
+# Šest kontrol z osmi tabulek
 
-Rozbalte archiv. Tabulky CSV mají kódování UTF-8, oddělovačem je čárka a desetinným znaménkem tečka. Kódy obcí ponechte jako text. Níže uvedené postupy zvládnete v tabulkovém procesoru. Pro všech pět výpočtů najednou spusťte v rozbalené složce tento příkaz s Pythonem 3.9 nebo novějším.
+Rozbalte archiv. Tabulky CSV mají kódování UTF-8, oddělovačem je čárka a desetinným znaménkem tečka. Kódy obcí ponechte jako text. Níže uvedené postupy zvládnete v tabulkovém procesoru. Pro všech šest výpočtů najednou spusťte v rozbalené složce tento příkaz s Pythonem 3.9 nebo novějším.
 
 ```sh
 python3 recalculate.py --cs
@@ -50,11 +58,19 @@ Při řazení krajů vynechte v `solar-population.csv` celostátní součet `CZ`
 
 V `charging-groups.csv` je 314 záznamů stanic ve 149 skupinách se shodnou adresou, pozicí, PSČ, obcí a provozovatelem. Ve sloupci `points` porovnejte počty bodů uvnitř skupin. V 18 skupinách se liší. Kdybychom nechali vždy jen první záznam, o kolik údajů bychom přišli? Vyberte řádky, kde se `row` **liší** od `group_first_row`. Zjistěte jejich počet a součet ve sloupci `points`. Pravidlo by odstranilo 165 řádků s 270 dobíjecími body. Atlas všechny zachovává. Bez stálého identifikátoru nelze ze sešitu zjistit, zda dva řádky označují stejné zařízení.
 
-### 02 • Vyhodnocení předpovědí
+### 02a • Vyhodnocení předpovědí
 
 Každý řádek `migration-errors.csv` obsahuje dvě předpovědi pro jednu obec a rok. U sloupců `B2_net` a `selected_net` odečtěte `actual` a vezměte absolutní hodnotu. Od druhé chyby odečtěte první. Seskupte řádky podle `code` a pro každou obec vypočtěte průměr ze sedmi rozdílů. Výběr modelu má menší chybu ve 166 obcích a větší ve 168. Ve 20 obcích je shoda do 0,00000001 osoby. Všechny skupiny mají stejnou velikost, takže celkový rozdíl získáte i průměrem 354 obecních průměrů.
 
 Vynechte kód 567451 a výpočet zopakujte. Rozdíl se změní z −0,082272 na +0,151996 osoby. V hlavním výsledku obec zůstává. Zkoušíme pouze změnu vah při vyhodnocení. Test pokrývá roky 2015–2021. Předpovědi pro každý rok vycházejí z dřívějších dat.
+
+### 02b • Nový rozbor let 2023–2025
+
+V `migration-input.csv` odečtěte v každé obci a roce od počtu přistěhovalých (`incoming`) počet vystěhovalých (`outgoing`). Pro roky 2023, 2024 a 2025 předpovězte saldo pomocí loňské hodnoty nebo průměru předchozích tří let. Vždy použijte jen údaje z dřívějších let. Zprůměrujte absolutní rozdíly oproti skutečnosti. Při stejné váze všech 1 062 dvojic obec a rok vyjde chyba 25,348399 a 19,921532 osoby. Pro samotné roky 2024 a 2025 vyjde 15,296610 a 21,022599. Jde o zpětné srovnání dvou pevných pravidel, které stojí odděleně od staršího výběru modelů.
+
+Tabulku `migration-forecasts.csv` znovu vytvoříte příkazem `python3 regional_forecast.py > moje-predpovedi.csv`. Obsahuje 1 062 obecních a tři krajská srovnání. U kraje (`CZ042`) se nejprve sečtou salda 354 obcí a teprve poté se určuje chyba. Tyto tři řádky vyhodnoťte odděleně od obcí. Program počítá s přesnými zlomky a zaokrouhluje až při zápisu tabulky.
+
+Volitelná kontrola původních údajů: do zvláštní složky stáhněte sedm okresních sešitů podle odkazů v `czso-workbooks.json`. Spusťte `python3 check_workbooks.py CESTA_K_SESITUM`. Skript porovnává přesně určená vydání. Pokud se soubor změnil, je potřeba novou verzi prověřit. Pro šest výpočtů bez internetu sešity nepotřebujete.
 
 ### 03 • Akumulace na ostrově
 
@@ -69,6 +85,7 @@ V `kitchen-portions.csv` i `kitchen-changes.csv` vyberte `packs=12` a `status=ap
 - EnergoMapa Česka 0.6.1 • ERÚ. [Licensed capacity / Výkon](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json), [population / obyvatelstvo](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json), [source notes / poznámky ke zdrojům](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-permissions.md).
 - Ministry of Industry and Trade / MPO • 30. 9. 2026. EnergoMapa Česka 0.6.1 • [Methods / Metodika](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/charging-methodology.md), [record groups / skupiny záznamů](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/charging-validation.json), [point counts / počty bodů](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/points/charging_stations.json).
 - Migration / Migrace • Derived from [Czech Statistical Office municipal records / údaje ČSÚ za obce](https://csu.gov.cz/databaze-demografickych-udaju-za-obce-cr) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via [TT-Decin](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/data/radar-provenance.md). Paired forecasts and calculated errors / Upravená data, spárované předpovědi a dopočtené chyby. [B2](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/results/migration_2022/backtest_predictions.csv) • [Selector / Výběr](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/results/migration_2022/selector_backtest_with_balance.csv).
+- Follow-up / Nový rozbor • Derived from CZSO / Upravená data ČSÚ, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Annual counts / Roční počty](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/data/radar-data.json) · [Definition changed in 2022 / Změna definice v roce 2022](https://csu.gov.cz/pohyb-obyvatelstva-metodika). 2020–25 subset, paired forecasts and errors / Výběr 2020–25, dopočtené předpovědi a chyby. AI-assisted portfolio analysis, 29 Dec 2026 / Rozbor s pomocí AI pro portfolio, 29. 12. 2026.
 - [Energy Olympiad calculator / Kalkulačka pro finále Energetické olympiády](https://github.com/hphugosm/eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d) • 13. 11. 2026.
 - [NoKitchen • Decision records / Záznamy rozhodnutí 1.4.1](https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json) • 23.–29. 11. 2026.
 
