@@ -62,7 +62,7 @@ const base = import.meta.env.BASE_URL;
       </a>
       <nav class="flex flex-col gap-0.5 mt-2">
         {MODULES.map((m) => (
-          <a href={m.href} data-mod={m.id} class:list={['dash-navlink', active === m.id && 'active']} style={`--na:${ACCENT_VAR[m.accent]};`}>
+          <a href={m.href} data-mod={m.id} aria-current={active === m.id ? "page" : undefined} class:list={['dash-navlink', active === m.id && 'active']} style={`--na:${ACCENT_VAR[m.accent]};`}>
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d={m.icon} stroke-linecap="round" stroke-linejoin="round" /></svg>
             {m.label}
           </a>
@@ -167,6 +167,12 @@ const base = import.meta.env.BASE_URL;
       }, { signal });
       el('dash-refresh')?.addEventListener('click', () => check(signal, undefined, true), { signal });
       const sidebar = el('dash-sidebar');
+      for (const link of sidebar?.querySelectorAll<HTMLElement>('[data-mod]') ?? []) {
+        const active = link.dataset.mod === document.body.dataset.admin;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
       const menu = el('dash-menu');
       const toggleMenu = (open: boolean) => {
         sidebar?.classList.toggle('open', open);

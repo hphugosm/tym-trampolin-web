@@ -783,6 +783,60 @@ async function clocks(locale){
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 }
 
+async function researchLog(locale) {
+  const page=await opened(390);
+  const home=paths.journal[locale];
+  const index=await readJSON(join(dist,"research/index.json"));
+  const edition=Object.keys(index).at(-1);
+  const record=await readJSON(join(dist,"research",edition,"record.json"));
+  await goto(page,paths.academics[locale]);
+  await page.locator('header .actions a[href="'+home+'"]').click();
+  await visible(page,'[data-journal="'+edition+'"]');
+  assert.equal(await page.locator("#checks details").count(),record.checks.length);
+  assert.equal(await page.locator("#contributions details").count(),record.entries.length);
+  await page.locator('.brief a[href="#check-municipal-errors"]').click();
+  await visible(page,"#check-municipal-errors[open] .detail");
+  await page.locator('#check-municipal-errors a[href="#work-tt-decin"]').click();
+  await visible(page,"#work-tt-decin[open] .detail");
+  await goto(page,paths.projects[locale]+"clearmessage/");
+  await page.locator('#credits a[href="'+home+'#work-clearmessage"]').click();
+  await visible(page,"#work-clearmessage[open]");
+  const credit=page.locator("#work-clearmessage");
+  const original=record.entries.find(r=>r.id==="clearmessage");
+  assert.ok((await credit.innerText()).includes(original.student[locale]));
+  assert.match(await credit.innerText(),/Codex/);
+  const summary=credit.locator("summary");
+  await summary.press("Space");
+  await visible(page,"#work-clearmessage:not([open])");
+  await summary.press("Enter");
+  await visible(page,"#work-clearmessage[open]");
+  await credit.locator('a[href="#check-sms"]').click();
+  await visible(page,"#check-sms[open]");
+  assert.ok((await page.locator("#check-sms").innerText()).includes("74"));
+  await page.locator("article details").evaluateAll(rows=>rows.forEach(row=>row.open=true));
+  for (const width of [320,390,820,1440]) {
+    await page.setViewportSize(viewport(width));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"log width "+width);
+  }
+  await scan(page,"Open research log · "+locale);
+  const current="/research/"+edition+"/";
+  for (const file of ["record.json","checks.zip"]) {
+    const download=page.waitForEvent("download");
+    await page.locator('#editions a[href="'+current+file+'"]').click();
+    const saved=await download;
+    const bytes=await readFile(await saved.path());
+    assert(bytes.equals(await readFile(join(dist,current,file))));
+    await saved.delete();
+  }
+  const offline=await opened(320,{javaScriptEnabled:false});
+  await goto(offline,home);
+  await offline.locator("#work-yezam summary").click();
+  await visible(offline,"#work-yezam[open] .detail");
+  await offline.locator("#check-sms summary").press("Enter");
+  await visible(offline,"#check-sms[open] .detail");
+  assert.equal(await offline.locator('#editions a[download]').count(),2*Object.keys(index).length);
+}
+
 async function forecasts(locale) {
   const p=await opened(locale==="cs"?320:820,{hasTouch:true});
   const site=paths.forecast;
@@ -1383,6 +1437,8 @@ async function privateAdmin(){
     window.fetch=async (input,init)=>{
       const url=new URL(input instanceof Request?input.url:input,location.href);
       if(url.origin===location.origin) return request(input,init);
+      if (url.pathname==="/functions/v1/tt-finance" && init.headers["x-admin-token"]==="offline-fixture" &&
+          JSON.parse(init.body).action==="list") return Response.json({transactions:[]});
       const accepted=url.pathname==="/functions/v1/tt-admin" &&
         init.headers["x-admin-token"]==="offline-fixture" && init.cache==="no-store" &&
         init.redirect==="error" && init.credentials==="omit" && init.referrerPolicy==="no-referrer";
@@ -1419,6 +1475,19 @@ async function privateAdmin(){
   await p.locator('[data-mod="web"]').click();
   await p.waitForFunction(()=>document.querySelector("#subs-emails")?.value==="sample@example.invalid");
   await checkStorage();
+  assert.deepEqual(await p.evaluate(()=>window.testCounts),[403,200]);
+  // Visit the AI and Svelte-backed finance views under the original CSP.
+  await p.locator('[data-mod="ai"]').click();
+  await visible(p,'[data-mod="ai"].active[aria-current=page]');
+  await p.waitForFunction(()=>document.querySelector('[data-fill="aicost"]')?.textContent.includes("Zatím"));
+  assert.equal(await p.locator('[data-mod][aria-current]').count(),1);
+  await p.locator('[data-mod="finance"]').click();
+  await visible(p,'[data-mod="finance"].active[aria-current=page]');
+  await visible(p,".fin-toolbar");
+  await p.locator("#dash-gate").waitFor({state:"hidden"});
+  await checkStorage();
+  await p.locator('[data-mod="web"]').click();
+  await p.waitForFunction(()=>document.querySelector("#subs-emails")?.value==="sample@example.invalid");
   assert.deepEqual(await p.evaluate(()=>window.testCounts),[403,200]);
   await p.evaluate(()=>window.testStatus=401);
   await p.locator("#dash-refresh").click();
@@ -1554,6 +1623,7 @@ try{
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
     await test("Flight arrivals, changing UTC dates and IANA editions · "+lang,()=>clocks(lang));
+    await test("Research log, source credits, offline access and downloads · "+lang,()=>researchLog(lang));
     await test("Forecast note, year subsets and municipal calculations · "+lang,()=>forecasts(lang));
     await test("Book club lesson, 12 plans and private notes · "+lang,()=>participation(lang));
     await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
