@@ -30,7 +30,7 @@ In `migration-input.csv` subtract departures (`outgoing`) from arrivals (`incomi
 
 To recreate `migration-forecasts.csv`, run `python3 regional_forecast.py > my-forecasts.csv`. There are 1,062 municipal and three regional comparisons. The regional series (`CZ042`) sums the 354 local net balances before taking errors. Never pool those three records with the municipal rows. The script uses exact fractions and rounds only when writing the table.
 
-For an optional check against the primary sources, download the seven district spreadsheets to a separate folder using the URLs in `czso-workbooks.json`. Run `python3 check_workbooks.py PATH_TO_SEVEN_XLSX`. The checker reads only the pinned revisions. A mismatch after an update means the file needs review. No spreadsheets are needed for the seven offline calculations.
+For an optional check against the primary sources, download the seven district spreadsheets to a separate folder using the URLs in `czso-workbooks.json`. Run `python3 check_workbooks.py PATH_TO_SEVEN_XLSX`. The checker reads only the pinned revisions. A mismatch after an update means the file needs review. No spreadsheets are needed for the eight offline calculations.
 
 ### 03 • Island storage
 
@@ -84,7 +84,7 @@ V `migration-input.csv` odečtěte v každé obci a roce od počtu přistěhoval
 
 Tabulku `migration-forecasts.csv` znovu vytvoříte příkazem `python3 regional_forecast.py > moje-predpovedi.csv`. Obsahuje 1 062 obecních a tři krajská srovnání. U kraje (`CZ042`) se nejprve sečtou salda 354 obcí a teprve poté se určuje chyba. Tyto tři řádky vyhodnoťte odděleně od obcí. Program počítá s přesnými zlomky a zaokrouhluje až při zápisu tabulky.
 
-Pro volitelnou kontrolu původních údajů stáhněte do zvláštní složky sedm okresních sešitů podle odkazů v `czso-workbooks.json`. Spusťte `python3 check_workbooks.py CESTA_K_SESITUM`. Skript porovnává přesně určená vydání. Pokud se soubor změnil, je potřeba novou verzi prověřit. Pro sedm výpočtů bez internetu sešity nepotřebujete.
+Pro volitelnou kontrolu původních údajů stáhněte do zvláštní složky sedm okresních sešitů podle odkazů v `czso-workbooks.json`. Spusťte `python3 check_workbooks.py CESTA_K_SESITUM`. Skript porovnává přesně určená vydání. Pokud se soubor změnil, je potřeba novou verzi prověřit. Pro osm výpočtů bez internetu sešity nepotřebujete.
 
 ### 03 • Akumulace na ostrově
 

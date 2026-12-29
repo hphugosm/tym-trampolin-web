@@ -39,7 +39,7 @@ https://www.energeticka-gramotnost.cz/olympiada
 https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě
 https://hphugosm.github.io/eon-kalkulacka-2026/
 
-EIGHT STUDIES AND THEIR SOURCES
+SELECTED STUDIES AND THEIR SOURCES
 EnergoMapa Česka · 27 Oct – 7 Nov 2026
 A Czech energy atlas that puts solar potential, installed power and public charging on the same map.
 Hugo published the data pipeline, browser application and methodology. The public history predates the Energy Olympiad final. At the final the team worked on a separate island model.
@@ -49,6 +49,8 @@ https://tymtrampolin.cz/projects/energomapa/
 Open the atlas (Czech) · https://hphugosm.github.io/energomapa-cr/
 Source code · https://github.com/hphugosm/energomapa-cr
 Solar data · ERÚ · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json
+Territories and population · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json
+Data model · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-model.md
 
 YEZAM · November 2026
 A music recognition lab that lets you follow a sound from a wave to a match, and see why a quieter recording can win.
@@ -68,6 +70,7 @@ https://tymtrampolin.cz/projects/clearmessage/
 Play the recorded demo · https://hphugosm.github.io/clearmessage-evohacks/
 Source code · https://github.com/hphugosm/clearmessage-evohacks
 Devpost · 2nd place · https://devpost.com/software/clearmessage-ai-phishing-detection
+Model and evaluation · https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/MODEL_CARD.md
 
 DemocraTICon · Jan – Apr 2026
 A seven-lesson course about pluralism, told through a disagreement in a flower club. Third in the national final in Olomouc.
@@ -77,12 +80,13 @@ The jury ranked the competition entries. That result tells us little about what 
 https://tymtrampolin.cz/projects/democraticon/
 Course outline (Czech) · https://elbot.cz/course/view.php?id=156
 Official 2026 results · https://www.democraticon.org/minule-rocniky/2026
-Prague standings · PDF · https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
+Team roster · SHAKE · https://www.gymnazium-amazon.cz/files/casopis-shake-3-cislo-2025-2026.pdf#page=3
+Building the first site · LookUp #7, 14:02 (Czech) · https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=842s
 
 Triple T · December 2026
 A visual instrument built in Rust. An editor, a live preview and a projection window share one description of the scene.
 Triple T is a Tým Trampolín experiment. The local development history credits Hugo Kubíček with the studio revisions. Development and scene editing involved Codex and tools connected through MCP. The studio source and test logs are unpublished. The silent visual study is original to this portfolio.
-In one full 1920 × 1080 browser run on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.
+In one private 1920 × 1080 browser test on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.
 These are local measurements of the INTERCEPT test set. Gaps between browser draws do not establish dropped video frames. In a separate test, 12 pairs of native and reference images matched byte for byte. That checks the sampled images only. We have no measurements from a live venue.
 https://tymtrampolin.cz/projects/triple-t/
 wgpu · library and backends · https://wgpu.rs/
@@ -96,7 +100,8 @@ Counts cannot reveal individual routes between towns or isolate a cause for the 
 https://tymtrampolin.cz/projects/tt-decin/
 Open the map (Czech) · https://hphugosm.github.io/TT-Decin/mapa/
 Code and data · https://github.com/hphugosm/TT-Decin
-Cluster atlas · https://hphugosm.github.io/TT-Decin/klastry/
+Forecast results · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/RESULTS.md
+Method and limitations · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/METHODOLOGY.md
 
 NoKitchen · November 2026
 A food-bank planner that checks whether families can store, open and cook the food they receive. Built around a simulated week.
@@ -107,6 +112,8 @@ https://tymtrampolin.cz/projects/nokitchen/
 Try the planner · https://hphugosm.github.io/nokitchen/
 Source code · https://github.com/hphugosm/nokitchen
 Decision records · JSON · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json
+Data model · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/data-model.md
+Verification · 1.4.1 · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/verification-1.4.1.md
 
 Operation: Silent Night · December 2026
 A fictional Christmas flight told through a 3D globe, a searchable itinerary and bilingual dispatches on one clock.
@@ -115,8 +122,10 @@ The 27-hour flight has 1,014 scheduled stops. The last 217 fall on 25 December i
 The route and counters belong to a work of fiction. The repository contains the distributed application, with no complete source build for independent reproduction.
 https://tymtrampolin.cz/projects/silent-night/
 Explore the story · https://santa.tymtrampolin.cz/
-Published build · https://github.com/hphugosm/santa
-Release notes · https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4
+Geodata and credits · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/THIRD-PARTY.txt
+Search index size · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/places/stats.json
+Flight plan · JS · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js
+IANA · 2026f · https://www.iana.org/time-zones/releases/2026f
 
 FOLLOW-UP · DECEMBER 2026
 Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.

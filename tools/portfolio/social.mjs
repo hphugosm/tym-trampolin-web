@@ -73,7 +73,7 @@ export async function renderCards({catalogue:d,render,tab,root}){
         <header><div class="lockup"><img src="/brand/tt-symbol.webp">Tým Trampolín</div><span>${t("Prague & Děčín, CZ","Praha a Děčín, CZ")} &nbsp; / &nbsp; 2026</span></header>
         <div class="opening"><div><div class="topic">${escape(caption)}</div><h1>${title}</h1></div>
         <div class="art ${cover?"":"field"}">${image}</div></div>
-        <footer><span>tymtrampolin.cz</span><span>${l.toUpperCase()} &nbsp; / &nbsp; ${id==="default"?t("Portfolio","Portfolio"): "We take leaps."}</span></footer>
+        <footer><span>tymtrampolin.cz</span>${id==="honza-smrz"?"<span>"+t("Robot illustration","Ilustrace robota")+"</span>":""}<span>${l.toUpperCase()} &nbsp; / &nbsp; ${id==="default"?t("Portfolio","Portfolio"): "We take leaps."}</span></footer>
       </div>`;
       await render(html,style,id,l);
       const size=await tab.evaluate(async()=>{

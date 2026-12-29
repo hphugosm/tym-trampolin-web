@@ -8,7 +8,8 @@
   "scripts": {
     "covers": "node covers.mjs",
     "materials": "node --experimental-strip-types render.mjs",
-    "test": "node verify-browser.mjs"
+    "test:content": "node --experimental-strip-types test-content.mjs",
+    "test": "npm run test:content && node verify-browser.mjs"
   },
   "devDependencies": {
     "@fontsource/inter": "6.0.1",

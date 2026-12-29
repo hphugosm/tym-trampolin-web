@@ -34,7 +34,10 @@ const schema = {
   url, inLanguage: locale, description,
   image: new URL(ogImage, Astro.site).href,
   ...(project ? {
-    "@type": "CreativeWork", name: project.title[locale],
+    "@type": "CreativeWork",
+    name: project.id === "tour-de-app"
+      ? (locale === "cs" ? "Naše rozpracovaná aplikace pro Tour de App 2026/27" : "Our application in progress for Tour de App 2026/27")
+      : project.title[locale],
     ...(project.attribution === "published" ? {publisher: creditedPeople} : {
       author: project.attribution === "team" ? { "@type":"Organization", name:"Tým Trampolín" } : creditedPeople,
     }),

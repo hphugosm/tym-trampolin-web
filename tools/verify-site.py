@@ -187,6 +187,7 @@ def check_public(page, pair, locale, article):
             assert [person['name'] for person in item['publisher']] == ['Hugo Kubíček']
             assert 'Honza Smrž' in text
         if path.endswith('/tour-de-app/'):
+            assert 'Tour de App 2026/27' in item['name'] and item['name'].startswith(('Our application', 'Naše rozpracovaná')), path
             assert [person['name'] for person in item['author']] == ['Hugo Kubíček', 'Daniel Voženílek']
         if path.endswith(('/clearmessage/', '/energomapa/', '/yezam/')):
             assert [author['name'] for author in item['author']] == ['Hugo Kubíček']

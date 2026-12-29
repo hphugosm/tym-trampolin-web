@@ -683,11 +683,11 @@ export const media = [
     date: "2026-04-20",
     title: {
       en: "AI-assisted coding at DemocraTICon",
-      cs: "AI asistované programování na DemocraTIConu",
+      cs: "Programování s AI na DemocraTIConu",
     },
     text: {
-      en: "Coverage of the competition final and its coding challenge, with an audio version.",
-      cs: "Článek o soutěžním finále a úloze s programováním, včetně audioverze.",
+      en: "A competition partner explains the coding challenge. The article covers the event and does not name our team.",
+      cs: "Partner soutěže vysvětluje úlohu s programováním. Článek popisuje finále obecně, náš tým v něm zmíněn není.",
     },
     href: "https://www.aifirst.cz/clanky/firmy-vahaji-mesice-stredoskolaci-vibe-coduji",
   },

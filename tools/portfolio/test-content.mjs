@@ -1,0 +1,48 @@
+// Editorial regressions use an isolated clone. None of the test data is written.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {books} from "./books.mjs";
+import {byId} from "./selection.mjs";
+import {timelineYears} from "../../tym-trampolin-astro/src/data/chronology.ts";
+
+const data=JSON.parse(execFileSync(process.execPath,[
+  "--experimental-strip-types",fileURLToPath(new URL("../export-materials.mjs",import.meta.url)),
+],{encoding:"utf8"}));
+
+for(const rows of [data.team,data.projects,data.results,...data.projects.map(p=>p.links)]) {
+  for (const row of rows) {
+    assert.ok(row.id);
+    assert.equal(byId(rows,row.id),row);
+  }
+}
+for(const member of data.team) for(const id of member.work) byId(data.projects,id);
+for(const project of data.projects) for (const field of ["title","summary","status","date","role","limit"]) {
+  for(const l of ["en","cs"]) assert.ok(project[field][l].trim(),project.id+": "+field+" "+l);
+}
+
+const update=structuredClone(data);
+update.team.reverse();
+update.results.reverse().unshift({...update.results[0],id:"fixture",date:"2027-01-01"});
+update.projects.reverse().unshift({...update.projects.at(-1),id:"fixture"});
+for(const p of update.projects.filter(p=>p.id!=="fixture")) {
+  p.links.reverse().unshift({id:"fixture",href:"https://example.invalid/",label:{en:"New",cs:"Nové"}});
+  p.method.unshift({en:"New",cs:"Nové"});
+}
+for(const l of ["en","cs"]) {
+  const prior=books(data,l);
+  const next=books(update,l);
+  assert.deepEqual(next.map(x=>x.file),prior.map(x=>x.file));
+  for (const [i,doc] of prior.entries()) {
+    assert.ok(doc.body.length>0 && !doc.body.includes("undefined"),doc.file);
+    assert.ok(next[i].body===doc.body,"Check role, result and source stability in "+doc.file+" "+l);
+  }
+}
+assert.throws(()=>byId([],"missing"),/Expected one/);
+assert.throws(()=>byId([{id:"a"},{id:"a"}],"a"),/Expected one/);
+const old={id:"milestone-03",month:"2026-05"};
+const later={id:"future",month:"2027-01"};
+const earlier={id:"earlier",month:"2026-02"};
+assert.deepEqual(timelineYears([old,later,earlier]),[["2027",[later]],["2026",[earlier,old]]]);
+assert.throws(()=>timelineYears([old,old]),/permanent link/);
+console.log("PASS bilingual print selections, changed order, additional studies, 2027 dates and stable identifiers.");

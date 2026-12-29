@@ -39,7 +39,7 @@ https://www.energeticka-gramotnost.cz/olympiada
 https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě
 https://hphugosm.github.io/eon-kalkulacka-2026/
 
-OSM STUDIÍ A JEJICH ZDROJE
+VYBRANÉ STUDIE A JEJICH ZDROJE
 EnergoMapa Česka · 27. 10. – 7. 11. 2026
 Energetický atlas Česka propojuje solární potenciál, instalovaný výkon a veřejné dobíjení na jedné mapě.
 Hugo zveřejnil datové zpracování, aplikaci i metodiku. Veřejná historie předchází finále Energetické olympiády. V něm tým pracoval na samostatném modelu ostrova.
@@ -49,6 +49,8 @@ https://tymtrampolin.cz/cs/projekty/energomapa/
 Otevřít celý atlas · https://hphugosm.github.io/energomapa-cr/
 Zdrojový kód · https://github.com/hphugosm/energomapa-cr
 Přiřazený výkon · ERÚ · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json
+Území a počty obyvatel · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json
+Datový model · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-model.md
 
 YEZAM · Listopad 2026
 Laboratoř rozpoznávání hudby ukazuje cestu od zvukové vlny ke shodě i to, proč někdy vyhraje tišší nahrávka.
@@ -68,6 +70,7 @@ https://tymtrampolin.cz/cs/projekty/clearmessage/
 Přehrát zaznamenané demo · https://hphugosm.github.io/clearmessage-evohacks/
 Zdrojový kód · https://github.com/hphugosm/clearmessage-evohacks
 Devpost · 2. místo · https://devpost.com/software/clearmessage-ai-phishing-detection
+Model a vyhodnocení · https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/MODEL_CARD.md
 
 DemocraTICon · Leden až duben 2026
 Sedm lekcí o pluralismu na příběhu neshody v květinovém klubu. Třetí místo v celostátním finále v Olomouci.
@@ -77,12 +80,13 @@ Porota hodnotila soutěžní práci. Z umístění nelze určit, co si lidé z k
 https://tymtrampolin.cz/cs/projekty/democraticon/
 Veřejný popis kurzu · https://elbot.cz/course/view.php?id=156
 Oficiální výsledky 2026 · https://www.democraticon.org/minule-rocniky/2026
-Pořadí v Praze · PDF · https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
+Složení týmu · SHAKE · https://www.gymnazium-amazon.cz/files/casopis-shake-3-cislo-2025-2026.pdf#page=3
+Tvorba prvního webu · LookUp č. 7, 14:02 · https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=842s
 
 Triple T · Prosinec 2026
 Vizuální nástroj v Rustu. Editor, živý náhled i projekční okno vycházejí z jednoho popisu scény.
 Triple T je experiment Týmu Trampolín. V místní historii vývoje je u verzí studia uveden Hugo Kubíček. Na vývoji a úpravách scén se podílel Codex a nástroje připojené přes MCP. Kód studia ani testovací protokoly nejsou veřejné. Tichá vizuální ukázka vznikla pro toto portfolio.
-Při jednom celém průchodu v prohlížeči v rozlišení 1 920 × 1 080 na Apple M5 vyšel průměr z 9 027 aktivních vykreslení na 29,32 snímku za sekundu. Deset mezer přesáhlo 100 ms. Nejdelší trvala 210,1 ms. Video včetně úvodu a konce obsahovalo 9 030 snímků.
+Při jednom interním testu v prohlížeči v rozlišení 1 920 × 1 080 na Apple M5 vyšel průměr z 9 027 aktivních vykreslení na 29,32 snímku za sekundu. Deset mezer přesáhlo 100 ms. Nejdelší trvala 210,1 ms. Video včetně úvodu a konce obsahovalo 9 030 snímků.
 Jde o místní měření testovacího setu INTERCEPT. Mezery v náhledu nedokazují ztrátu snímků videa. V samostatné zkoušce se 12 dvojic z přímého a referenčního výstupu shodovalo po bajtech. To ověřuje jen vybrané obrazy. Měření z živé produkce nemáme.
 https://tymtrampolin.cz/cs/projekty/triple-t/
 wgpu · knihovna a podporovaná rozhraní · https://wgpu.rs/
@@ -96,7 +100,8 @@ Součty neukazují, kdo se stěhoval mezi konkrétními obcemi, ani neurčují p
 https://tymtrampolin.cz/cs/projekty/tt-decin/
 Otevřít mapu · https://hphugosm.github.io/TT-Decin/mapa/
 Kód a data · https://github.com/hphugosm/TT-Decin
-Atlas shluků · https://hphugosm.github.io/TT-Decin/klastry/
+Výsledky předpovědi · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/RESULTS.md
+Metoda a omezení · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/METHODOLOGY.md
 
 NoKitchen · Listopad 2026
 Plánovač pro potravinové banky ověřuje, zda si rodiny mohou potraviny uskladnit, otevřít a uvařit. Pracuje s modelovým týdnem.
@@ -107,6 +112,8 @@ https://tymtrampolin.cz/cs/projekty/nokitchen/
 Vyzkoušet plánovač · https://hphugosm.github.io/nokitchen/
 Zdrojový kód · https://github.com/hphugosm/nokitchen
 Záznamy rozhodnutí · JSON · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json
+Datový model · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/data-model.md
+Ověření · 1.4.1 · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/verification-1.4.1.md
 
 Operation: Silent Night · Prosinec 2026
 Fiktivní vánoční let na 3D glóbu. Prohledávatelnou trasu a dvojjazyčná hlášení řídí společný čas.
@@ -115,8 +122,10 @@ Let má za 27 hodin 1 014 zastávek. Posledních 217 připadá podle UTC na 25. 
 Trasa i počítadla jsou součástí fikce. Repozitář obsahuje distribuovanou aplikaci, bez úplných vývojových zdrojů pro nezávislé sestavení.
 https://tymtrampolin.cz/cs/projekty/silent-night/
 Prozkoumat příběh · https://santa.tymtrampolin.cz/
-Publikovaná verze · https://github.com/hphugosm/santa
-Záznam vydání · https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4
+Geodata a autoři · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/THIRD-PARTY.txt
+Velikost vyhledávacího indexu · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/places/stats.json
+Letový plán · JS · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js
+IANA · 2026f · https://www.iana.org/time-zones/releases/2026f
 
 NAVAZUJÍCÍ ROZBOR · PROSINEC 2026
 Codex pro toto portfolio porovnal dvě jednoduché předpovědi migrace. Prosincový výpočet je oddělený od říjnové práce týmu.

@@ -1,3 +1,4 @@
+import {selectedStudies} from "./selection.mjs";
 import {join} from "node:path";
 import {readFile,writeFile,copyFile} from "node:fs/promises";
 export async function pressFiles({catalogue:d,tools,root,press}) {
@@ -26,11 +27,11 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
       "",t("410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The public calculator documents an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.",
         "Do Energetické olympiády se přihlásilo 410 týmů a celkem 1 136 studentů. V online kole je uvedeno 384 hodnocených týmů, ve finále 26. Veřejná kalkulačka popisuje model ostrova v 88 známých scénářích. EnergoMapa vznikla jako samostatný Hugův projekt mezi soutěžními koly."),
       d.sources.energy,d.sources.island,d.sources.calculator,"",
-      t("EIGHT STUDIES AND THEIR SOURCES","OSM STUDIÍ A JEJICH ZDROJE"),
-      ...d.projects.filter(p=>p.method.length).map(p=>[
+      t("SELECTED STUDIES AND THEIR SOURCES","VYBRANÉ STUDIE A JEJICH ZDROJE"),
+      ...selectedStudies(d.projects).map(({project:p,references,destination})=>[
         p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.finding[l],p.limit[l],
         "https://tymtrampolin.cz/"+t("projects/","cs/projekty/")+p.id+"/",
-        ...p.links.slice(0,3).map(a=>a.label[l]+" · "+a.href)
+        ...[destination,...references].filter(Boolean).map(a=>a.label[l]+" · "+a.href)
       ].join("\n")+"\n"),
       t("FOLLOW-UP · DECEMBER 2026","NAVAZUJÍCÍ ROZBOR · PROSINEC 2026"),
       t("Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.",

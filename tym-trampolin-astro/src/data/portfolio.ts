@@ -10,7 +10,7 @@ export const topics: Record<Topic, Localized<string>> = {
   creative: tr("Creative technology", "Kreativní technologie"),
 };
 type Dual = Localized<string>;
-type Source = { href: string; label: Dual; kind: "demo" | "repo" | "proof" };
+type Source = { id: string; href: string; label: Dual; kind: "demo" | "repo" | "proof" };
 export type Study = {
   id: string;
   title: Dual;
@@ -27,14 +27,17 @@ export type Study = {
   stack: string[];
   question: Dual;
   motivation: Dual;
-  method: Dual[];
+  method: (Dual & { printHeading?: Dual })[];
   finding: Dual;
   limit: Dual;
   next: Dual;
   role: Dual;
   links: Source[];
 };
-const source = (href: string, en: string, cs: string, kind: Source["kind"] = "proof"): Source => ({ href, label: tr(en, cs), kind });
+// Named sources survive changes to the order of the web bibliography.
+// Only explicitly captioned paragraphs are part of the one-page print summary.
+const printStep = (heading: Dual, en: string, cs: string) => ({ printHeading: heading, en, cs });
+const source = (id: string, href: string, en: string, cs: string, kind: Source["kind"] = "proof"): Source => ({ id, href, label: tr(en, cs), kind });
 const hugo = "Hugo Kubíček";
 const individual = tr("Individual · Hugo Kubíček", "Samostatná práce · Hugo Kubíček");
 const entries: Study[] = [
@@ -52,9 +55,9 @@ const entries: Study[] = [
     motivation: tr("A sunny region may have few licensed installations. A map of generation alone cannot distinguish weather, investment and gaps in a registry. The atlas lets readers look at those layers separately.",
       "I slunný kraj může mít málo licencovaných elektráren. Ze samotné výroby nepoznáme vliv počasí, investic ani neúplných registrů. V atlasu se proto dají jednotlivé vrstvy prohlížet zvlášť."),
     method: [
-      tr("Python checks file integrity, matches area codes and records units, dates and coverage. Data come from the Czech Statistical Office, energy regulator ERÚ, Ministry of Industry and Trade and the European Commission’s PVGIS model.",
+      printStep(tr("Data pipeline", "Zpracování dat"), "Python checks file integrity, matches area codes and records units, dates and coverage. Data come from the Czech Statistical Office, energy regulator ERÚ, Ministry of Industry and Trade and the European Commission’s PVGIS model.",
         "Python ověřuje kontrolní součty vstupních souborů, páruje územní kódy a zapisuje katalog s jednotkami, daty a pokrytím. Využívá data ČSÚ, ERÚ a MPO i model PVGIS Evropské komise."),
-      tr("The browser loads map shapes and indicators on demand. It sums reported capacity and weights solar yield by area. Missing values stay missing. Readers can set weights to rank sites.",
+      printStep(tr("Aggregation", "Agregace"), "The browser loads map shapes and indicators on demand. It sums reported capacity and weights solar yield by area. Missing values stay missing. Readers can set weights to rank sites.",
         "Prohlížeč načítá geometrii krajů a zvolené metriky až podle potřeby. Výkon sčítá za dostupná území, modelovou solární výrobu váží rozlohou. Chybějící záznamy zůstávají prázdné. V analytickém panelu si čtenář může seřadit lokality podle vlastních vah."),
     ],
     finding: tr("South Moravia leads in modelled yield per installed kilowatt-peak and recorded solar capacity. They cover different dates and areas. For capacity per resident, the leader depends on which population we count.",
@@ -66,14 +69,14 @@ const entries: Study[] = [
     role: tr("Hugo published the data pipeline, browser application and methodology. The public history predates the Energy Olympiad final. At the final the team worked on a separate island model.",
       "Hugo zveřejnil datové zpracování, aplikaci i metodiku. Veřejná historie předchází finále Energetické olympiády. V něm tým pracoval na samostatném modelu ostrova."),
     links: [
-      source(sources.atlas, "Open the atlas (Czech)", "Otevřít celý atlas", "demo"),
-      source(repo + "energomapa-cr", "Source code", "Zdrojový kód", "repo"),
-      source(energySource + "public/data/metrics/solar_capacity.json", "Solar data · ERÚ", "Přiřazený výkon · ERÚ"),
-      source(energySource + "public/data/territories.json", "Territories and population", "Území a počty obyvatel"),
-      source(energySource + "docs/data-model.md", "Data model", "Datový model"),
-      source(energySource + "docs/analytics.md", "Methods and scoring", "Metody a výpočet skóre"),
-      source(energySource + "docs/verification.md", "Verification and coverage", "Ověření a pokrytí"),
-      source(energySource + "docs/data-permissions.md", "Data sources and permissions", "Zdroje a oprávnění k datům"),
+      source("atlas", sources.atlas, "Open the atlas (Czech)", "Otevřít celý atlas", "demo"),
+      source("code", repo + "energomapa-cr", "Source code", "Zdrojový kód", "repo"),
+      source("solar", energySource + "public/data/metrics/solar_capacity.json", "Solar data · ERÚ", "Přiřazený výkon · ERÚ"),
+      source("territories", energySource + "public/data/territories.json", "Territories and population", "Území a počty obyvatel"),
+      source("model", energySource + "docs/data-model.md", "Data model", "Datový model"),
+      source("scoring", energySource + "docs/analytics.md", "Methods and scoring", "Metody a výpočet skóre"),
+      source("coverage", energySource + "docs/verification.md", "Verification and coverage", "Ověření a pokrytí"),
+      source("permissions", energySource + "docs/data-permissions.md", "Data sources and permissions", "Zdroje a oprávnění k datům"),
     ],
   },
   {
@@ -105,8 +108,8 @@ const entries: Study[] = [
     role: tr("Hugo Kubíček built YEZAM as an individual project. The 1.0 release carries the team name. Hugo confirmed he was the sole student author. OpenAI Codex helped with implementation, tests and documentation. Recognition uses deterministic signal processing. The code and test log are private. This exercise uses new, synthetic timings.",
       "YEZAM je samostatný projekt Huga Kubíčka. Ve verzi 1.0 je uveden název týmu. Hugo potvrdil, že byl jediným studentským autorem. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Kód i protokol testů jsou neveřejné. Cvičení zde používá nová, umělá časová data."),
     links: [
-      source("https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf", "Landmark matching · A. Wang, ISMIR 2003 · PDF", "Párování vrcholů · A. Wang, ISMIR 2003 · PDF"),
-      source("https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API", "Audio processing in a browser · MDN", "Zpracování zvuku v prohlížeči · MDN"),
+      source("wang", "https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf", "Landmark matching · A. Wang, ISMIR 2003 · PDF", "Párování vrcholů · A. Wang, ISMIR 2003 · PDF"),
+      source("web-audio", "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API", "Audio processing in a browser · MDN", "Zpracování zvuku v prohlížeči · MDN"),
     ],
   },
   {
@@ -120,9 +123,9 @@ const entries: Study[] = [
     motivation: tr("A warning score leaves the hardest part to the reader. Hugo wanted the interface to explain the cue, acknowledge uncertainty and give someone a way to ask for a second opinion.",
       "Samotné číslo nechává nejtěžší rozhodnutí na čtenáři. Hugo chtěl vysvětlit konkrétní varovné znaky, přiznat nejistotu a usnadnit žádost o druhý názor."),
     method: [
-      tr("In the local app, a reader can check the text extracted from a screenshot in the browser. The FastAPI service then combines a text classifier with rules that highlight cues in the confirmed text.",
+      printStep(tr("Interface", "Rozhraní"), "In the local app, a reader can check the text extracted from a screenshot in the browser. The FastAPI service then combines a text classifier with rules that highlight cues in the confirmed text.",
         "V lokální aplikaci čtenář nejdřív zkontroluje text, který prohlížeč rozpoznal na snímku. Služba FastAPI poté propojí textový klasifikátor s pravidly pro označení konkrétních znaků v potvrzeném textu."),
-      tr("The evaluation set aside 98 conflicting records from the Mishra and Soni corpus. The remaining 5,873 messages split into 4,112 for training, 881 for validation and 880 for testing. The selected model paired word and character TF-IDF features with logistic regression.",
+      printStep(tr("Training and test", "Trénování a test"), "The evaluation set aside 98 conflicting records from the Mishra and Soni corpus. The remaining 5,873 messages split into 4,112 for training, 881 for validation and 880 for testing. The selected model paired word and character TF-IDF features with logistic regression.",
         "Z korpusu autorů Mishra a Soni bylo vyřazeno 98 rozporných záznamů. Ze zbývajících 5 873 zpráv sloužilo 4 112 k trénování, 881 k validaci a 880 k testování. Vybraný model spojil slovní a znakové příznaky TF-IDF s logistickou regresí."),
     ],
     finding: tr("The classifier scored 0.864 macro-F1, an average across three classes, on a previously used test set. It still needs an independent test on new messages. It assigned 74 of 88 labelled phishing messages to the correct class, 11 to spam and three to ordinary messages. Hugo placed second in the online AI for Automation hackathon.",
@@ -134,14 +137,14 @@ const entries: Study[] = [
     role: tr("Devpost lists Hugo as the sole creator. He documents the use of Codex to assist with implementation and tests.",
       "Devpost uvádí Huga jako jediného autora. V dokumentaci popisuje také využití Codexu při implementaci a testování."),
     links: [
-      source(sources.clear, "Play the recorded demo", "Přehrát zaznamenané demo", "demo"),
-      source(repo + "clearmessage-evohacks", "Source code", "Zdrojový kód", "repo"),
-      source(sources.evo, "Devpost · 2nd place", "Devpost · 2. místo"),
-      source(messageSource + "docs/MODEL_CARD.md", "Model and evaluation", "Model a vyhodnocení"),
-      source(messageSource + "docs/data/approved-model-audit-v1.json", "Original test counts · JSON", "Původní výsledky testu · JSON"),
-      source("https://data.mendeley.com/datasets/f45bkkt8pr/1", "Dataset · Mishra and Soni, 2022", "Datová sada · Mishra a Soni, 2022"),
-      source(messageSource + "docs/PUBLISHING.md", "Public demo limitations", "Omezení veřejné ukázky"),
-      source(messageSource + "docs/submission/DEVPOST.md", "Development notes", "Poznámky k vývoji"),
+      source("demo", sources.clear, "Play the recorded demo", "Přehrát zaznamenané demo", "demo"),
+      source("code", repo + "clearmessage-evohacks", "Source code", "Zdrojový kód", "repo"),
+      source("award", sources.evo, "Devpost · 2nd place", "Devpost · 2. místo"),
+      source("evaluation", messageSource + "docs/MODEL_CARD.md", "Model and evaluation", "Model a vyhodnocení"),
+      source("counts", messageSource + "docs/data/approved-model-audit-v1.json", "Original test counts · JSON", "Původní výsledky testu · JSON"),
+      source("dataset", "https://data.mendeley.com/datasets/f45bkkt8pr/1", "Dataset · Mishra and Soni, 2022", "Datová sada · Mishra a Soni, 2022"),
+      source("limits", messageSource + "docs/PUBLISHING.md", "Public demo limitations", "Omezení veřejné ukázky"),
+      source("notes", messageSource + "docs/submission/DEVPOST.md", "Development notes", "Poznámky k vývoji"),
     ],
   },
   {
@@ -155,9 +158,9 @@ const entries: Study[] = [
     motivation: tr("An abstract definition is easy to repeat and hard to apply. We wanted a familiar setting where people disagree and still have to make a decision together.",
       "Abstraktní definice se snadno opakuje, ale hůř používá. Hledali jsme známé prostředí, kde se lidé neshodnou, a přesto se potřebují společně rozhodnout."),
     method: [
-      tr("We chose a flower club as the setting. The course moves from a disagreement to different points of view, then checks understanding with short exercises. ELBOT lists seven lessons and an estimated twelve minutes for the public and older learners. The public page shows the course outline.",
+      printStep(tr("Story structure", "Stavba příběhu"), "We chose a flower club as the setting. The course moves from a disagreement to different points of view, then checks understanding with short exercises. ELBOT lists seven lessons and an estimated twelve minutes for the public and older learners. The public page shows the course outline.",
         "V květinovém klubu sledujeme spor a různé pohledy na něj. Krátká cvičení ověřují porozumění. Veřejný přehled na ELBOTu uvádí sedm lekcí pro seniory a veřejnost s délkou přibližně dvanáct minut."),
-      tr("We wrote the material and assembled the activities on the existing ELBOT learning platform. Our accompanying production notes describe AI-assisted images and video, Python and FFmpeg. The public showcase contains two video samples.",
+      printStep(tr("Production", "Tvorba obsahu"), "We wrote the material and assembled the activities on the existing ELBOT learning platform. Our accompanying production notes describe AI-assisted images and video, Python and FFmpeg. The public showcase contains two video samples.",
         "Připravili jsme obsah a sestavili aktivity na existující vzdělávací platformě ELBOT. V doprovodné dokumentaci popisujeme tvorbu obrazů a videí s pomocí AI, Pythonu a FFmpegu. Veřejná ukázka obsahuje dvě videa."),
     ],
     finding: tr("The team won the Prague qualifying round with 65 points. In Olomouc on 9–10 April, the team placed third among 11 finalists. The opening round involved 318 teams from 65 schools.",
@@ -169,14 +172,14 @@ const entries: Study[] = [
     role: tr("The school lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt on the Prague roster. Hugo and Daniel represented the team in Olomouc. They describe practising with AI on the team’s fundraising site and making two videos. ELBOT credits the team for the course.",
       "Na pražské soupisce škola uvádí Huga Kubíčka, Daniela Voženílka a Vojtěcha Čakrta. V Olomouci tým zastupovali Hugo a Daniel. V rozhovoru popisují, jak si programování s AI nacvičili na webu pro podporovatele a jak vznikala dvě videa. ELBOT připisuje kurz celému týmu."),
     links: [
-      source(sources.course, "Course outline (Czech)", "Veřejný popis kurzu", "demo"),
-      source(sources.democracy, "Official 2026 results", "Oficiální výsledky 2026"),
-      source(sources.prague, "Prague standings · PDF", "Pořadí v Praze · PDF"),
-      source(sources.teamRoster, "Team roster · SHAKE", "Složení týmu · SHAKE"),
-      source(sources.lookupWeb, "Building the first site · LookUp #7, 14:02 (Czech)", "Tvorba prvního webu · LookUp č. 7, 14:02"),
-      source(sources.lookupVideos, "Filming with a teacher · LookUp #7, 5:10 (Czech)", "Natáčení s učitelem · LookUp č. 7, 5:10"),
-      source(sources.ceremony, "Final report · SHAKE", "Zpráva z finále · SHAKE"),
-      source(repo + "democraticon-showcase", "Video samples and notes", "Videoukázky a dokumentace"),
+      source("course", sources.course, "Course outline (Czech)", "Veřejný popis kurzu", "demo"),
+      source("results", sources.democracy, "Official 2026 results", "Oficiální výsledky 2026"),
+      source("prague", sources.prague, "Prague standings · PDF", "Pořadí v Praze · PDF"),
+      source("roster", sources.teamRoster, "Team roster · SHAKE", "Složení týmu · SHAKE"),
+      source("website", sources.lookupWeb, "Building the first site · LookUp #7, 14:02 (Czech)", "Tvorba prvního webu · LookUp č. 7, 14:02"),
+      source("film", sources.lookupVideos, "Filming with a teacher · LookUp #7, 5:10 (Czech)", "Natáčení s učitelem · LookUp č. 7, 5:10"),
+      source("final", sources.ceremony, "Final report · SHAKE", "Zpráva z finále · SHAKE"),
+      source("samples", repo + "democraticon-showcase", "Video samples and notes", "Videoukázky a dokumentace"),
     ],
   },
   {
@@ -198,8 +201,8 @@ const entries: Study[] = [
       tr("The web editor receives preview frames as JPEGs. A later native path presents the output texture directly through Metal. The two paths have different clocks. Drawing into a browser canvas, presenting a GPU texture and lighting a physical screen are three distinct events.",
         "Webový editor přijímá náhledy ve formátu JPEG. Později přibyl přímý výstup přes Metal. Obě cesty měří čas jinde. Zápis do plátna prohlížeče, předání textury k zobrazení a rozsvícení projekční plochy jsou tři různé události."),
     ],
-    finding: tr("In one full 1920 × 1080 browser run on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.",
-      "Při jednom celém průchodu v prohlížeči v rozlišení 1 920 × 1 080 na Apple M5 vyšel průměr z 9 027 aktivních vykreslení na 29,32 snímku za sekundu. Deset mezer přesáhlo 100 ms. Nejdelší trvala 210,1 ms. Video včetně úvodu a konce obsahovalo 9 030 snímků."),
+    finding: tr("In one private 1920 × 1080 browser test on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.",
+      "Při jednom interním testu v prohlížeči v rozlišení 1 920 × 1 080 na Apple M5 vyšel průměr z 9 027 aktivních vykreslení na 29,32 snímku za sekundu. Deset mezer přesáhlo 100 ms. Nejdelší trvala 210,1 ms. Video včetně úvodu a konce obsahovalo 9 030 snímků."),
     limit: tr("These are local measurements of the INTERCEPT test set. Gaps between browser draws do not establish dropped video frames. In a separate test, 12 pairs of native and reference images matched byte for byte. That checks the sampled images only. We have no measurements from a live venue.",
       "Jde o místní měření testovacího setu INTERCEPT. Mezery v náhledu nedokazují ztrátu snímků videa. V samostatné zkoušce se 12 dvojic z přímého a referenčního výstupu shodovalo po bajtech. To ověřuje jen vybrané obrazy. Měření z živé produkce nemáme."),
     next: tr("Run both output paths for the full set on the same hardware. Compare the distribution of frame intervals and measure the actual projector separately.",
@@ -207,8 +210,8 @@ const entries: Study[] = [
     role: tr("Triple T is a Tým Trampolín experiment. The local development history credits Hugo Kubíček with the studio revisions. Development and scene editing involved Codex and tools connected through MCP. The studio source and test logs are unpublished. The silent visual study is original to this portfolio.",
       "Triple T je experiment Týmu Trampolín. V místní historii vývoje je u verzí studia uveden Hugo Kubíček. Na vývoji a úpravách scén se podílel Codex a nástroje připojené přes MCP. Kód studia ani testovací protokoly nejsou veřejné. Tichá vizuální ukázka vznikla pro toto portfolio."),
     links: [
-      source("https://wgpu.rs/", "wgpu · library and backends", "wgpu · knihovna a podporovaná rozhraní"),
-      source("https://developer.apple.com/documentation/metal/mtldrawable/presentedtime", "Metal · presentation timestamps", "Metal · časové značky zobrazení"),
+      source("wgpu", "https://wgpu.rs/", "wgpu · library and backends", "wgpu · knihovna a podporovaná rozhraní"),
+      source("metal", "https://developer.apple.com/documentation/metal/mtldrawable/presentedtime", "Metal · presentation timestamps", "Metal · časové značky zobrazení"),
     ],
   },
   {
@@ -223,9 +226,9 @@ const entries: Study[] = [
     motivation: tr("A regional total can mask very different changes in neighbouring towns. The project makes local changes visible and asks how much of 2022 could have been anticipated from earlier years.",
       "Krajský součet může zakrýt úplně odlišný vývoj v sousedních městech. Projekt ukazuje místní změny a zkoumá, nakolik šlo rok 2022 předvídat z dřívějších let."),
     method: [
-      tr("The atlas links each area’s geometry to annual counts of arrivals, departures and their difference. An adjacent cluster view groups neighbouring municipalities with similar characteristics. A separate analysis compares migration with six investment proposals.",
+      printStep(tr("Mapping", "Mapování"), "The atlas links each area’s geometry to annual counts of arrivals, departures and their difference. An adjacent cluster view groups neighbouring municipalities with similar characteristics. A separate analysis compares migration with six investment proposals.",
         "Atlas spojuje územní geometrii s ročními počty přistěhovalých, vystěhovalých a jejich rozdílem. Druhá mapa seskupuje sousední obce s podobnými vlastnostmi. Samostatná analýza sleduje migraci ve vztahu k šesti investičním záměrům."),
-      tr("The retrospective forecast used history through 2021. For each historical test year the selector chose a model using only earlier errors. Candidates included a moving average, a damped trend and regression models. The 2022 scenario was then compared with observed values.",
+      printStep(tr("Backtesting", "Zpětné testy"), "The retrospective forecast used history through 2021. For each historical test year the selector chose a model using only earlier errors. Candidates included a moving average, a damped trend and regression models. The 2022 scenario was then compared with observed values.",
         "Zpětná předpověď vycházela z historie do roku 2021. Pro každý testovaný rok se model vybíral jen podle dřívějších chyb. Mezi kandidáty byly klouzavý průměr, tlumený trend i regresní modely. Scénář pro rok 2022 se pak porovnal se skutečností."),
     ],
     finding: tr("The public data contain 9,204 municipality-year records from 2000 to 2025. In historical tests, more complex models did not consistently outperform the simple baselines.",
@@ -237,13 +240,13 @@ const entries: Study[] = [
     role: tr("The team confirms Hugo Kubíček and Honza Smrž entered the 2026 Děčín hackathon together. Hugo published TT-Decin. Public records do not show how they split the work or where they placed.",
       "Podle údajů týmu se Hugo Kubíček a Honza Smrž společně zúčastnili hackathonu ML/AI na ČVUT v Děčíně v roce 2026. Hugo zveřejnil TT-Decin. Rozdělení práce ani umístění dvojice veřejné zdroje nedokládají."),
     links: [
-      source(sources.migration, "Open the map (Czech)", "Otevřít mapu", "demo"),
-      source(repo + "TT-Decin", "Code and data", "Kód a data", "repo"),
-      source(pages + "TT-Decin/klastry/", "Cluster atlas", "Atlas shluků"),
-      source(pages + "TT-Decin/prezentace/", "Presentation", "Prezentace"),
-      source(decinSource + "reports/migration_2022/RESULTS.md", "Forecast results", "Výsledky předpovědi"),
-      source(decinSource + "reports/migration_2022/METHODOLOGY.md", "Method and limitations", "Metoda a omezení"),
-      source(sources.ml, "FJFI · hackathon", "FJFI · hackathon"),
+      source("map", sources.migration, "Open the map (Czech)", "Otevřít mapu", "demo"),
+      source("code", repo + "TT-Decin", "Code and data", "Kód a data", "repo"),
+      source("cluster", pages + "TT-Decin/klastry/", "Cluster atlas", "Atlas shluků"),
+      source("slides", pages + "TT-Decin/prezentace/", "Presentation", "Prezentace"),
+      source("scores", decinSource + "reports/migration_2022/RESULTS.md", "Forecast results", "Výsledky předpovědi"),
+      source("method", decinSource + "reports/migration_2022/METHODOLOGY.md", "Method and limitations", "Metoda a omezení"),
+      source("event", sources.ml, "FJFI · hackathon", "FJFI · hackathon"),
     ],
   },
   {
@@ -257,9 +260,9 @@ const entries: Study[] = [
     motivation: tr("A tin is little use without an opener. A large pack can go to waste in a household without refrigeration. The planner considers the conditions in a home before allocating a donation.",
       "Plechovka bez otvíráku moc nepomůže. Velké balení se v domácnosti bez lednice může zkazit. Plánovač proto před rozdělením zásob zohledňuje vybavení domácnosti."),
     method: [
-      tr("Eight fictional households with 18 people request three meals per day for a week. Each batch has a package size, storage rules and an expiry date. The planner checks these against each kitchen’s equipment and access to utilities.",
+      printStep(tr("Constraints", "Podmínky"), "Eight fictional households with 18 people request three meals per day for a week. Each batch has a package size, storage rules and an expiry date. The planner checks these against each kitchen’s equipment and access to utilities.",
         "Osm fiktivních domácností s 18 lidmi potřebuje tři jídla denně po celý týden. U každé šarže plánovač porovná velikost balení, podmínky skladování a trvanlivost s vybavením domácnosti a dostupností energií."),
-      tr("A deterministic search generates alternatives in the browser. The interface separates draft plans from approved reservations. A coordinator can compare the number of portions, their distribution and how many existing meals would change.",
+      printStep(tr("Allocation", "Přidělování"), "A deterministic search generates alternatives in the browser. The interface separates draft plans from approved reservations. A coordinator can compare the number of portions, their distribution and how many existing meals would change.",
         "Omezené deterministické prohledávání vytváří varianty přímo v prohlížeči. Rozhraní odděluje návrhy od schválených rezervací. Koordinátor porovná počet a rozdělení porcí i počet změn v dřívějším plánu."),
     ],
     finding: tr("The documented baseline covers 297 of 378 requested servings. Adding twelve 200 g packs of chickpeas gets to 309 without disturbing existing meals. Replanning reaches 310 but drops two previous meals and alters 28 other assignments.",
@@ -271,12 +274,12 @@ const entries: Study[] = [
     role: tr("Hugo submitted NoKitchen to EvoHacks 2. The public release credits Tým Trampolín and uses a shared release identity, so individual implementation tasks are not assigned here.",
       "Hugo přihlásil NoKitchen do EvoHacks 2. Veřejná verze uvádí Tým Trampolín a vydání mají společný technický účet. Jednotlivé části implementace proto konkrétním členům nepřipisujeme."),
     links: [
-      source(sources.kitchen, "Try the planner", "Vyzkoušet plánovač", "demo"),
-      source(repo + "nokitchen", "Source code", "Zdrojový kód", "repo"),
-      source(kitchenSource + "docs/decision-results-1.4.1.json", "Decision records · JSON", "Záznamy rozhodnutí · JSON"),
-      source(kitchenSource + "docs/data-model.md", "Data model", "Datový model"),
-      source(kitchenSource + "docs/results-1.3.1.md", "Scenario results · 1.3.1", "Výsledky scénářů · 1.3.1"),
-      source(kitchenSource + "docs/verification-1.4.1.md", "Verification · 1.4.1", "Ověření · 1.4.1"),
+      source("planner", sources.kitchen, "Try the planner", "Vyzkoušet plánovač", "demo"),
+      source("code", repo + "nokitchen", "Source code", "Zdrojový kód", "repo"),
+      source("decisions", kitchenSource + "docs/decision-results-1.4.1.json", "Decision records · JSON", "Záznamy rozhodnutí · JSON"),
+      source("model", kitchenSource + "docs/data-model.md", "Data model", "Datový model"),
+      source("scenarios", kitchenSource + "docs/results-1.3.1.md", "Scenario results · 1.3.1", "Výsledky scénářů · 1.3.1"),
+      source("tests", kitchenSource + "docs/verification-1.4.1.md", "Verification · 1.4.1", "Ověření · 1.4.1"),
     ],
   },
   {
@@ -290,9 +293,9 @@ const entries: Study[] = [
     motivation: tr("At the Prague stop, a viewer in Honolulu sees 07:21 on 24 December. On Kiritimati the clock also reads 07:21, but the date is 25 December. Both viewers should join the same scene in Prague. How do you keep that sequence intact on replay?",
       "Při zastávce v Praze je v Honolulu 24. prosince 07:21. Na ostrově Kiritimati je také 07:21, ale už 25. prosince. Diváci na obou místech mají vidět stejnou scénu v Praze. Jak zachovat pořadí i při přehrávání?"),
     method: [
-      tr("Each stop stores the seconds elapsed since launch. Adding that interval to 05:00 UTC on 24 December gives the same arrival for everyone. Three.js draws the flight, a worker supports the radar and a search index holds 5,173,476 place records from GeoNames.",
+      printStep(tr("Architecture", "Architektura"), "Each stop stores the seconds elapsed since launch. Adding that interval to 05:00 UTC on 24 December gives the same arrival for everyone. Three.js draws the flight, a worker supports the radar and a search index holds 5,173,476 place records from GeoNames.",
         "Každá zastávka má uložený počet sekund od startu 24. prosince v 05:00 UTC. Po jejich přičtení vyjde všem stejný okamžik příletu. Let vykresluje Three.js, radar má vlastní pracovní vlákno a vyhledávací index obsahuje 5 173 476 záznamů míst z GeoNames."),
-      tr("The December event ran to a fixed schedule. Demo and replay modes let visitors revisit the route independently of the calendar. The English and Czech dispatches include synthetic voices, and the story uses AI-generated imagery.",
+      printStep(tr("Replay", "Přehrávání"), "The December event ran to a fixed schedule. Demo and replay modes let visitors revisit the route independently of the calendar. The English and Czech dispatches include synthetic voices, and the story uses AI-generated imagery.",
         "Prosincové vyprávění mělo pevný časový plán. Díky ukázce a přehrávání se k trase dá vrátit i po skončení. Anglická a česká hlášení využívají syntetické hlasy, příběh také obsahuje obrazy vytvořené pomocí AI."),
     ],
     finding: tr("The 27-hour flight has 1,014 scheduled stops. The last 217 fall on 25 December in UTC, yet all arrive on 24 December by local clocks. A separate check by Codex found 88 backward steps with IANA 2026e and 90 with 2026f. Only the two Cuban arrival times changed.",
@@ -304,14 +307,14 @@ const entries: Study[] = [
     role: tr("The production credits Tým Trampolín. Hugo Kubíček published the December builds. The release log does not assign individual roles for writing, audio or graphics.",
       "Dílo uvádí jako autora Tým Trampolín. Prosincová vydání zveřejnil Hugo Kubíček. Historie vydání nerozlišuje individuální podíly na scénáři, zvuku nebo grafice."),
     links: [
-      source(sources.silent, "Explore the story", "Prozkoumat příběh", "demo"),
-      source(repo + "santa", "Published build", "Publikovaná verze"),
-      source(repo + "santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4", "Release notes", "Záznam vydání"),
-      source(sources.geodata, "Geodata and credits", "Geodata a autoři"),
-      source(sources.cityIndex, "Search index size", "Velikost vyhledávacího indexu"),
-      source(sources.timetable, "Flight plan · JS", "Letový plán · JS"),
-      source(sources.clockBefore, "IANA · 2026e", "IANA · 2026e"),
-      source(sources.clockAfter, "IANA · 2026f", "IANA · 2026f"),
+      source("story", sources.silent, "Explore the story", "Prozkoumat příběh", "demo"),
+      source("build", repo + "santa", "Published build", "Publikovaná verze"),
+      source("release", repo + "santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4", "Release notes", "Záznam vydání"),
+      source("geodata", sources.geodata, "Geodata and credits", "Geodata a autoři"),
+      source("index", sources.cityIndex, "Search index size", "Velikost vyhledávacího indexu"),
+      source("plan", sources.timetable, "Flight plan · JS", "Letový plán · JS"),
+      source("before", sources.clockBefore, "IANA · 2026e", "IANA · 2026e"),
+      source("after", sources.clockAfter, "IANA · 2026f", "IANA · 2026f"),
     ],
   },
 ];
@@ -339,8 +342,8 @@ export const ongoing: Study[] = [
     role: tr("The team confirms the pair’s participation and progress. The public sources below describe the competition and its dates. The solution and the division of work remain private during the round.",
       "Složení dvojice a dosavadní průběh potvrzuje tým. Veřejné odkazy níže dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme."),
     links: [
-      source("https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027", "Format and eligibility · GoHigher", "Formát soutěže a účast · GoHigher"),
-      source("https://www.hackmania.cz/hackathony/tour-de-app-2026-27", "2026/27 schedule · Hackmania", "Harmonogram ročníku 2026/27 · Hackmania"),
+      source("format", "https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027", "Format and eligibility · GoHigher", "Formát soutěže a účast · GoHigher"),
+      source("schedule", "https://www.hackmania.cz/hackathony/tour-de-app-2026-27", "2026/27 schedule · Hackmania", "Harmonogram ročníku 2026/27 · Hackmania"),
     ],
   },
 ];
@@ -357,6 +360,7 @@ function archiveEntry(project: Project): Study {
   const { en, cs } = project.text;
   const radio = project.id === "ai-radio";
   const limits: Record<string, Dual> = {
+    "doom-bounce": tr("Frame rate and controls vary by device. A game score is not a graphics benchmark.", "Plynulost a ovládání závisí na zařízení. Ze skóre hráče nelze hodnotit výkon grafiky."),
     "website-studies": tr("Self-initiated studies. No client engagement or conversion results are attached.", "Vlastní studie bez klientské objednávky nebo měření konverzí."),
     "education-tools": tr("We did not measure long-term effects on subject choice or academic performance.", "Dlouhodobý vliv na volbu předmětů ani studijní výsledky jsme neměřili."),
     "ai-radio": tr("No public benchmark or paper is available. The archive is separate from the paused broadcast.", "Veřejné srovnání modelů ani článek nejsou k dispozici. Hudební archiv je oddělený od pozastaveného vysílání."),
@@ -372,10 +376,10 @@ function archiveEntry(project: Project): Study {
     next: radio ? tr("Compare running costs and audio quality before considering a restart.", "Před případným obnovením porovnat provozní náklady a kvalitu zvuku.") : tr(en.next, cs.next),
     role: tr("An individual project by Hugo Kubíček, presented in the team archive.", "Samostatná práce Huga Kubíčka v archivu týmu."),
     links: [
-      ...project.links.map(link => ({ ...link, kind: link.kind ?? "demo" as const })),
+      ...project.links.map(link => ({ ...link, id: link.href, kind: link.kind ?? "demo" as const })),
       ...(project.studies ?? []).flatMap(item => [
-        source(item.href, item.title, item.title, "demo"),
-        source(item.repo, item.title + " · code", item.title + " · kód", "repo"),
+        source(item.href, item.href, item.title, item.title, "demo"),
+        source(item.repo, item.repo, item.title + " · code", item.title + " · kód", "repo"),
       ]),
     ],
   };

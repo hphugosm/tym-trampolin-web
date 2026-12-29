@@ -1,3 +1,4 @@
+import {byId} from "./selection.mjs";
 import QRCode from "qrcode";
 import {studyPages} from "./studies.mjs";
 import {forecastNote} from "./forecast.mjs";
@@ -43,31 +44,34 @@ export function books(data,l) {
     </section>`;
   };
   const title=(kicker,main,lead)=>`<div class="kicker">${kicker}</div><h1>${main}</h1><p class="intro">${lead}</p>`;
-  const profileRoles=[
-    t("Team lead. Built EnergoMapa, ClearMessage and YEZAM. Published the migration atlas.","Vede tým. Vytvořil EnergoMapu, ClearMessage a YEZAM. Zveřejnil atlas migrace."),
-    t("Built the first team site with Hugo using AI. Competed with him at DemocraTICon and entered Tour de App.","S Hugem vytvořil pomocí AI první web týmu. Společně soutěžili v DemocraTIConu a přihlásili se do Tour de App."),
-    t("Founding member listed on the Prague roster for DemocraTICon.","Zakládající člen uvedený na soupisce pražského kola DemocraTIConu."),
-    t("Teaches robotics at CTU Děčín. Took part in the 2026 ML/AI hackathon there with Hugo.","Učí děti robotiku na ČVUT v Děčíně. V roce 2026 se tam s Hugem zúčastnil hackathonu ML/AI."),
-  ];
-  const summary=[
-    t("National online round · 384 teams ranked","Online kolo ČR · 384 hodnocených týmů"),t("National final · 26 teams","Celostátní finále · 26 týmů"),
-    t("National final · 11 teams","Celostátní finále · 11 týmů"),"Hugo Kubíček",
-  ];
+  const profileRoles={
+    "hugo-kubicek": t("Team lead. Built EnergoMapa and published the migration atlas. Used Codex on ClearMessage and YEZAM.","Vede tým. Vytvořil EnergoMapu a zveřejnil atlas migrace. Na ClearMessage a YEZAM pracoval s pomocí Codexu."),
+    "daniel-vozenilek": t("Built the first team site with Hugo using AI. Competed with him at DemocraTICon and entered Tour de App.","S Hugem vytvořil pomocí AI první web týmu. Společně soutěžili v DemocraTIConu a přihlásili se do Tour de App."),
+    "vojtech-cakrt": t("Founding member listed on the Prague roster for DemocraTICon.","Zakládající člen uvedený na soupisce pražského kola DemocraTIConu."),
+    "honza-smrz": t("Teaches robotics at CTU Děčín. Took part in the 2026 ML/AI hackathon there with Hugo.","Učí děti robotiku na ČVUT v Děčíně. V roce 2026 se tam s Hugem zúčastnil hackathonu ML/AI."),
+  };
+  const selectedResults=[
+    ["online",t("National online round · 384 teams ranked","Online kolo ČR · 384 hodnocených týmů"),t("PDF, p. 1","PDF, s. 1")],
+    ["final",t("National final · 26 teams","Celostátní finále · 26 týmů"),t("PDF, p. 2","PDF, s. 2")],
+    ["democracy",t("National final · 11 teams","Celostátní finále · 11 týmů"),t("Organiser","Pořadatel")],
+    ["evo","Hugo Kubíček","Devpost"],
+  ].map(([id,summary,label])=>({item:byId(results,id),summary,label}));
+  const credited=Object.entries(profileRoles).map(([id,role])=>({member:byId(team,id),role}));
   const profile=page("profile",title(t("Student technology team  /  Prague & Děčín","Studentský technologický tým  /  Praha a Děčín"),
     t("Team Academic <em>Profile</em>","Akademický <em>profil týmu</em>"),
     t("Three students at Anglicko-české gymnázium Amazon formed our team for DemocraTICon in January 2026. Today there are four of us. Our work spans software, experiments with public data and learning materials.",
       "V lednu 2026 jsme na Anglicko-českém gymnáziu Amazon ve třech založili tým pro soutěž DemocraTICon. Dnes jsme čtyři. Vyvíjíme software, testujeme modely na veřejných datech a tvoříme výukové materiály."))+
     `<section class="part">
       <h2 class="rule-heading">${t("Selected results · 2026","Vybrané výsledky · 2026")}</h2>
-      ${[results[1],results[0],results[3],results[2]].map((item,i)=>`<div class="row"><span class="rank">${item.value[l]}</span>
-        <p><b>${item.event[l]}</b> · ${summary[i]}</p>
-        ${link(item.href,[t("PDF, p. 1","PDF, s. 1"),t("PDF, p. 2","PDF, s. 2"),t("Organiser","Pořadatel"),"Devpost"][i])}</div>`).join("")}
+      ${selectedResults.map(({item,summary,label})=>`<div class="row"><span class="rank">${item.value[l]}</span>
+        <p><b>${item.event[l]}</b> · ${summary}</p>
+        ${link(item.href,label)}</div>`).join("")}
     </section>
     <p class="sample">${t("Our public work includes an energy atlas with 22 indicators, a migration study of 354 municipalities and a seven-lesson course on pluralism.",
       "Veřejné práce zahrnují energetický atlas s 22 ukazateli, studii migrace ve 354 obcích a sedm lekcí o pluralismu.")}</p>
     <section class="part people">
       <h2 class="rule-heading">${t("Who did what","Zapojení členů")}</h2>
-      ${team.map((member,i)=>`<div class="row"><b>${link("https://tymtrampolin.cz/"+(cs?"cs/tym/":"team/")+member.id+"/",member.name)}</b><p>${profileRoles[i]}</p></div>`).join("")}
+      ${credited.map(({member,role})=>`<div class="row"><b>${link("https://tymtrampolin.cz/"+(cs?"cs/tym/":"team/")+member.id+"/",member.name)}</b><p>${role}</p></div>`).join("")}
     </section>
     <section class="callout"><h2>${t("What we would like to test next","Co chceme dále ověřit")}</h2>
       <p>${t("We welcome research mentoring on two questions. How well does the message classifier transfer to fresh Czech samples? How much does a migration forecast depend on geographic scale?",
@@ -122,7 +126,7 @@ export function books(data,l) {
     item("EVOHACKS · ClearMessage",t("2nd","2. místo"),t("10–11 October 2026 · Online · AI for Automation","10.–11. října 2026 · Online · AI for Automation"),
       t("Devpost lists Hugo Kubíček as the sole creator and records second place. His prototype explains cues in suspicious messages. The public demo replays a recorded example.",
         "Devpost uvádí jediného autora Huga Kubíčka a druhé místo. Prototyp vysvětluje varovné znaky u podezřelých zpráv. Veřejná ukázka přehrává připravený příklad."),
-      [[s.evo,t("Devpost · award and creator","Devpost · cena a autor")],[s.clear,t("Recorded demo","Uložená ukázka")],[data.projects.find(p=>p.id==="clearmessage").links[3].href,t("Evaluation","Vyhodnocení")]])+
+      [[s.evo,t("Devpost · award and creator","Devpost · cena a autor")],[s.clear,t("Recorded demo","Uložená ukázka")],[byId(byId(data.projects,"clearmessage").links,"evaluation").href,t("Evaluation","Vyhodnocení")]])+
     `<section class="callout"><h2>${t("Reading this record","Jak číst doklady")}</h2><p>${t("Use the organisers’ lists for placements and the school reports for team membership. Project tests describe specific datasets. They do not measure impact on learners or the public.",
        "Umístění ověřte v seznamech pořadatelů, složení týmu ve školních zprávách. Testy projektů popisují konkrétní datové sady. Dopad na studenty ani veřejnost jimi nebyl měřen.")}</p></section>`+codes(
         [s.prague,t("Prague standings","Pořadí v Praze"),t("DemocraTICon · PDF, p. 1","DemocraTICon · PDF, s. 1")],
