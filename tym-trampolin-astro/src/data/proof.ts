@@ -22,6 +22,6 @@ export const MEDIA_FACTS: MediaFact[] = [
   { label: 'Škola', value: 'Gymnázium Amazon, Praha' },
   { label: 'Výsledky', value: 'Energetická olympiáda 2026 – 1. online, 19. ve finále. DemocraTICon 2026 – 3. ve finále. Hugo Kubíček – 2. na EVOHACKS 2026.' },
   { label: 'Zaměření', value: 'Kyberbezpečnost, AI, weby, hry, vzdělávání a video' },
-  { label: 'Kontakt pro média', value: `${contact.email}, ${contact.phone}` },
+  { label: 'Kontakt pro média', value: contact.email },
 ];
-export const CONTACT = { ...contact, phoneHref: 'tel:+420731544015' };
+export const CONTACT = contact;

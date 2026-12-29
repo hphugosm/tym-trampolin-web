@@ -503,11 +503,6 @@ th { color: #92dfc3; position: sticky; top: 0; background: rgba(7, 26, 37, 0.96)
         </select>
         <span class="orders-meta" id="analyticsModeNote" style="margin:0; align-self:center;">Rezim fallback je aktivni.</span>
       </div>
-      <div class="orders-toolbar" style="grid-template-columns: 1fr 140px auto; margin-bottom: 6px;">
-        <input id="incidentTokenInput" type="password" placeholder="Incident token pro purge">
-        <input id="incidentHoursInput" type="number" min="1" max="168" step="1" value="24" placeholder="Hodiny">
-        <button class="btn" id="incidentPurgeBtn" type="button">Smazat posledni hodiny</button>
-      </div>
       <p class="orders-meta" id="analyticsEndpointStatus">Endpoint nenastaven.</p>
     </div>
     <a href="Index2_updated_final_complete_fixed_sharinglink_v3.html">Otevrit hlavni web (v3)</a>
@@ -1813,39 +1808,6 @@ document.getElementById("analyticsModeSelect").addEventListener("change", (event
   localStorage.setItem(ANALYTICS_MODE_KEY, analyticsMode);
   refreshAnalyticsEndpointUi();
   refresh();
-});
-document.getElementById("incidentPurgeBtn").addEventListener("click", async () => {
-  const statusEl = document.getElementById("analyticsEndpointStatus");
-  const token = String(document.getElementById("incidentTokenInput").value || "").trim();
-  const hours = Math.max(1, Math.min(168, Number(document.getElementById("incidentHoursInput").value || 24)));
-  const tracker = window.TTTracking;
-  const endpoint = tracker && tracker.getEndpoint ? String(tracker.getEndpoint() || "").trim() : "";
-
-  if (!endpoint) {
-    statusEl.textContent = "Purge selhal: endpoint neni nastaven.";
-    return;
-  }
-  if (!token) {
-    statusEl.textContent = "Purge selhal: chybi incident token.";
-    return;
-  }
-
-  const url = endpoint.includes("?")
-    ? `${endpoint}&mode=purge_recent&hours=${encodeURIComponent(String(hours))}&token=${encodeURIComponent(token)}`
-    : `${endpoint}?mode=purge_recent&hours=${encodeURIComponent(String(hours))}&token=${encodeURIComponent(token)}`;
-
-  try {
-    const res = await fetch(url, { cache: "no-store" });
-    const data = await res.json();
-    if (!res.ok || !data || data.ok !== true) {
-      statusEl.textContent = `Purge selhal (${(data && data.error) || res.status}).`;
-      return;
-    }
-    statusEl.textContent = `Purge OK: smazano ${Number(data.deletedRows || 0)} radku za ${hours}h.`;
-    refresh();
-  } catch (e) {
-    statusEl.textContent = "Purge selhal: network error.";
-  }
 });
 document.getElementById("csvWriteBtn").addEventListener("click", async () => {
   const nameInput = document.getElementById("csvWriteName");
