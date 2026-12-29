@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit, unquote
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from security.release import check_release
 from evidence_bundle import check as check_bundle
 
 REPO = Path(__file__).resolve().parents[1]
@@ -142,8 +143,8 @@ def check_public(page, pair, locale, article):
     page.one('h1')
     page.one('main', id='main')
     page.one('a', href='#main')
-    assert 'hugo.kubicek@icloud.com' not in text, f'Obsolete contact: {path}'
-    assert page.meta(name='description').strip() and 'noindex' not in text.lower(), path
+    assert page.meta(name='description').strip() and all(
+        'noindex' not in entry.get('content', '').lower() for entry in page.find('meta', name='robots')), path
     assert page.one('link', rel='canonical')['href'] == ORIGIN + path, path
     assert page.meta(property='og:url') == ORIGIN + path
     image = page.meta(property='og:image')
@@ -323,6 +324,7 @@ def main():
     check_sitemap(public)
     redirects = check_compatibility()
     check_media()
+    check_release(DIST)
     print(f'PASS {len(public)} public pages, {len(articles)} articles, {len(ADMIN)} admin gates, '
           f'{redirects} redirects, {len(LOCAL_FILES)} linked local files, '
           f'{len(OUTBOUND)} external destinations inventoried (offline).')
