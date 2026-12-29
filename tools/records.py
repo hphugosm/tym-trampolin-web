@@ -2,11 +2,13 @@
 import argparse
 from datetime import date
 from hashlib import sha256
+from ipaddress import ip_address
 import json
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 from zipfile import ZipFile
 
 import evidence_bundle as evidence
@@ -47,8 +49,22 @@ def public_url(href):
     if not isinstance(href, str) or re.search(r'[\s\\\x00-\x1f]', href):
         return False
     url = urlsplit(href)
-    return (not url.username and not url.password and
-            ((url.scheme == 'https' and url.hostname) or (href.startswith('/') and not href.startswith('//'))))
+    # Research links are permanent public locations. Never export private sharing credentials.
+    for name, _ in parse_qsl(url.query, keep_blank_values=True):
+        if re.search(r'(?:^|[-_])(?:key|api_?key|token|password|signature|secret|credential|auth|sig)$',
+                     name, re.I):
+            return False
+    if href.startswith('/'):
+        return not href.startswith('//')
+    if url.scheme != 'https' or not url.hostname or url.username is not None or url.password is not None:
+        return False
+    host = url.hostname.rstrip('.')
+    if not host or '.' not in host or host.endswith(('.localhost', '.local', '.internal')):
+        return False
+    try:
+        return ip_address(host).is_global
+    except ValueError:
+        return bool(re.fullmatch(r'[a-z0-9.-]+\.[a-z][a-z0-9-]+', host))
 
 
 def next_key(day, previous):
@@ -124,8 +140,35 @@ def package_info(archive):
                 'files': {name: digest(z.read(name)) for name in sorted(z.namelist())}}
 
 
+def unique_fields(pairs):
+    mapping = dict(pairs)
+    require(len(mapping) == len(pairs), 'duplicate JSON field')
+    return mapping
+
+
 def read_index(root):
-    return json.loads((root / 'index.json').read_text(encoding='utf-8'))
+    return json.loads((root / 'index.json').read_text(encoding='utf-8'), object_pairs_hook=unique_fields)
+
+
+def compare_index(current, published):
+    """Changes to an existing edition need a separately reviewed withdrawal."""
+    require(list(current.items())[:len(published)] == list(published.items()),
+            'previously published index entries were removed, reordered or replaced')
+
+
+def verify_base(commit):
+    # Read the base index as data. Never load code or extract archives from another checkout.
+    require(re.fullmatch(r'[0-9a-f]{40}', commit), 'use the full base commit ID')
+    name = ROOT.relative_to(PUBLIC.parent.parent).as_posix() + '/index.json'
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=PUBLIC.parent.parent)
+    listing = git('ls-tree', '--name-only', commit, '--', name)
+    if listing.strip():
+        published = json.loads(git('show', commit + ':' + name), object_pairs_hook=unique_fields)
+        compare_index(read_index(ROOT), published)
+        print('PASS preserved', len(published), 'edition fingerprints from', commit)
+    else:
+        print('No prior research index at', commit)
 
 
 def verify_history(root, results=None):
@@ -138,7 +181,7 @@ def verify_history(root, results=None):
         folder = root / edition
         require(set(p.name for p in folder.iterdir()) == {'record.json', 'checks.zip'}, 'edition inventory')
         source = (folder / 'record.json').read_bytes()
-        record = json.loads(source)
+        record = json.loads(source, object_pairs_hook=unique_fields)
         require(record['edition'] == edition and digest(source) == fingerprint, 'edition checksum ' + edition)
         require(record['archive'] == package_info(folder / 'checks.zip'), 'archive checksum ' + edition)
         validate(record, previous, results if edition == last else None)
@@ -173,7 +216,7 @@ def new_draft(day, root=ROOT, drafts=DRAFTS):
 
 def freeze(draft, root=ROOT, public=PUBLIC):
     """Append a record and its exact offline package. Never replace a released edition."""
-    data = json.loads(draft.read_text(encoding='utf-8'))
+    data = json.loads(draft.read_text(encoding='utf-8'), object_pairs_hook=unique_fields)
     index = verify_history(root)[0] if (root / 'index.json').exists() else {}
     key = data['edition']
     require(key not in index, 'edition exists, issue a correction as a new version')
@@ -203,6 +246,7 @@ if __name__ == '__main__':
         raise RuntimeError('Assertions must be enabled.')
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
+    action.add_argument('--base', metavar='COMMIT', help='also protect all editions in a local base commit')
     action.add_argument('--draft', metavar='YYYY-MM-DD', help='start a new record in review-research/')
     action.add_argument('--freeze', type=Path, help='local reviewed draft JSON, new version only')
     args = parser.parse_args()
@@ -212,3 +256,5 @@ if __name__ == '__main__':
     if args.freeze:
         freeze(args.freeze)
     verify(PUBLIC, evidence.check(PUBLIC / 'media/portfolio'))
+    if args.base:
+        verify_base(args.base)

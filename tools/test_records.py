@@ -16,6 +16,26 @@ class EditionTest(unittest.TestCase):
         cls.record = json.loads(cls.source.read_bytes())
         cls.results = records.evidence.check(records.PUBLIC / 'media/portfolio')
 
+    def test_published_index(self):
+        old = {'first': 'a', 'second': 'b'}
+        records.compare_index({**old, 'third': 'c'}, old)
+        for altered in ({'first': 'a'}, {'second': 'b', 'first': 'a'}, {**old, 'first': 'changed'}):
+            with self.assertRaisesRegex(ValueError, 'previously published'):
+                records.compare_index(altered, old)
+        with self.assertRaisesRegex(ValueError, 'duplicate JSON field'):
+            json.loads('{"first":"a","first":"b"}', object_pairs_hook=records.unique_fields)
+        with self.assertRaisesRegex(ValueError, 'base commit'):
+            records.verify_base('--invalid')
+
+    def test_public_references(self):
+        for bad in ['https://localhost/a', 'https://127.0.0.1/x', 'https://host.local/a',
+                    '/record?%74oken=example', 'https://example.org/a?X-Amz-Signature=example',
+                    '//host.example/', 'https://name@example.org/file', 'https://192.168.10.1/']:
+            with self.subTest(bad=bad):
+                self.assertFalse(records.public_url(bad))
+        for good in ['https://example.org/a?id=1', '/research/index.json']:
+            self.assertTrue(records.public_url(good))
+
     def test_bad_edits(self):
         for case in ('claim', 'translation', 'review', 'pointer', 'duplicate', 'hidden', 'unrelated',
                      'swapped', 'review-link', 'lineage'):
