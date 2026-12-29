@@ -19,7 +19,6 @@ function syncAddress(url:URL) {
   else timer=window.setTimeout(write,wait);
 }
 if(typeof window!=="undefined")window.addEventListener("popstate",()=>{clearTimeout(timer);pending=undefined;});
-export const studyHash=()=>pending?.hash??location.hash;
 
 // Experiments exchange only a small, explicit set of public choices. Neither
 // referrers nor unrelated query parameters are copied to a language/share link.
@@ -38,9 +37,16 @@ export function studyState(root: HTMLElement, allowed: Record<string, readonly s
     root.dataset.studyQuery = safe.toString();
     return safe;
   }
-  function save(values: Record<string,string>) {
+  // While a slider moves or an animation plays, update copyable targets
+  // without writing the clock to history on every frame.
+  function preview(values: Record<string,string>) {
     const safe = clean(new URLSearchParams(values));
     root.dataset.studyQuery = safe.toString();
+    root.dispatchEvent(new Event("study:change",{bubbles:true}));
+    return safe;
+  }
+  function save(values: Record<string,string>) {
+    const safe=preview(values);
     const url = new URL(pending?.href??location.href);
     for (const key of keys) {
       if (safe.has(key)) url.searchParams.set(key, safe.get(key)!);
@@ -48,9 +54,8 @@ export function studyState(root: HTMLElement, allowed: Record<string, readonly s
     }
     url.hash = root.id;
     syncAddress(url);
-    root.dispatchEvent(new Event("study:change"));
   }
-  return { read, save };
+  return { read, preview, save };
 }
 
 export function translatedQuery() {

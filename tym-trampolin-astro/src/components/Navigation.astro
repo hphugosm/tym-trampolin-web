@@ -36,7 +36,7 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
   </div>
 </header>
 <script>
-  import { studyHash, translatedQuery } from "../scripts/study-state";
+  import { translatedQuery } from "../scripts/study-state";
   const header = document.querySelector<HTMLElement>(".masthead");
   const button = header?.querySelector<HTMLButtonElement>(".menu-switch");
   const menu = document.getElementById("mobile-menu");
@@ -73,13 +73,23 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
     header.addEventListener("focusout", event => {
       if (event.relatedTarget && !header.contains(event.relatedTarget as Node)) toggle(false);
     });
-    // Preserve the current section and validated experiment choices across translations.
-    for (const link of header.querySelectorAll<HTMLAnchorElement>(".lang-link")) {
-      link.addEventListener("click", () => {
-        const section=studyHash();
-        link.hash = section && document.getElementById(section.slice(1)) ? section : "";
-        link.search = translatedQuery();
-      });
+    // Keep the actual link targets current, including for copy-link, keyboard
+    // menus and opening a translation in a separate tab.
+    const links=header.querySelectorAll<HTMLAnchorElement>(".lang-link");
+    function translate(section=location.hash) {
+      const hash=section && document.getElementById(section.slice(1)) ? section : "";
+      const query=translatedQuery();
+      for (const link of links) {
+        const target=link.pathname+(query?"?"+query:"")+hash;
+        if(link.getAttribute("href")!==target)link.setAttribute("href",target);
+      }
     }
+    const refresh=()=>translate();
+    translate();
+    window.addEventListener("pageshow",refresh);
+    document.addEventListener("directory:change",refresh);
+    window.addEventListener("hashchange",refresh);
+    window.addEventListener("popstate",()=>requestAnimationFrame(refresh));
+    document.addEventListener("study:change",e=>translate(e.target instanceof HTMLElement && e.target.id?"#"+e.target.id:""));
   }
 </script>

@@ -722,7 +722,9 @@ async function experiments(locale) {
   const p=await opened(390,{hasTouch:true,isMobile:true});
   const cs=locale==="cs", next=cs?"en":"cs";
   const jump=async query=>{
-    await p.locator('.lang-link[hreflang="'+next+'"]').tap();
+    const translation=p.locator('.lang-link[hreflang="'+next+'"]');
+    assert.equal(await translation.getAttribute("href"),query,"the static target must support opening another tab");
+    await translation.tap();
     await p.waitForURL(base+query);
   };
   const study=id=>paths.projects[locale]+id+"/";
@@ -793,6 +795,11 @@ async function experiments(locale) {
   const play=p.locator(".cadence [data-play]");
   await play.tap();
   await p.waitForFunction(()=>document.querySelector(".readout").getAttribute("aria-live")==="off");
+  await p.waitForFunction(()=>Number(document.getElementById("frame-time").value)<500);
+  assert(await p.evaluate(()=>{
+    const ms=document.getElementById("frame-time").value;
+    return [...document.querySelectorAll(".lang-link")].every(a=>a.href.endsWith("?ms="+ms+"#explore"));
+  }),"translation follows the frame visible during playback");
   await p.emulateMedia({reducedMotion:"reduce"});
   await play.waitFor({state:"hidden"});
   await p.waitForFunction(()=>document.querySelector(".readout").getAttribute("aria-live")==="polite");

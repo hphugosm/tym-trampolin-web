@@ -62,6 +62,10 @@ export function initCadence(root:HTMLElement) {
     play.textContent=cs?"Přehrát 5× pomaleji":"Play at ⅕ speed";
     readout.setAttribute("aria-live","polite");
   }
+  function preview(value:number) {
+    paint(value);
+    state.preview({ms:String(time)});
+  }
   function save() { state.save({ms:String(time)}); }
   function seek(t:number) { stop();paint(t);save(); }
   function restore() { stop();paint(Number(state.read().get("ms")??initialTime)); }
@@ -71,7 +75,7 @@ export function initCadence(root:HTMLElement) {
   }
   canvas.addEventListener("webglcontextlost",event=>{event.preventDefault(); showTimelineOnly();});
   canvas.addEventListener("webglcontextrestored",setup);
-  control.addEventListener("input",()=>{stop();paint(control.valueAsNumber);});
+  control.addEventListener("input",()=>{stop();preview(control.valueAsNumber);});
   control.addEventListener("change",save);
   play.addEventListener("click",()=>{
     if(playing || motionReduced()){stop();save();return;}
@@ -82,7 +86,7 @@ export function initCadence(root:HTMLElement) {
       // Only advance the sample clock. A slow display can skip paint calls
       // without changing the comparison or the elapsed duration.
       const ms=Math.min(1000,Math.max(0,Math.round((now-started)/50)*10));
-      if(ms!==time)paint(ms);
+      if(ms!==time)preview(ms);
       if(ms===1000 || document.hidden || motionReduced()){stop();save();return;}
       playing=requestAnimationFrame(tick);
     }

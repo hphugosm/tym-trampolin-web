@@ -84,7 +84,7 @@ const {bn, unit, comparison}=formatted(l);
   function restore() { paint(Number(state.read().get("price")??basePrice)); }
   restore();
   root.querySelector<HTMLElement>(".price-input")!.hidden=false;
-  price.addEventListener("input",()=>paint(price.valueAsNumber));
+  price.addEventListener("input",()=>{paint(price.valueAsNumber);state.preview({price:price.value});});
   price.addEventListener("change",()=>state.save({price:price.value}));
   root.querySelector("[data-reset]")!.addEventListener("click",()=>{
     paint(basePrice);

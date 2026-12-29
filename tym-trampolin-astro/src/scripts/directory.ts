@@ -30,6 +30,7 @@ export function initDirectory(root: HTMLElement) {
       section.hidden = !section.querySelector("[data-topics]:not([hidden])");
     }
     count.textContent = String(shown);
+    document.dispatchEvent(new Event("directory:change"));
     if (restoreTarget) target?.scrollIntoView();
   }
   for(const button of buttons) {
