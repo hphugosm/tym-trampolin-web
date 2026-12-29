@@ -1,0 +1,76 @@
+TÝM TRAMPOLÍN   /   PRESS FACTS   /   29. 12. 2026
+We take leaps.
+https://tymtrampolin.cz/   •   team@tymtrampolin.cz
+
+Three students founded Tým Trampolín for DemocraTICon in January 2026. Today the team has four members from Anglicko-české gymnázium Amazon in Prague. They build software, analyse public data, design educational materials and experiment with creative technology.
+
+PEOPLE
+Hugo Kubíček · Team lead
+Hugo published the code for EnergoMapa and the Děčín migration atlas. His own research prototype, ClearMessage, placed second at EVOHACKS.
+Daniel Voženílek · Team member
+Daniel worked on the DemocraTICon entry with Hugo and Vojtěch. He represented the team with Hugo at the national final in Olomouc.
+Vojtěch Čakrt · Team member
+Vojtěch joined Hugo and Daniel for the qualifying round of DemocraTICon. Their entry placed first in Prague.
+Honza Smrz · Team member
+Honza is a member of Tým Trampolín at Gymnázium Amazon in Prague.
+
+COMPETITIONS
+2026-11-13 · Energy Olympiad · National final · CTU Prague · 19th · 26 finalists · Team
+https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2
+2026-10-16 · Energy Olympiad · National online round · 1st · 22 points · 59 min 8 s · Team
+https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1
+2026-10-11 · EVOHACKS · AI for Automation · 2nd · ClearMessage · Hugo Kubíček
+https://devpost.com/software/clearmessage-ai-phishing-detection
+2026-04-10 · DemocraTICon · National final · Olomouc · 3rd · 11 finalists · Team
+https://www.democraticon.org/minule-rocniky/2026
+2026-01 · DemocraTICon · Prague qualifying round · 1st · 65 points · 30 min · Team
+https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
+
+The 410 teams and 1,136 students registered for the Energy Olympiad include 384 teams in the online standings. The final involved 26 teams. The team's report describes an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.
+https://www.energeticka-gramotnost.cz/olympiada
+https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě
+
+SIX PROJECTS AND THEIR SOURCES
+EnergoMapa Česka · 27 Oct – 7 Nov 2026
+A Czech energy atlas that puts solar potential, installed power and public charging on the same map.
+Hugo published the data pipeline, browser application and methodology. The public history predates the Energy Olympiad final. At the final the team worked on a separate island model.
+PVGIS estimates the climate at a representative point in each area. It cannot resolve the slope or shading of a specific roof. ERÚ lists licensed capacity. Its absence cannot establish that an area has no solar panels.
+https://hphugosm.github.io/energomapa-cr/
+https://github.com/hphugosm/energomapa-cr
+
+ClearMessage · 10–11 Oct 2026
+A prototype that shows why a message looks suspicious and suggests a next step. Second place at EVOHACKS 2026.
+Devpost lists Hugo as the sole creator. He documents the use of Codex to assist with implementation and tests.
+Class labels alone do not tell us who would see a warning. Without a language hint, the current application sent all 880 messages for review and completed no checks. The public demo replays a recorded example. The trained weights are unavailable.
+https://hphugosm.github.io/clearmessage-evohacks/
+https://github.com/hphugosm/clearmessage-evohacks
+
+DemocraTICon · Jan – Apr 2026
+A seven-lesson course about pluralism, told through a disagreement in a flower club. Third in the national final in Olomouc.
+Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt qualified together. Hugo and Daniel represented the team at the final. ELBOT credits the group for the course.
+The jury ranked the competition entries. That result tells us little about what learners remember from the course. We have no measured completion or retention rate.
+https://elbot.cz/course/view.php?id=156
+https://www.democraticon.org/minule-rocniky/2026
+
+Děčín Migration Atlas · 23–24 Oct 2026
+Twenty-six years of arrivals and departures in 354 municipalities of the Ústí nad Labem Region. A map and a test of forecasts for 2022.
+Hugo published TT-Decin during the FJFI CTU ML/AI hackathon in Děčín. The public history credits his commits. The organiser’s results do not identify the full set of contributors to this repository.
+Counts cannot reveal individual routes between towns or isolate a cause for the 2022 gap. The reports share the outputs, but the training scripts and checkpoints needed to refit the models are absent.
+https://hphugosm.github.io/TT-Decin/mapa/
+https://github.com/hphugosm/TT-Decin
+
+NoKitchen · November 2026
+A food-bank planner that checks whether families can store, open and cook the food they receive. Built around a simulated week.
+Hugo submitted NoKitchen to EvoHacks 2. The public release credits Tým Trampolín and uses a shared release identity, so individual implementation tasks are not assigned here.
+These are synthetic scenarios. The planner does not establish a global optimum or dietary adequacy. No field deployment or food-bank partnership is claimed.
+https://hphugosm.github.io/nokitchen/
+https://github.com/hphugosm/nokitchen
+
+Operation: Silent Night · December 2026
+A fictional Christmas flight told through a 3D globe, a searchable itinerary and bilingual dispatches on one clock.
+The production credits Tým Trampolín. Hugo Kubíček published the December builds. The release log does not assign individual roles for writing, audio or graphics.
+The route and counters belong to a work of fiction. The repository contains the distributed application, with no complete source build for independent reproduction.
+https://santa.tymtrampolin.cz/
+https://github.com/hphugosm/santa
+
+For interviews or permission to reuse materials, contact team@tymtrampolin.cz.
