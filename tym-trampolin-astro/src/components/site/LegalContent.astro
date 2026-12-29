@@ -37,8 +37,8 @@ const sections = {
       ),
       text: choose(
         locale,
-        "The website records named events such as project views and collaboration clicks in Supabase. The client sends the event, its context (such as the project or language), page path and time without an email or visitor identifier. GitHub Pages hosts the website. service providers may process connection information under their own policies.",
-        "Web zaznamenává pojmenované události, například prohlédnutí projektu a kliknutí na spolupráci, do Supabase. Klient odesílá událost, související kontext (například projekt či jazyk), cestu stránky a čas bez e-mailu nebo identifikátoru návštěvníka. Web hostuje GitHub Pages. Poskytovatelé služeb mohou zpracovávat informace o připojení podle vlastních pravidel.",
+        "The website records named events such as project views and collaboration clicks in Supabase. The client sends the event, its context (such as the project or language), page path and time without an email or visitor identifier. The site skips these events when the browser signals Global Privacy Control or Do Not Track. GitHub Pages hosts the website. Service providers may process connection information under their own policies.",
+        "Web zaznamenává pojmenované události, například prohlédnutí projektu a kliknutí na spolupráci, do Supabase. Klient odesílá událost, související kontext (například projekt či jazyk), cestu stránky a čas bez e-mailu nebo identifikátoru návštěvníka. Při aktivní volbě Global Privacy Control nebo Do Not Track v prohlížeči web tyto události neodesílá. Web hostuje GitHub Pages. Poskytovatelé služeb mohou zpracovávat informace o připojení podle vlastních pravidel.",
       ),
     },
     {
@@ -51,6 +51,14 @@ const sections = {
         locale,
         "External demos have their own behaviour and privacy information. The original games may load leaderboards and other services. A project description does not mean personal input is accepted by its public demo. ClearMessage’s public demo replays a recorded result.",
         "Externí dema mají vlastní chování a informace o soukromí. Původní hry mohou načítat žebříčky a další služby. Popis projektu neznamená, že jeho veřejné demo přijímá osobní vstupy. Veřejné demo ClearMessage přehrává zaznamenaný výsledek.",
+      ),
+    },
+    {
+      id: "games",
+      heading: choose(locale, "Game scores", "Výsledky her"),
+      text: choose(locale,
+        "Kilometry Jdeš keeps scores on this device. DOOM Bounce reads public rankings from Supabase. Posting is off by default. If you opt in for this visit, your nickname, score and game statistics, including the mode and any challenge date or race time, are sent to Supabase and may appear publicly. Choose a nickname without personal details. Turn sharing off in the game settings to stop new submissions. Contact us about removing an earlier score.",
+        "Kilometry Jdeš ukládá skóre v zařízení. DOOM Bounce načítá veřejné žebříčky ze Supabase. Sdílení je ve výchozím stavu vypnuté. Pokud je pro tuto návštěvu zapnete, na Supabase se odešle přezdívka, skóre a herní statistiky včetně režimu, případného data výzvy či dosaženého času. Tyto údaje se mohou veřejně zobrazit. Zvolte přezdívku bez osobních údajů. V nastavení hry vypnete sdílení dalších výsledků. O odstranění staršího výsledku nám napište."
       ),
     },
     {
@@ -75,8 +83,8 @@ const sections = {
       heading: choose(locale, "Project storage", "Úložiště projektů"),
       text: choose(
         locale,
-        "The original games and interactive projects may use local browser storage for progress or preferences. External services loaded by a game or demo follow their own rules.",
-        "Původní hry a interaktivní projekty mohou používat lokální úložiště prohlížeče pro postup nebo nastavení. Externí služby načtené hrou nebo demem mají vlastní pravidla.",
+        "The original games use local browser storage for progress, scores, nicknames and preferences. The choice to share new results ends when the game reloads. External services loaded by a game or demo follow their own rules.",
+        "Původní hry ukládají do prohlížeče postup, skóre, přezdívku a nastavení. Volba sdílet další výsledky při opětovném načtení hry zanikne. Externí služby načtené hrou nebo demem mají vlastní pravidla.",
       ),
     },
     {
@@ -122,7 +130,7 @@ const sections = {
     <p class="eyebrow">{choose(locale,"Website information · December 2026","Informace o webu · prosinec 2026")}</p>
     <h1>{pageCopy[locale][page].heading}</h1>
   </header>
-  {sections.map((section) => <section class="split">
+  {sections.map((section) => <section class="split" id={"id" in section ? section.id : undefined}>
     <h2>{section.heading}</h2>
     <p class="prose">{section.text}</p>
   </section>)}

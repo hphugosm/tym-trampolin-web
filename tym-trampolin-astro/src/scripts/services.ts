@@ -1,5 +1,6 @@
+import config from "../data/public-api.json";
 // Public configuration. The server must authorise every operation independently.
-export const SUPABASE_URL = "https://vdvvcdikpquajfzxprnr.supabase.co";
+export const SUPABASE_URL = config.origin;
 export function liveSite() {
   return import.meta.env.PROD && typeof location !== "undefined" &&
     ["https://tymtrampolin.cz", "https://www.tymtrampolin.cz"].includes(location.origin);

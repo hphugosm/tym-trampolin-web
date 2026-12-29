@@ -46,7 +46,8 @@ const goto=async(p,path,status=200)=>{
 };
 async function scan(p,label) {
   if(engine!=="chromium" || process.env.NO_AXE) return;
-  await p.addScriptTag({path:axe});
+  // Run the local auditor in the automation context, leaving page CSP enabled.
+  await p.evaluate(await readFile(axe, "utf8"));
   const result=await p.evaluate(async()=>{
     await document.fonts.ready;
     const run=await window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}});
@@ -58,6 +59,10 @@ async function scan(p,label) {
 }
 function reportErrors(p){
   p.on("pageerror",error=>output.errors.push({url:pathname(p),message:error.message.slice(0,190)}));
+  p.on("console",msg=>{
+    if(msg.type()==="error" && /(content.security.policy|securitypolicyviolation)/i.test(msg.text()))
+      output.errors.push({url:pathname(p),message:"Browser rejected a resource under the content security policy"});
+  });
   p.setDefaultTimeout(5200);
   p.setDefaultNavigationTimeout(16000);
 }
@@ -1288,6 +1293,69 @@ async function fixturePage(width) {
   return p;
 }
 
+async function archivePrivacy() {
+  const local=await opened(390);
+  await local.addInitScript(()=>{
+    localStorage.setItem("tt_visitor_id","retired");
+    sessionStorage.setItem("tt_session_id","retired");
+    localStorage.setItem("tt_analytics_event_queue_v1","[]");
+    localStorage.setItem("tt_dino_leaderboard_v1",JSON.stringify([{name:"sample",email:"sample@example.invalid",best:501}]));
+  });
+  await goto(local,"/kilometry-jdes.html");
+  assert.deepEqual(await local.evaluate(()=>[
+    localStorage.getItem("tt_visitor_id"),sessionStorage.getItem("tt_session_id"),
+    localStorage.getItem("tt_analytics_event_queue_v1"),localStorage.getItem("tt_dino_leaderboard_v1"),
+  ]),[null,null,null,"[501]"]);
+  assert.match(await local.locator("#leaderboardList").textContent(),/501/);
+  await goto(local,"/tym_trampolin_doom.html");
+  assert(await local.locator("#ngShare").isDisabled());
+  assert(await local.locator("#setShare").isDisabled());
+  await local.close();
+  const p=await fixturePage(390);
+  await p.addInitScript(()=>{
+    const request=window.fetch.bind(window);
+    window.testScores=[];
+    window.fetch=async (input,init)=>{
+      const url=new URL(input instanceof Request?input.url:input,location.href);
+      if(url.origin===location.origin) return request(input,init);
+      const accepted=url.pathname==="/rest/v1/doom_scores" &&
+        init.headers.apikey?.startsWith("sb_publishable_") && !init.headers.Authorization &&
+        init.redirect==="error" && init.credentials==="omit" && init.referrerPolicy==="no-referrer";
+      window.testScores.push(accepted ? init.method||"GET" : "OTHER");
+      return Response.json([]);
+    };
+  });
+  await p.goto(siteFixture+"/tym_trampolin_doom.html");
+  const button=p.locator("#identityChip"),share=p.locator("#ngShare"),field=p.locator("#ngInput");
+  await button.click();
+  await focusIs(p,"#ngInput");
+  assert(!await share.isChecked());
+  assert(await share.isEnabled());
+  await field.fill("Tester");
+  await share.check();
+  await field.fill("Indoor");
+  assert(!await share.isChecked());
+  await share.check();
+  await p.locator("#ngSkip").click();
+  assert(!await p.locator("#setShare").isChecked());
+  await button.click();
+  await share.check();
+  await p.locator("#ngConfirm").click();
+  assert(await p.locator("#setShare").isChecked());
+  await p.locator("#titleSettingsBtn").click();
+  await p.locator("#setName").fill("Example");
+  assert(!await p.locator("#setShare").isChecked());
+  await p.locator("#setShare").check();
+  const requests=await p.evaluate(()=>window.testScores);
+  assert(requests.length>0&&requests.every(x=>x==="GET"));
+  await p.reload();
+  assert(!await p.locator("#setShare").isChecked());
+  await button.click();
+  await focusIs(p,"#ngInput");
+  await field.press("Escape");
+  await focusIs(p,"#identityChip");
+}
+
 async function privatePreferences(){
   for(const key of ["globalPrivacyControl","doNotTrack"]) {
     const p=await fixturePage(390);
@@ -1505,6 +1573,7 @@ try{
   }
   await test("Reading without JavaScript",noJS);
   await test("Administrative gates without credentials",admin);
+  await test("Archived game privacy choices and score migration",archivePrivacy);
   await test("Private preferences and storage migration",privatePreferences);
   await test("Private admin navigation, rejection, expiry and logout",privateAdmin);
   await test("Finance dialogs with an isolated ledger",finance);

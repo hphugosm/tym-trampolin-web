@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <link rel="canonical" href="https://tymtrampolin.cz/tym_trampolin_doom.html">
   <link rel="manifest" href="manifest_doom.json">
   <meta name="theme-color" content="#7f5cff">
@@ -477,6 +477,12 @@
     #nameGate{ position:fixed; inset:0; z-index:60; background:rgba(3,4,9,0.82); backdrop-filter:blur(4px);
       display:flex; align-items:center; justify-content:center; padding:16px; }
     #nameGate.hidden{ display:none; }
+    #nameGate { overflow-y:auto; }
+    .ng-card { margin:auto; }
+    .ng-consent { display:flex; text-align:left; gap:9px; margin:4px 0 16px; font-size:14px; line-height:1.45; color:#d5e0f9; }
+    .ng-consent input { flex:none; width:19px; height:19px; accent-color:#614dd4; }
+    .ng-consent a { color:inherit; text-decoration:underline; }
+    .ng-consent :focus-visible { outline:2px solid #fff; outline-offset:3px; }
     .ng-card{ width:min(420px,100%); border:1px solid rgba(127,92,255,0.45); border-radius:18px;
       background:#0d1018; padding:24px 22px; text-align:center;
       box-shadow:0 24px 80px rgba(0,0,0,0.6), 0 0 50px rgba(127,92,255,0.15); }
@@ -983,9 +989,11 @@
       <label class="set-check"><input type="checkbox" id="setShake"> Otřesy obrazovky</label>
       <label class="set-check"><input type="checkbox" id="setVibrate"> Vibrace (mobil)</label>
       <div class="set-sec">🌍 Online</div>
-      <label class="set-row">Jméno do žebříčku
-        <input type="text" id="setName" maxlength="20" placeholder="ANONYM" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#e8f0fa;padding:8px 10px;font-size:14px;font-weight:700;">
+      <label class="set-row">Přezdívka
+        <input type="text" id="setName" autocomplete="off" maxlength="12" placeholder="ANONYM" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#e8f0fa;padding:8px 10px;font-size:14px;font-weight:700;">
       </label>
+      <label class="ng-consent"><input type="checkbox" id="setShare"><span>Veřejně sdílet další výsledky při této návštěvě. Po změně přezdívky volbu zopakuj. <a href="/cs/soukromi/#games" target="_blank" rel="noopener noreferrer">Podrobnosti</a></span></label>
+      <p class="ng-sub" role="status" id="shareStatus"></p>
     </div>
   </div>
 </div>
@@ -1027,7 +1035,7 @@
 <div id="shopOverlay" class="hidden">
   <div class="shop-panel">
     <div class="shop-head">
-      <img id="shopPortrait" src="media/doom/shop_skolnik.webp" alt="Školník" onerror="this.style.display='none'">
+      <img id="shopPortrait" src="media/doom/shop_skolnik.webp" alt="Školník" data-image-fallback="remove">
       <div>
         <div class="shop-title">ŠKOLNÍKŮV KUMBÁL<span class="shop-sale" id="shopSale" style="display:none;">VÝPRODEJ −20 %</span></div>
         <div class="shop-sub" id="shopQuote">„Zas ty. Co potřebuješ? A nešahej na ten hasičák."</div>
@@ -1104,7 +1112,7 @@
     <!-- ===== MENU POHLED ===== -->
     <div id="menuView">
       <div id="titleArt" class="menu-hero">
-        <img src="media/doom/doom_title.webp" alt="DOOM BOUNCE: Cesta na vrchol" onerror="this.parentElement.classList.add('noart')">
+        <img src="media/doom/doom_title.webp" alt="DOOM BOUNCE: Cesta na vrchol" data-image-fallback="parent">
         <div class="menu-hero-shade"></div>
         <button id="identityChip" class="identity-chip">🎮 <span id="identityName">Zadej jméno</span> <em id="identityRank"></em></button>
         <div class="menu-hero-brand">
@@ -1169,15 +1177,16 @@
 </div>
 
 <!-- M3: brána na jméno -->
-<div id="nameGate" class="hidden">
+<div id="nameGate" role="dialog" aria-modal="true" aria-labelledby="name-title" class="hidden">
   <div class="ng-card">
     <div class="ng-emoji">🏆</div>
-    <div class="ng-title">Jak se jmenuješ, šampione?</div>
-    <div class="ng-sub">Se jménem se objevíš v žebříčku barevně. Anonymové jsou šedí.</div>
+    <div class="ng-title" id="name-title">Jak ti máme říkat?</div>
+    <div class="ng-sub">Použij přezdívku bez osobních údajů. Volbu můžeš změnit v herním menu.</div>
     <input id="ngInput" aria-label="Tvoje přezdívka" type="text" maxlength="12" placeholder="Tvoje přezdívka" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="ng-consent"><input type="checkbox" id="ngShare"><span id="ngShareText">Při této návštěvě chci zveřejňovat přezdívku a výsledky v žebříčku. <a href="/cs/soukromi/#games" target="_blank" rel="noopener noreferrer">Podrobnosti</a></span></label>
     <div class="ng-row">
-      <button id="ngConfirm" class="cta cta-primary">Do žebříčku ▶</button>
-      <button id="ngSkip" class="ng-skip">Radši anonymně</button>
+      <button id="ngConfirm" class="cta cta-primary">Pokračovat ▶</button>
+      <button id="ngSkip" class="ng-skip">Hrát bez zveřejnění</button>
     </div>
   </div>
 </div>
@@ -1198,6 +1207,17 @@
 <script src="tracking.js"></script>
 <script>
 (() => {
+  function fallback(image) {
+    switch (image.dataset.imageFallback) {
+      case 'remove': image.style.display = 'none'; break;
+      case 'hide': image.style.visibility = 'hidden'; break;
+      case 'parent': image.parentElement?.classList.add('noart'); break;
+    }
+  }
+  document.addEventListener('error', e => { if (e.target instanceof HTMLImageElement) fallback(e.target); }, true);
+  document.querySelectorAll('img[data-image-fallback]').forEach(image => {
+    if (image.complete && !image.naturalWidth) fallback(image);
+  });
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const mini = document.getElementById('minimap');
@@ -1389,7 +1409,6 @@
   // Leaderboard
   const DOOM_LB_KEY = 'tt_doom_leaderboard_v1';
   const DOOM_BEST_KEY = 'tt_doom_best_v1';
-  const tracker = window.TTTracking || null;
   let doomBest = 0;
   try { doomBest = parseInt(localStorage.getItem(DOOM_BEST_KEY),10) || 0; } catch {}
   let doomLeaderboard = [];
@@ -1412,10 +1431,6 @@
     if (newScore > doomBest) {
       doomBest = newScore;
       try { localStorage.setItem(DOOM_BEST_KEY, String(doomBest)); } catch {}
-    }
-    if (tracker && tracker.trackEvent) {
-      tracker.trackEvent('doom_game_over', { metric: 'doom_game_over', value: newScore, meta: { wave: newWave, kills: newKills, best: doomBest } });
-      if (tracker.flushQueue) setTimeout(() => tracker.flushQueue(), 80);
     }
   }
 
@@ -2182,7 +2197,7 @@
     let html = '<div class="bst-section">Řadoví nepřátelé</div><div class="bst-grid">';
     for (const e of BESTIARY_ENEMIES) {
       const kc = killStats[e.kill] || 0;
-      html += '<div class="bst-card"><img loading="lazy" src="' + DOOM_MEDIA + e.img + '" onerror="this.style.visibility=\'hidden\'">'
+      html += '<div class="bst-card"><img loading="lazy" src="' + DOOM_MEDIA + e.img + '" data-image-fallback="hide">'
         + '<div><b>' + e.name + (kc ? ' <span style="color:#8fe6ff;font-size:11px;">☠ ' + kc + '</span>' : '') + '</b><div class="bst-sub">' + e.sub + '</div>'
         + '<div class="bst-desc">' + e.desc + '</div>'
         + '<div class="bst-tip">💡 ' + e.tip + '</div></div></div>';
@@ -2191,14 +2206,14 @@
     for (const b of BESTIARY_BOSSES) {
       const cfg = Object.values(BOSS_LADDER).find(c => c.id === b.id) || {};
       const bk = killStats['boss_' + b.id] || 0;
-      html += '<div class="bst-card"><img loading="lazy" src="' + DOOM_MEDIA + 'boss_' + b.id + '.webp" onerror="this.style.visibility=\'hidden\'">'
+      html += '<div class="bst-card"><img loading="lazy" src="' + DOOM_MEDIA + 'boss_' + b.id + '.webp" data-image-fallback="hide">'
         + '<div><b>' + (cfg.name || b.id) + (bk ? ' <span style="color:#ffd85f;font-size:11px;">⚔ ' + bk + '×</span>' : '') + '</b><div class="bst-sub">' + b.place + ' · ' + (cfg.school || '') + '</div>'
         + '<div class="bst-desc">' + b.desc + '</div>'
         + '<div class="bst-tip">💡 ' + b.tip + '</div></div></div>';
     }
     // tajný boss POROTA
     if (porotaBeaten) {
-      html += '<div class="bst-card" style="border-color:rgba(255,216,95,0.45);"><img loading="lazy" src="' + DOOM_MEDIA + 'bestiary_porotce.webp" onerror="this.style.visibility=\'hidden\'">'
+      html += '<div class="bst-card" style="border-color:rgba(255,216,95,0.45);"><img loading="lazy" src="' + DOOM_MEDIA + 'bestiary_porotce.webp" data-image-fallback="hide">'
         + '<div><b>⚖️ POROTA</b><div class="bst-sub">TAJNÝ BOSS · svržena</div>'
         + '<div class="bst-desc">Instance, která celý prokletý žebříček stvořila. Vějíře bodovacích tabulek, přivolává porotce i drony.</div>'
         + '<div class="bst-tip">💡 Probouzí se po nalezení všech 3 spisů poroty.</div></div></div>';
@@ -2374,9 +2389,10 @@
   }
 
   // ---------- ONLINE LEADERBOARD (Supabase) ----------
-  const scoresOnline = ['tymtrampolin.cz','www.tymtrampolin.cz'].includes(location.hostname);
+  const scoresOnline = ['https://tymtrampolin.cz','https://www.tymtrampolin.cz'].includes(location.origin);
+  const scoreRequest = { referrerPolicy: 'no-referrer', credentials: 'omit', cache: 'no-store', redirect: 'error' };
   const SB_URL = 'https://vdvvcdikpquajfzxprnr.supabase.co';
-  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkdnZjZGlrcHF1YWpmenhwcm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDg0NzcsImV4cCI6MjA5MjE4NDQ3N30.UoK2QCAHuc5HRcPzeEUkm13pCgyfcxHaE_l5wZcnmtM';
+  const SB_KEY = 'sb_publishable_Y04q7Q2HKkzbNruooHbX5g_h7jyoml2';
   const DOOM_NAME_KEY = 'tt_doom_name_v1';
   let onlineSubmitted = false;
   let lastRun = null;
@@ -2386,10 +2402,30 @@
     try { return (localStorage.getItem(DOOM_NAME_KEY) || 'ANONYM').trim().slice(0, 20) || 'ANONYM'; } catch (err) { return 'ANONYM'; }
   }
 
+  // Explicit, in-memory publication choice scoped to this nickname and visit.
   const setNameEl = document.getElementById('setName');
+  const setShare = document.getElementById('setShare');
+  const ngShare = document.getElementById('ngShare');
+  const shareStatus = document.getElementById('shareStatus');
+  let sharedName = '';
+  function sharing() { return scoresOnline && sharedName !== '' && sharedName === getPlayerName(); }
+  function changeSharing(enabled) {
+    sharedName = scoresOnline && enabled ? getPlayerName() : '';
+    ngShare.checked = setShare.checked = sharing();
+    ngShare.disabled = setShare.disabled = !scoresOnline;
+    shareStatus.textContent = !scoresOnline ? 'V náhledu se výsledky neodesílají.' :
+      sharing() ? 'Následující výsledky budou veřejné.' : 'Další výsledky zůstanou v zařízení.';
+  }
+  changeSharing(false);
+  if (!scoresOnline) document.getElementById('ngShareText').textContent = 'V náhledu se výsledky neodesílají.';
+  setShare.addEventListener('change', () => changeSharing(setShare.checked));
+  window.addEventListener('storage', event => {
+    if (event.key === DOOM_NAME_KEY || !event.key) changeSharing(false);
+  });
   try { setNameEl.value = localStorage.getItem(DOOM_NAME_KEY) || ''; } catch (err) {}
   setNameEl.oninput = () => {
-    try { localStorage.setItem(DOOM_NAME_KEY, setNameEl.value.trim().slice(0, 20)); } catch (err) {}
+    changeSharing(false);
+    try { localStorage.setItem(DOOM_NAME_KEY, setNameEl.value.trim().slice(0, 12)); } catch (err) {}
   };
 
   function submitOnlineScore(scoreVal, waveVal, killsVal, victory, extra) {
@@ -2407,13 +2443,13 @@
     if (extra && extra.time_sec != null) body.time_sec = extra.time_sec;
     lastRun = { mode: body.mode, name: body.name, score: body.score, wave: body.wave, time_sec: body.time_sec, daily: body.daily || null };
     try { localStorage.setItem('tt_doom_lastrun_v1', JSON.stringify(lastRun)); } catch (err) {}
-    if (!scoresOnline) return;
+    if (!sharing()) return;
     try {
       fetch(SB_URL + '/rest/v1/doom_scores', {
+        ...scoreRequest,
         method: 'POST',
         headers: {
           apikey: SB_KEY,
-          Authorization: 'Bearer ' + SB_KEY,
           'Content-Type': 'application/json',
           Prefer: 'return=minimal',
         },
@@ -2450,18 +2486,19 @@
     return '<div class="lb-row" style="' + bg + '">'
       + '<span class="lb-rank" style="color:' + (isMe ? '#ffd85f' : accent) + '">' + medal + '</span>'
       + '<span class="lb-name"><b style="color:' + nameCol + '">' + label + '</b>'
-      + '<span class="lb-sub">' + sub + '</span></span>'
-      + '<span class="lb-val" style="color:' + accent + '">' + val + '</span>'
+      + '<span class="lb-sub">' + esc(sub) + '</span></span>'
+      + '<span class="lb-val" style="color:' + accent + '">' + esc(val) + '</span>'
       + '</div>';
   }
 
   // spočítá pozici hráče: kolik záznamů je LEPŠÍCH (count přes Content-Range)
   function fetchRank(cfg, myVal) {
-    if (!scoresOnline) return Promise.resolve(null);
+    if (!sharing() || !Number.isFinite(myVal)) return Promise.resolve(null);
     const op = cfg.better; // gt (skóre) nebo lt (čas)
     const url = SB_URL + '/rest/v1/doom_scores?select=name&' + cfg.rankField + '=' + op + '.' + myVal + cfg.extra;
     return fetch(url, {
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, Prefer: 'count=exact', Range: '0-0' },
+      ...scoreRequest,
+      headers: { apikey: SB_KEY, Prefer: 'count=exact', Range: '0-0' },
     }).then(r => {
       const cr = r.headers.get('content-range') || '';
       const total = parseInt((cr.split('/')[1] || '0'), 10);
@@ -2473,7 +2510,7 @@
     opts = opts || {};
     const mode = opts.mode || 'global';
     const cfg = LB_MODES[mode];
-    const highlight = opts.highlight; // {name, score, wave, time_sec} právě dohraný běh
+    const highlight = sharing() ? opts.highlight : null; // {name, score, wave, time_sec} právě dohraný běh
     const box = document.createElement('div');
     box.className = 'lb-box';
     box.innerHTML = '<div class="lb-title" style="color:' + cfg.accent + '">' + cfg.title
@@ -2486,7 +2523,8 @@
       return;
     }
     fetch(SB_URL + '/rest/v1/doom_scores?select=' + cfg.sel + '&order=' + cfg.order + '&limit=5' + cfg.extra, {
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
+      ...scoreRequest,
+      headers: { apikey: SB_KEY },
     })
       .then(r => (r.ok ? r.json() : null))
       .then(rows => {
@@ -2966,6 +3004,7 @@
   }
   function openNameGate(after) {
     nameGateAfter = after || null;
+    ngShare.checked = sharing();
     ngInput.value = (hasChosenName() && getPlayerName() !== 'ANONYM') ? getPlayerName() : '';
     nameGateEl.classList.remove('hidden');
     setTimeout(() => { try { ngInput.focus(); } catch (e) {} }, 60);
@@ -2973,22 +3012,36 @@
   function closeNameGate() {
     nameGateEl.classList.add('hidden');
     const cb = nameGateAfter; nameGateAfter = null;
-    if (cb) cb();
+    if (cb) cb(); else identityChip.focus();
   }
-  function markNamed(name) {
+  function markNamed(name, publish = false) {
     try {
-      if (name != null) localStorage.setItem(DOOM_NAME_KEY, name.trim().slice(0, 12));
+      localStorage.setItem(DOOM_NAME_KEY, (name || '').trim().slice(0, 12));
       localStorage.setItem('tt_doom_named_v1', '1');
     } catch (e) {}
+    setNameEl.value = getPlayerName() === 'ANONYM' ? '' : getPlayerName();
+    changeSharing(publish);
     updateIdentity();
     refreshMenu();
   }
   document.getElementById('ngConfirm').onclick = () => {
     const v = ngInput.value.trim();
-    markNamed(v || null);
+    markNamed(v, ngShare.checked);
     closeNameGate();
   };
-  document.getElementById('ngSkip').onclick = () => { markNamed(null); closeNameGate(); };
+  document.getElementById('ngSkip').onclick = () => { markNamed(ngInput.value); closeNameGate(); };
+  ngInput.addEventListener('input', () => { ngShare.checked = false; });
+  nameGateEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      nameGateAfter = null; closeNameGate(); return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = nameGateEl.querySelectorAll('input:enabled,a,button:enabled');
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   ngInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('ngConfirm').click(); } });
   identityChip.onclick = () => openNameGate(null);
 
@@ -3033,7 +3086,7 @@
     }
     if (!scoresOnline) return;
     fetch(SB_URL + '/rest/v1/doom_scores?select=score&daily=eq.' + todayStr() + '&order=score.desc&limit=1',
-      { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
+      { ...scoreRequest, headers: { apikey: SB_KEY } })
       .then(r => (r.ok ? r.json() : null))
       .then(rows => { const el = document.getElementById('dailyMeta'); if (el && rows && rows.length) el.textContent = 'dnes vede ' + fmtNum(rows[0].score); })
       .catch(() => {});
@@ -3814,7 +3867,7 @@
       <div class="card"><b>Čas</b><br>${mins}:${secs < 10 ? '0' : ''}${secs}</div>
     </div>`;
     const killerHtml = endKiller ? `<div class="death-banner">
-        <img src="${DOOM_MEDIA}boss_${endKiller.id}.webp" alt="" onerror="this.style.display='none'">
+        <img src="${DOOM_MEDIA}boss_${endKiller.id}.webp" alt="" data-image-fallback="remove">
         <div class="db-txt"><span class="db-label">Poražen bossem</span>
         <b>${endKiller.name}</b><i>„${endKiller.quote}"</i></div>
       </div>` : '';

@@ -1,6 +1,7 @@
+import config from "../data/public-api.json";
 import { discardLegacyLogin, liveSite, requestPolicy, SUPABASE_URL } from "./services";
 
-export const SUPABASE_KEY = "sb_publishable_Y04q7Q2HKkzbNruooHbX5g_h7jyoml2";
+export const SUPABASE_KEY = config.apiKey;
 export const production = liveSite();
 
 // The publishable API key identifies the application. It is not a user JWT.

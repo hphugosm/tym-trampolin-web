@@ -1,4 +1,5 @@
 // @ts-check
+import { protectDocuments } from "./tools/content-policy.mjs";
 import { copyFile, writeFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
@@ -86,6 +87,7 @@ export default defineConfig({
           }
           await copyFile(new URL("sitemap-0.xml",dir), new URL("sitemap.xml",dir));
           await copyFile(new URL("HymnaTT_original.mp3",dir), new URL("HymnaTT.mp3",dir));
+          await protectDocuments(dir);
         },
       },
     },

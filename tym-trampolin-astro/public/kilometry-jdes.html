@@ -374,7 +374,7 @@
   </div>
 
   <div class="leaderboardBox panel">
-    <p class="leaderboardTitle">Leaderboard Kilometry Jdeš</p>
+    <p class="leaderboardTitle">Nejlepší běhy na tomto zařízení</p>
     <p class="leaderboardEmpty" id="leaderboardEmpty">Zatím žádné zapsané skóre.</p>
     <ul class="leaderboardList" id="leaderboardList"></ul>
   </div>
@@ -397,7 +397,6 @@
   syncMotion();
   const LEADERBOARD_KEY = "tt_dino_leaderboard_v1";
   const MAX_LEADERBOARD = 12;
-  const tracker = window.TTTracking || null;
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -494,7 +493,6 @@
   };
 
   let leaderboard = [];
-  let globalLeaderboard = [];
   let shuffledHymnTracks = [];
   let hymnTrackIndex = 0;
   let lastPlayedHymn = '';
@@ -549,175 +547,43 @@
   }
 
   // Guest identity is local to this game; no newsletter profile is read.
-  function getCurrentUser() {
-    return { name: 'Hráč', email: 'local@player' };
-  }
-
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-  function sortLeaderboard() {
-    leaderboard.sort((a, b) => Number(b.best || 0) - Number(a.best || 0) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-    leaderboard = leaderboard.slice(0, MAX_LEADERBOARD);
-  }
-
-  function buildSummaryUrl(endpoint) {
-    const safe = String(endpoint || '').trim();
-    if (!safe) return '';
-    return safe.includes('?') ? safe + '&mode=summary' : safe + '?mode=summary';
-  }
-
-  function hashEmail(email) {
-    const base = String(email || '').toLowerCase();
-    let hash = 2166136261;
-    for (let i = 0; i < base.length; i++) {
-      hash ^= base.charCodeAt(i);
-      hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-    }
-    return 'h_' + (hash >>> 0).toString(16);
-  }
-
-  function submitGlobalPersonalBest(scoreValueRaw) {
-    if (!tracker || !tracker.trackEvent) return;
-    const user = getCurrentUser();
-    const scoreValueNum = Math.floor(Number(scoreValueRaw || 0));
-    if (scoreValueNum <= 0) return;
-    tracker.trackEvent('dino_leaderboard_pb', {
-      metric: 'dino_leaderboard_pb',
-      value: scoreValueNum,
-      user: String(user.name || 'Neznamy hrac'),
-      meta: {
-        name: String(user.name || 'Neznamy hrac'),
-        emailHash: hashEmail(user.email),
-        score: scoreValueNum
-      }
-    });
-    if (tracker.flushQueue) {
-      setTimeout(() => tracker.flushQueue(), 80);
-    }
-  }
-
-  async function loadGlobalLeaderboard() {
-    if (!tracker || !tracker.getEndpoint) return;
-    const endpoint = String(tracker.getEndpoint() || '').trim();
-    if (!endpoint) return;
-    try {
-      const url = buildSummaryUrl(endpoint);
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || !Array.isArray(data.dinoLeaderboard)) return;
-      globalLeaderboard = data.dinoLeaderboard
-        .filter((x) => x && Number(x.best || 0) > 0)
-        .map((x) => ({
-          name: String(x.name || 'Neznamy hrac'),
-          best: Number(x.best || 0),
-          source: 'global'
-        }))
-        .slice(0, 50);
-      renderLeaderboard();
-    } catch (e) {}
-  }
-
+  // Keep the score history but never use a player's name or email to identify a run.
   function loadLeaderboard() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '[]');
-      leaderboard = Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      leaderboard = [];
-    }
-    sortLeaderboard();
-    if (leaderboard.length) {
-      game.best = Math.max(game.best, Math.floor(Number(leaderboard[0].best || 0)));
-    }
+      const previous = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || '[]');
+      leaderboard = previous.map(row => Math.floor(Number(row?.best ?? row)))
+        .filter(value => Number.isSafeInteger(value) && value > 0)
+        .sort((a, b) => b - a).slice(0, MAX_LEADERBOARD);
+      if (previous.length) saveLeaderboard();
+    } catch { leaderboard = []; }
+    game.best = Math.max(game.best, leaderboard[0] || 0);
   }
 
   function saveLeaderboard() {
-    // Private browsing or denied storage must never interrupt a run.
-    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard)); } catch (e) {}
+    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(leaderboard)); } catch {}
   }
 
   function renderLeaderboard() {
-    if (!ui.leaderboardList || !ui.leaderboardEmpty) return;
-    ui.leaderboardList.innerHTML = '';
-    const mergedMap = {};
-
-    leaderboard.forEach((entry) => {
-      const key = String((entry.email || entry.name || 'local') + '|local').toLowerCase();
-      const prev = mergedMap[key];
-      if (!prev || Number(entry.best || 0) > Number(prev.best || 0)) {
-        mergedMap[key] = {
-          name: entry.name || 'Hráč',
-          best: Number(entry.best || 0),
-          source: 'local'
-        };
-      }
-    });
-
-    globalLeaderboard.forEach((entry) => {
-      const key = String((entry.name || 'global') + '|global').toLowerCase();
-      const prev = mergedMap[key];
-      if (!prev || Number(entry.best || 0) > Number(prev.best || 0)) {
-        mergedMap[key] = {
-          name: entry.name || 'Neznamy hrac',
-          best: Number(entry.best || 0),
-          source: 'global'
-        };
-      }
-    });
-
-    const merged = Object.keys(mergedMap)
-      .map((k) => mergedMap[k])
-      .sort((a, b) => Number(b.best || 0) - Number(a.best || 0))
-      .slice(0, MAX_LEADERBOARD);
-
-    if (merged.length) {
-      game.best = Math.max(game.best, Math.floor(Number(merged[0].best || 0)));
-    }
-
-    if (!merged.length) {
-      ui.leaderboardEmpty.style.display = 'block';
-      return;
-    }
-    ui.leaderboardEmpty.style.display = 'none';
-    merged.forEach((entry, idx) => {
+    ui.leaderboardList.replaceChildren();
+    ui.leaderboardEmpty.style.display = leaderboard.length ? 'none' : 'block';
+    leaderboard.forEach((best, idx) => {
       const li = document.createElement('li');
-      li.innerHTML = '<span class="leaderboardRank">#' + (idx + 1) + '</span>' +
-        '<span>' + escapeHtml(entry.name || 'Hráč') + (entry.source === 'global' ? ' <small>(global)</small>' : '') + '</span>' +
-        '<span class="leaderboardScore">' + Math.floor(Number(entry.best || 0)) + '</span>';
-      ui.leaderboardList.appendChild(li);
+      const rank = document.createElement('span');
+      rank.className = 'leaderboardRank';
+      rank.textContent = '#' + (idx + 1);
+      const points = document.createElement('span');
+      points.className = 'leaderboardScore';
+      points.textContent = String(best);
+      li.append(rank, points);
+      ui.leaderboardList.append(li);
     });
   }
 
-  function updateLeaderboardWithScore(newScore) {
-    const user = getCurrentUser();
-    const email = String(user.email || 'local@player').toLowerCase();
-    const nowIso = new Date().toISOString();
-    const existing = leaderboard.find((x) => String(x.email || '').toLowerCase() === email);
-    if (existing) {
-      if (Number(newScore) > Number(existing.best || 0)) {
-        existing.best = Number(newScore);
-        existing.name = user.name;
-        existing.updatedAt = nowIso;
-      }
-    } else {
-      leaderboard.push({
-        name: user.name,
-        email,
-        best: Number(newScore),
-        updatedAt: nowIso
-      });
-    }
-    sortLeaderboard();
+  function updateLeaderboardWithScore(score) {
+    if (!Number.isFinite(score) || score <= 0) return;
+    leaderboard = [...leaderboard, Math.floor(score)].sort((a, b) => b - a).slice(0, MAX_LEADERBOARD);
     saveLeaderboard();
     renderLeaderboard();
-    submitGlobalPersonalBest(newScore);
   }
 
   function persist() {
@@ -812,9 +678,6 @@
     setStatus('Běž! Rychlost se bude postupně zvyšovat. Dvojskok nespaluj zbytečně.');
     updateHUD();
 
-    if (tracker && tracker.trackEvent) {
-      tracker.trackEvent('dino_game_start', { metric: 'dino_game_start', value: 1 });
-    }
   }
 
   function showMenu() {
@@ -1012,8 +875,7 @@
     game.gameOver = true;
     const finalScore = Math.floor(game.score);
     updateLeaderboardWithScore(finalScore);
-    loadGlobalLeaderboard();
-    game.best = Math.max(game.best, finalScore, leaderboard.length ? Math.floor(Number(leaderboard[0].best || 0)) : 0);
+    game.best = Math.max(game.best, finalScore, leaderboard[0] || 0);
     persist();
     updateHUD();
     emit(x, y, 44, currentSkin().primary, 2.2);
@@ -1027,13 +889,6 @@
     playNextHymnAfterDeath();
     showMenu();
 
-    if (tracker && tracker.trackEvent) {
-      tracker.trackEvent('dino_game_over', {
-        metric: 'dino_game_over',
-        value: Math.floor(game.score),
-        meta: { topScore: Math.floor(game.best) }
-      });
-    }
   }
 
   function update(dt) {
@@ -1503,27 +1358,11 @@
 
   resize();
 
-  if (tracker && tracker.flushQueue) {
-    setTimeout(() => tracker.flushQueue(), 120);
-  }
-
   loadLeaderboard();
   renderLeaderboard();
-  loadGlobalLeaderboard();
-  setInterval(loadGlobalLeaderboard, 45000);
   updateHUD();
   showMenu();
-
-  setStatus('Hraj rovnou bez registrace. Spusť běh a drž rytmus.');
-
-  if (tracker && tracker.trackPageView) {
-    tracker.trackPageView('views_dino_game');
-  }
-
-  if (!tracker || !tracker.getEndpoint || !tracker.getEndpoint()) {
-    setStatus('Hraj bez registrace. Skóre se ukládá jen v tomto prohlížeči, pokud je úložiště dostupné.');
-  }
-
+  setStatus('Hraj bez registrace. Skóre se ukládá jen v tomto prohlížeči, pokud je úložiště dostupné.');
   shuffleHymnTracks();
 
   requestAnimationFrame(loop);

@@ -1,5 +1,5 @@
 /* Service worker pro DOOM BOUNCE — cache-first pro herní assety, síť pro zbytek webu. */
-const CACHE = 'doom-bounce-v9';
+const CACHE = 'doom-bounce-v10';
 
 const CORE = [
   'tym_trampolin_doom.html',
@@ -45,8 +45,8 @@ function isDoomAsset(url) {
   if (u.origin !== self.location.origin) return false;
   const path = u.pathname;
   const file = path.split('/').pop();
-  if (RUNTIME_PREFIXES.some(p => path.includes(p))) return true;
-  if (CORE.includes(file) || RUNTIME_FILES.includes(file)) return true;
+  if (RUNTIME_PREFIXES.some(p => path.startsWith(p))) return true;
+  if (path === '/' + file && (CORE.includes(file) || RUNTIME_FILES.includes(file))) return true;
   return false;
 }
 
@@ -54,7 +54,10 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || !isDoomAsset(req.url)) return; // zbytek webu jde normálně na síť
 
-  const isHtml = req.url.includes('tym_trampolin_doom.html') || req.mode === 'navigate';
+  const resource = new URL(req.url);
+  // Only the canonical path belongs in the cache. Never retain a shared query.
+  const key = resource.origin + resource.pathname;
+  const isHtml = resource.pathname === '/tym_trampolin_doom.html' || req.mode === 'navigate';
 
   if (isHtml) {
     // HTML: network-first, cache jen jako offline fallback — updaty hry se projeví hned
@@ -62,10 +65,10 @@ self.addEventListener('fetch', event => {
       fetch(req).then(resp => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
+          caches.open(CACHE).then(c => c.put(key, copy));
         }
         return resp;
-      }).catch(() => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })))
+      }).catch(() => caches.open(CACHE).then(c => c.match(key)))
     );
     return;
   }
@@ -73,11 +76,11 @@ self.addEventListener('fetch', event => {
   // média a hudba: cache-first (neměnné soubory)
   event.respondWith(
     caches.open(CACHE).then(cache =>
-      cache.match(req, { ignoreSearch: true }).then(hit => {
+      cache.match(key).then(hit => {
         if (hit) return hit;
         return fetch(req).then(resp => {
           // media servery vrací 206 na range requesty — cachovat jen plné 200
-          if (resp && resp.status === 200) cache.put(req, resp.clone());
+          if (resp && resp.status === 200) cache.put(key, resp.clone());
           return resp;
         });
       })
