@@ -22,7 +22,13 @@ export type Study = {
   people: string[];
   /** A teammate may have attended an event without a public code or publishing credit. */
   attendees?: string[];
-  attribution: "individual" | "pair" | "team" | "published";
+  attribution: "individual" | "pair" | "team" | "published" | "release" | "contributor";
+  progress?: {
+    asOf: string;
+    reviewOn: string;
+    heading: Dual;
+    events: {when: string; label: Dual; text: Dual}[];
+  };
   topics: Topic[];
   stack: string[];
   question: Dual;
@@ -189,7 +195,7 @@ const entries: Study[] = [
     status: tr("Studio prototype", "Prototyp studia"),
     date: tr("December 2026", "Prosinec 2026"),
     credit: tr("Team project · Hugo Kubíček", "Týmový projekt · Hugo Kubíček"),
-    attribution: "team", people: [hugo], topics: ["creative","engineering"],
+    attribution: "contributor", people: [hugo], topics: ["creative","engineering"],
     stack: ["Rust", "wgpu", "WGSL", "Metal"],
     question: tr("Does 29 frames per second look smooth?", "Stačí pro plynulý obraz 29 snímků za sekundu?"),
     motivation: tr("A small pause is easy to miss in a summary and hard to miss on a large screen. For an audiovisual set we wanted to change a scene while it was running and understand where the image fell behind.",
@@ -254,7 +260,7 @@ const entries: Study[] = [
       "Plánovač pro potravinové banky ověřuje, zda si rodiny mohou potraviny uskladnit, otevřít a uvařit. Pracuje s modelovým týdnem."),
     status: tr("Simulation · v1.4.1", "Simulace · v1.4.1"), date: tr("November 2026", "Listopad 2026"),
     credit: tr("Tým Trampolín · Submitted by Hugo Kubíček", "Tým Trampolín · Přihlásil Hugo Kubíček"),
-    attribution: "team", people: [hugo], topics: ["engineering", "data"], stack: ["TypeScript", "React", "Vite", "Vitest"],
+    attribution: "release", people: [hugo], topics: ["engineering", "data"], stack: ["TypeScript", "React", "Vite", "Vitest"],
     question: tr("How much should a meal plan change for one extra serving?", "Kolik změn v jídelníčku stojí jedna porce navíc?"),
     motivation: tr("A tin is little use without an opener. A large pack can go to waste in a household without refrigeration. The planner considers the conditions in a home before allocating a donation.",
       "Plechovka bez otvíráku moc nepomůže. Velké balení se v domácnosti bez lednice může zkazit. Plánovač proto před rozdělením zásob zohledňuje vybavení domácnosti."),
@@ -286,7 +292,7 @@ const entries: Study[] = [
     summary: tr("A fictional Christmas flight told through a 3D globe, a searchable itinerary and bilingual dispatches on one clock.",
       "Fiktivní vánoční let na 3D glóbu. Prohledávatelnou trasu a dvojjazyčná hlášení řídí společný čas."),
     status: tr("Released · v2.10.0", "Vydáno · v2.10.0"), date: tr("December 2026", "Prosinec 2026"),
-    credit: tr("Tým Trampolín · team release", "Tým Trampolín · týmové vydání"), attribution: "team", people: [hugo],
+    credit: tr("Tým Trampolín · team release", "Tým Trampolín · týmové vydání"), attribution: "release", people: [hugo],
     topics: ["creative", "engineering"], stack: ["React", "Three.js", "GeoNames", "Web Workers"],
     question: tr("How does a story keep its place when a visitor arrives halfway through?", "Jak se zapojit do příběhu, když dorazíte v polovině?"),
     motivation: tr("At the Prague stop, a viewer in Honolulu sees 07:21 on 24 December. On Kiritimati the clock also reads 07:21, but the date is 25 December. Both viewers should join the same scene in Prague. How do you keep that sequence intact on replay?",
@@ -318,7 +324,7 @@ const entries: Study[] = [
   },
 ];
 
-export const ongoing: Study[] = [
+export const ongoing: (Study & { progress: NonNullable<Study["progress"]> })[] = [
   {
     id: "tour-de-app",
     title: tr("Tour de App", "Tour de App"),
@@ -328,6 +334,15 @@ export const ongoing: Study[] = [
     date: tr("2026/27 season", "Ročník 2026/27"),
     credit: tr("Hugo Kubíček and Daniel Voženílek", "Hugo Kubíček a Daniel Voženílek"),
     attribution: "pair", people: [hugo, "Daniel Voženílek"], topics: ["engineering"], stack: [],
+    progress: {
+      asOf: "2026-12-29", reviewOn: "2027-01-15",
+      heading: tr("The qualifying round", "Nominační kolo"),
+      events: [
+        {when:"2026-10", label:tr("October 2026","Říjen 2026"), text:tr("Team registration","Přihlášení týmu")},
+        {when:"2026-11", label:tr("November and December","Listopad a prosinec"), text:tr("Test feedback","Zpětná vazba z testů")},
+        {when:"2027-01-15", label:tr("15 January 2027","15. ledna 2027"), text:tr("Scheduled close of the round","Plánovaný konec kola")},
+      ],
+    },
     question: tr("How far have we got?", "Kam jsme zatím došli?"),
     motivation: tr("In the online round, teams of two or three students work from a common brief. The organisers offer material on version control, containers and the two sides of a web app, the browser and the server.",
       "V online kole vyvíjejí dvoučlenné nebo tříčlenné týmy webovou aplikaci podle zadání. Pořadatel nabízí materiály k verzování, kontejnerům i vývoji v prohlížeči a na serveru."),
@@ -348,7 +363,8 @@ export const ongoing: Study[] = [
 ];
 
 export const studies = entries;
-const legacyTopics: Record<string, Topic[]> = {
+// Only these five legacy entries have reviewed individual attribution.
+const hugoArchive: Record<string, Topic[]> = {
   "website-studies": ["engineering", "creative"],
   "education-tools": ["education", "engineering"],
   "doom-bounce": ["creative", "engineering"],
@@ -356,6 +372,9 @@ const legacyTopics: Record<string, Topic[]> = {
   "ai-radio": ["creative", "ai"],
 };
 function archiveEntry(project: Project): Study {
+  if (!Object.hasOwn(hugoArchive, project.id)) {
+    throw new Error("Specify authorship and evidence for the new project " + project.id);
+  }
   const { en, cs } = project.text;
   const radio = project.id === "ai-radio";
   const limits: Record<string, Dual> = {
@@ -368,7 +387,7 @@ function archiveEntry(project: Project): Study {
     id: project.id, title: tr(en.title, cs.title), summary: tr(en.summary, cs.summary),
     status: tr(en.status, cs.status), date: radio ? tr("September 2026", "Září 2026") :
       project.id === "real-estate-video" ? tr("May – Sep 2026", "Květen až září 2026") : tr(project.year, project.year),
-    credit: individual, attribution: "individual", people: [hugo], topics: legacyTopics[project.id], stack: project.stack,
+    credit: individual, attribution: "individual", people: [hugo], topics: hugoArchive[project.id], stack: project.stack,
     question: tr(en.why, cs.why), motivation: tr(en.made[0], cs.made[0]),
     method: [], finding: radio ? tr("The prototype combined generated audio with an automated radio host.", "Prototyp spojil generovaný zvuk s automatizovaným moderováním.") : tr(en.made[1] ?? en.made[0], cs.made[1] ?? cs.made[0]),
     limit: limits[project.id] ?? tr(en.note ?? "", cs.note ?? ""),
@@ -383,7 +402,8 @@ function archiveEntry(project: Project): Study {
     ],
   };
 }
-export const archive = original.filter(project => !entries.some(entry => entry.id === project.id)).map(archiveEntry);
+const featuredIds = new Set([...entries,...ongoing].map(p=>p.id));
+export const archive = original.filter(project => !featuredIds.has(project.id)).map(archiveEntry);
 export const portfolio = [...entries, ...ongoing, ...archive];
 export function getStudy(id: string) {
   const item = portfolio.find(study => study.id === id);

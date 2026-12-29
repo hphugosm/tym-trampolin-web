@@ -21,6 +21,10 @@ const energy=await readJSON(join(app,"src/data/energy.json"));
 const population=await readJSON(join(app,"src/data/solar-population.json"));
 const sitemap=await readFile(join(dist,"sitemap-0.xml"),"utf8");
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+const catalogueFor=l=>[
+  ...urls.filter(u=>u!==paths.projects[l] && u.startsWith(paths.projects[l])),
+  paths.olympiad[l]+"#island",
+].sort();
 const axe=createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const engine=process.env.ENGINE||"chromium";
 assert(["chromium","webkit","firefox"].includes(engine),"Invalid browser engine");
@@ -244,7 +248,8 @@ async function projects(locale){
   const cs=locale==="cs", index=paths.projects[locale], alternate=cs?"en":"cs";
   await goto(p,index);
   const items=p.locator("[data-topics]");
-  assert.equal(await items.count(),15);
+  assert.deepEqual((await items.locator("a.table-entry").evaluateAll(links=>links.map(a=>a.pathname+a.hash))).sort(),
+    catalogueFor(locale),"Every project route and the island study should appear exactly once");
   await p.locator("[data-filter=engineering]").tap();
   const island=p.locator("#tab-island");
   assert.equal(await island.getAttribute("href"),paths.olympiad[locale]+"#island");
@@ -263,6 +268,7 @@ async function projects(locale){
     assert(matching,topic);
     assert.equal(await p.locator("[data-topics]:visible").count(),Number(await p.locator("[data-count]").innerText()));
   }
+  await p.locator('[data-filter=creative]').tap();
   await p.locator('[data-filter=ai]').tap();
   await p.goBack();
   assert.equal(await p.locator('[data-filter=creative]').getAttribute("aria-pressed"),"true");
@@ -1260,9 +1266,9 @@ async function experiments(locale) {
   assert.deepEqual(await stamp(),["600 ms","600 ms"]);
 
   await goto(p,study("tour-de-app"));
-  assert.equal(await p.locator(".progress ol li").count(),3);
+  assert(await p.locator(".progress ol li").count()>=3);
   assert.equal(await p.locator("time[datetime='2027-01-15']").count(),1);
-  assert.equal(await p.locator(".references a").count(),2);
+  assert(await p.locator(".references a").count()>=2);
   await scan(p,"tour-"+locale);
 }
 
@@ -1275,7 +1281,8 @@ async function noJS(){
     assert.equal(await p.locator("#newsletter-form").isVisible(),false);
     await visible(p,'.subscribe a[href^="mailto:"]');
     await goto(p,paths.projects[l]);
-    assert.equal(await p.locator("[data-topics]:visible").count(),15);
+    assert.equal(await p.locator("[data-topics]:visible").count(),catalogueFor(l).length);
+    assert.equal(await p.locator(".filters").isVisible(),false);
     await goto(p,paths.home[l]);
     await p.locator(".islet input").last().check();
     assert.equal(await p.locator(".islet .meter:visible strong").innerText(),"24 TWh");

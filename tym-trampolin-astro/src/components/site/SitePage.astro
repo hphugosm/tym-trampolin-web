@@ -39,9 +39,12 @@ const schema = {
       ? (locale === "cs" ? "Naše rozpracovaná aplikace pro Tour de App 2026/27" : "Our application in progress for Tour de App 2026/27")
       : project.title[locale],
     creditText:project.role[locale],
-    ...(project.attribution === "published" ? {publisher: creditedPeople} : {
-      author: project.attribution === "team" ? { "@type":"Organization", name:"Tým Trampolín" } : creditedPeople,
-    }),
+    // A submission, publishing account or studio revision is not an author list.
+    ...(project.attribution === "published" ? {publisher: creditedPeople} :
+      project.attribution === "release" ? {publisher: {"@type":"Organization", name:"Tým Trampolín"}} :
+      project.attribution === "contributor" ? {contributor: creditedPeople} :
+      project.attribution === "team" ? {author: {"@type":"Organization", name:"Tým Trampolín"}} :
+      {author: creditedPeople}),
     keywords: project.stack.join(", "), citation: project.links.filter(link => link.kind === "proof").map(link => link.href),
   } : blogEntry ? {
     "@type":"BlogPosting", headline: blogEntry.data.title, mainEntityOfPage: url, datePublished:blogEntry.data.publishedAt,

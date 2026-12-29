@@ -27,6 +27,25 @@ for(const project of data.projects) for (const field of ["title","summary","stat
   for(const l of ["en","cs"]) assert.ok(project[field][l].trim(),project.id+": "+field+" "+l);
 }
 
+const names=new Set(data.team.map(m=>m.name));
+for (const project of data.projects) {
+  const people = [...project.people,...(project.attendees||[])];
+  assert.ok(people.length && people.every(name=>names.has(name)),project.id+" unknown profile");
+  assert.equal(new Set(people).size, people.length,project.id+" repeated profile");
+  if (project.attribution==="individual") assert.equal(project.people.length,1,project.id);
+  if (project.attribution==="pair") assert.equal(project.people.length,2,project.id);
+  if (project.progress) {
+    const {asOf,reviewOn,events}=project.progress;
+    for(const day of [asOf,reviewOn]) assert.equal(new Date(day).toISOString().slice(0,10),day);
+    assert.ok(asOf<reviewOn && events.length>0,project.id+" progress dates");
+    for (const event of events) for (const field of ["label","text"]) {
+      assert.ok(event[field].cs.trim() && event[field].en.trim(),project.id+" missing progress translation");
+    }
+    const due = new Date().toISOString().slice(0,10)>=reviewOn;
+    console.log((due ? "Review due" : "Next status review")+" · "+reviewOn+" · "+project.id+" · snapshot "+asOf);
+  }
+}
+
 const update=structuredClone(data);
 update.team.reverse();
 update.results.reverse().unshift({...update.results[0],id:"fixture",date:"2027-01-01"});

@@ -29,7 +29,8 @@ const migration = p.id === "tt-decin";
 const lab = ["tt-decin","nokitchen","clearmessage"].includes(p.id);
 const recognition = p.id === "yezam";
 const visual = p.id === "triple-t";
-const progress = p.id === "tour-de-app";
+const progress = p.progress;
+const asOf = progress && new Date(progress.asOf).toLocaleDateString(cs?"cs-CZ":"en-GB",{dateStyle:"long",timeZone:"UTC"});
 const club = p.id === "democraticon";
 const flight = p.id === "silent-night";
 const screen = flight || p.id==="nokitchen";
@@ -109,7 +110,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     <dl class="facts">
       <div><dt>{cs?"Období":"When"}</dt><dd>{p.date[l]}</dd></div>
       <div><dt>{cs?"Stav":"Status"}</dt><dd>{p.status[l]}</dd></div>
-      {progress ? <div><dt>{cs?"K datu":"As of"}</dt><dd><time datetime="2026-12-29">{cs?"29. prosince 2026":"29 December 2026"}</time></dd></div>
+      {progress ? <div><dt>{cs?"K datu":"As of"}</dt><dd><time datetime={progress.asOf}>{asOf}</time></dd></div>
         : <div><dt>{cs?"Nástroje":"Tools"}</dt><dd>{p.stack.join(" · ")}</dd></div>}
       <div><dt>{cs?"Témata":"Topics"}</dt><dd>{p.topics.map(topic => <a href={pagePath(l,"projects")+"?topic="+topic}>{topics[topic][l]}</a>)}</dd></div>
     </dl>
@@ -129,11 +130,9 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
   {progress ? <section id="method" class="case-row split progress">
     <div>
       <p class="eyebrow">{cs?"Ze zápisníku týmu":"Team log"}</p>
-      <h2>{cs?"Nominační kolo":"The qualifying round"}</h2>
+      <h2>{progress.heading[l]}</h2>
       <ol>
-        <li><time datetime="2026-10">{cs?"Říjen 2026":"October 2026"}</time>{cs?"Přihlášení týmu":"Team registration"}</li>
-        <li><time datetime="2026-11">{cs?"Listopad a prosinec":"November and December"}</time>{cs?"Zpětná vazba z testů":"Test feedback"}</li>
-        <li><time datetime="2027-01-15">{cs?"15. ledna 2027":"15 January 2027"}</time>{cs?"Plánovaný konec kola":"Scheduled close of the round"}</li>
+        {progress.events.map(event=><li><time datetime={event.when}>{event.label[l]}</time>{event.text[l]}</li>)}
       </ol>
     </div>
     <div class="prose">

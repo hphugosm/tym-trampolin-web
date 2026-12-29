@@ -182,8 +182,12 @@ def check_public(page, pair, locale, article):
             assert 'Robin János Morvai' in text and 'Microsoft MakeCode' in text
     if path.startswith(PATHS['projects'][locale]) and path != PATHS['projects'][locale]:
         assert item['@type'] == 'CreativeWork' and item['name']
-        if path.endswith(('/nokitchen/', '/silent-night/', '/democraticon/', '/triple-t/')):
+        if path.endswith('/democraticon/'):
             assert item['author']['@type'] == 'Organization', f'Incorrect individual attribution: {path}'
+        if path.endswith(('/nokitchen/', '/silent-night/')):
+            assert 'author' not in item and item['publisher'] == {'@type': 'Organization', 'name':'Tým Trampolín'}
+        if path.endswith('/triple-t/'):
+            assert 'author' not in item and [person['name'] for person in item['contributor']] == ['Hugo Kubíček']
         if path.endswith('/tt-decin/'):
             assert 'publisher' in item and 'author' not in item
             assert [person['name'] for person in item['publisher']] == ['Hugo Kubíček']
