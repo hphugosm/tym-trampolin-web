@@ -23,9 +23,10 @@ const style=`
   footer span:first-child{color:#173da5;letter-spacing:-.025em;font-size:21px}
   .art{position:relative;display:grid;place-items:center}
   .photo{width:490px;height:366px;object-fit:cover}
-  .projection{width:515px;position:absolute;right:-21px;top:-14px}
+  .island{position:relative;width:547px;height:auto}
+  .sun{width:140px;height:140px;border-radius:50%;background:#ff5126;position:absolute;top:44px;left:122px}
   .disc{width:168px;height:168px;border-radius:50%;background:#ff5126;position:absolute;right:86px;top:44px}
-  .leap{width:394px;position:relative}
+  .plate{object-fit:contain;background:#0e0f14}
   .field{height:420px}
   .mesh{position:absolute;width:570px;top:-68px;right:-44px}
   .clock{font:italic 505 185px/1 'Newsreader Variable';color:white;background:#173da5;width:330px;height:330px;border-radius:50%;display:grid;place-items:center;padding-top:44px;letter-spacing:-.07em}
@@ -37,12 +38,14 @@ export async function renderCards({catalogue:d,render,tab,root}){
   const out=join(root,"media","og");
   await mkdir(out,{recursive:true});
   const covers={
+    default:["portfolio/responsive/island-880.webp","island"],yezam:["portfolio/yezam.webp"],
+    "triple-t":["portfolio/triple-t.webp","plate"],"tour-de-app":["portfolio/tour-de-app.webp"],
     energomapa:["portfolio/energy-print.webp"],clearmessage:["portfolio/letter-print.webp","letter"],
     democraticon:["team-trio.webp"],"tt-decin":["portfolio/migration-print.svg","map"],
     nokitchen:["portfolio/nokitchen.webp","work"],"silent-night":["portfolio/silent-night.webp","work"],
     "education-tools":["portfolio/school.webp","work"],"real-estate-video":["../banners/ai-videa-card.jpg"],
     "website-studies":["portfolio/skyring.webp"],"doom-bounce":["doom_title.webp"],
-    about:["team-coding.webp"],journey:["team-trio.webp"],olympiad:["portfolio/energy-print.webp"],gallery:["team-consultation.webp"]
+    about:["team-coding.webp"],journey:["team-trio.webp"],olympiad:["portfolio/responsive/island-880.webp","island"],gallery:["team-consultation.webp"]
   };
   for (const l of ["en","cs"]){
     const t=(en,cs)=>l==="en"?en:cs;
@@ -58,9 +61,7 @@ export async function renderCards({catalogue:d,render,tab,root}){
     for(const {id,title,caption} of entries){
       const cover=covers[id];
       const field=`<svg class="mesh" viewBox="0 0 700 560" fill="none" stroke="#214bea" stroke-width="1.7"><path d="${fieldPath(id==="projects"?2:1)}"/></svg>`;
-      const image=cover?`<img src="/media/${cover[0]}" class="photo ${cover[1]||""}">`:
-        id==="default"?`<svg class="projection" viewBox="0 0 700 560" fill="none" stroke="#214bea" stroke-width="1.65"><path d="${fieldPath(0)}"/></svg>
-        <div class="disc"></div><img class="leap" src="/media/portfolio/leap-920.webp">`:
+      const image=cover?`${cover[1]==="island"?'<div class="sun"></div>':""}<img src="/media/${cover[0]}" class="photo ${cover[1]||""}">`:
         ["blog","shake"].includes(id)?`<div class="clock">30s</div>`:`<div class="disc"></div>${field}`;
       const html=`<div class="card ${id}">
         <header><div class="lockup"><img src="/brand/tt-symbol.webp">Tým Trampolín</div><span>${t("Prague, CZ","Praha, CZ")} &nbsp; / &nbsp; 2026</span></header>

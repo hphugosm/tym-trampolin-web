@@ -1,0 +1,107 @@
+---
+import { clocks, frameAt, timeText, differenceText, initialTime } from "../../scripts/cadence";
+import type { Locale } from "../../i18n/routes";
+import ShareStudy from "./ShareStudy.astro";
+interface Props {locale: Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+---
+<section class="cadence" id="explore" aria-labelledby="frame-title" data-locale={l}>
+  <p class="eyebrow">{cs?"Vizuální cvičení · modelové časy":"Visual study · simulated times"}</p>
+  <h2 id="frame-title">{cs?"Stejný průměr, jiný pohyb":"Same average, different motion"}</h2>
+  <p class="lede">{cs?"Na obou osách je 30 intervalů za jednu sekundu. Vlevo jsou pravidelné. Vpravo se mezi 400 a 600 ms obraz na chvíli zastaví a pak zrychlí.":"Both timelines fit 30 frame intervals into one second. On the left they are evenly spaced. On the right a single image holds from 400 to 600 ms before the pace picks up."}</p>
+  <div class="stage">
+    <div class="labels">
+      <strong>A &nbsp; {cs?"Pravidelně":"Even"}</strong>
+      <strong>B &nbsp; {cs?"S prodlevou":"With a pause"}</strong>
+    </div>
+    <canvas width="1440" height="480" aria-hidden="true" hidden></canvas>
+    <div class="strips">
+      {clocks.map((times,i)=>{
+        const frame=frameAt(times,initialTime);
+        return <div class="strip">
+          <div class="track" aria-hidden="true">
+            {i===1 && <div class="hold"></div>}
+            {times.map((ms,k)=><i style={`left:${ms/10}%`} class:list={{here:k===frame.position}}></i>)}
+            <span class="cursor" style={`left:${initialTime/10}%`}></span>
+          </div>
+          <div class="endpoint" aria-hidden="true"><span>0</span><span>1 000 ms</span></div>
+          <p>{cs?"Snímek z času":"Frame at"} <span data-stamp>{timeText(frame.time,cs)}</span></p>
+        </div>;
+      })}
+    </div>
+  </div>
+  <div class="transport">
+    <div>
+      <label for="frame-time">{cs?"Čas přehrávání":"Playhead"} <span data-time>{timeText(initialTime,cs)}</span></label>
+      <input id="frame-time" type="range" min="0" max="1000" value={initialTime} step="10" aria-valuetext={timeText(initialTime,cs)} hidden/>
+      <div class="switches" hidden>
+        <button type="button" class="play" data-play hidden>{cs?"Přehrát 5× pomaleji":"Play at ⅕ speed"}</button>
+        <button type="button" data-jump="570">{cs?"V prodlevě":"During pause"}</button>
+        <button type="button" data-jump="600">{cs?"Po prodlevě":"After pause"}</button>
+      </div>
+      <ShareStudy locale={l}/>
+    </div>
+    <div>
+      <p class="readout" role="status">{differenceText(initialTime,cs)}</p>
+      <p class="note">{cs?"Svislá čárka značí nový snímek. Trojúhelník ukazuje zvolený čas. Vidíme vždy poslední snímek, který byl do té doby připravený. Po pauze se obraz B skokem srovná s A.":"Each tick marks a new frame. The triangle marks the playhead. You see the most recent frame available at that time. At the end of the pause, B jumps back into sync with A."}</p>
+      <p class="note">{cs?"Toto cvičení používá vlastní tichou grafiku a záměrně zvolenou prodlevu. Původní měření ze studia uvádíme níže.":"This exercise uses original silent graphics and a deliberately chosen pause. The studio measurements are reported below."}</p>
+      <p class="note" data-fallback hidden>{cs?"3D náhled na tomto zařízení není dostupný. Obě časové osy fungují samostatně.":"The 3D preview is unavailable on this device. Both timelines still work."}</p>
+    </div>
+  </div>
+</section>
+<script>
+  import {initCadence} from "../../scripts/frame-view";
+  const lab=document.querySelector<HTMLElement>(".cadence");
+  if(lab)initCadence(lab);
+</script>
+<style>
+.cadence {border-block:1px solid currentColor;padding-block:2rem}
+h2 {font-size:clamp(2rem,4vw,4.2rem);margin:.35em 0}
+.lede {max-width:49em}
+.stage {position:relative;background:#0e0f14;color:#fff;padding-block:clamp(1rem,2vw,2rem);margin-block:2rem}
+.stage::after {content:"";position:absolute;left:50%;top:0;width:1px;height:100%;background:#494b57}
+.labels,.strips,.endpoints {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.labels strong,.strip {padding-inline:7%}
+.labels strong {font:550 clamp(1.05rem,2vw,2rem)/1.1 var(--display);letter-spacing:-.04em}
+.stage canvas {width:100%;height:auto;aspect-ratio:3;pointer-events:none}
+.track {position:relative;height:clamp(1.5rem,3.8vw,3.2rem);margin-block:1.55rem .5rem}
+.track i {position:absolute;width:1.5px;transform:translateX(-50%);height:72%;background:#92a1ce;bottom:0}
+.track i.here {height:95%;background:#ff7549;width:4px}
+.track .hold {position:absolute;left:40%;width:20%;height:100%;background:#782f1b}
+.cursor {position:absolute;top:-.88rem;transform:translateX(-50%);border:.52rem solid transparent;border-top:.72rem solid #feecdd}
+.endpoint {display:flex;justify-content:space-between;font:400 .78rem var(--mono);color:#bfcbf5;letter-spacing:0}
+.strip p {margin-top:1.5rem;font-size:clamp(.94rem,1.35vw,1.38rem)}
+.strip p span {display:inline-block;color:#ffad8b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.transport {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,5.25rem)}
+label,.readout {display:block;font:560 clamp(1.45rem,2.1vw,2.5rem)/1.18 var(--display);letter-spacing:-.054em}
+[data-time] {color:var(--blue);font-variant-numeric:tabular-nums}
+input {display:block;margin:1.05rem 0;width:100%;height:44px;accent-color:var(--blue);cursor:pointer}
+.switches {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.switches button {border-radius:24px;padding:.7rem 1rem;border:1px solid var(--ink);font-weight:550;font-size:.925rem;line-height:1.22;min-height:44px}
+.switches button.play {background:var(--blue);border-color:var(--blue);color:#fff}
+.switches button:hover {background:var(--ink);border-color:var(--ink);color:#fff}
+.note {font-size:clamp(.945rem,1.1vw,1.15rem);margin-top:.9rem;max-width:42em}
+@media (max-width:52rem){
+  .transport {grid-template-columns:minmax(0,1fr)}
+  .stage {margin:1.5rem 0}
+  .strip p {margin-top:1rem}
+  .track i {width:1px}
+  .track i.here {width:3px}
+}
+@media(max-width:30rem){
+  .labels strong {font-size:.92rem;padding-right:.15rem}
+  .strip p {font-size:.82rem;line-height:1.5}
+  .strip p span {display:block;font-size:1.1rem}
+  .track {height:1.35rem}
+  .endpoint {font-size:.66rem}
+  input {margin:.3rem 0 .7rem}
+  .switches button {font-size:.82rem;padding:.64rem .85rem}
+}
+@media(forced-colors:active){
+  .stage {border:1px solid CanvasText}
+  .track {forced-color-adjust:none;background:#0e0f14}
+  .track i.here {width:4px}
+}
+@media print {input,.switches{display:none}}
+</style>

@@ -73,6 +73,40 @@ const entries: Study[] = [
     ],
   },
   {
+    id: "yezam",
+    title: tr("YEZAM", "YEZAM"),
+    summary: tr("A music recognition lab that lets you follow a sound from a wave to a match, and see why a quieter recording can win.",
+      "Laboratoř rozpoznávání hudby ukazuje cestu od zvukové vlny ke shodě i to, proč někdy vyhraje tišší nahrávka."),
+    status: tr("Lab prototype · 1.0", "Laboratorní prototyp · 1.0"),
+    date: tr("November 2026", "Listopad 2026"),
+    credit: tr("Team · Tým Trampolín", "Týmová práce · Tým Trampolín"),
+    attribution: "team", people: [], topics: ["engineering", "education", "creative"],
+    stack: ["TypeScript", "Web Audio", "IndexedDB"],
+    question: tr("Can we show why an excerpt matches?", "Jak ukázat, proč se úryvek shoduje?"),
+    motivation: tr("Imagine recording two songs playing at once. Finding one of them is a different task from identifying the louder one. We built a lab where a visitor can stop at each step and see what the recogniser is actually counting.",
+      "Představte si, že nahráváte dvě skladby, které hrají zároveň. Poznat jednu z nich je jiný úkol než určit tu hlasitější. V laboratoři se dá každý krok zastavit a prohlédnout si, co algoritmus vlastně počítá."),
+    method: [
+      tr("YEZAM converts an excerpt to one channel at 11,025 samples per second. It analyses overlapping windows of 2,048 samples, moving 256 samples at a time. A Hann window softens the edges before each Fourier transform. The resulting spectrogram shows how the frequencies change over time.",
+        "YEZAM převede úryvek na jeden kanál s 11 025 vzorky za sekundu. Zpracovává překrývající se úseky po 2 048 vzorcích s posunem o 256 vzorků. Před Fourierovou transformací ztlumí okraje každého úseku Hannovým oknem. Vzniklý spektrogram ukazuje, jak se v čase mění zastoupení frekvencí."),
+      tr("Each fingerprint links a local peak to a later peak. It encodes both frequency bins and their separation in time. When the same pair occurs in the index, the two anchor times give a possible starting point for the excerpt.",
+        "Každý otisk spojuje místní maximum s jedním pozdějším. Kóduje obě frekvenční pásma a časovou vzdálenost mezi vrcholy. U stejné dvojice v indexu stačí odečíst časy prvních vrcholů a získáme možný začátek úryvku."),
+      tr("A cluster of similar offsets is useful evidence. The recogniser also checks how distinctive the pairs are, how widely they span the excerpt and whether many share a single anchor. When the evidence is weak or ambiguous, it can decline to name a recording.",
+        "Shluk podobných posunů podporuje shodu. Rozhoduje také vzácnost dvojic, jejich rozložení v úryvku a to, zda více dvojic nesdílí jediný výchozí vrchol. Při slabých nebo nejednoznačných důkazech může algoritmus odpověď odmítnout."),
+    ],
+    finding: tr("In a 40-query team test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.",
+      "V týmovém testu se 40 dotazy laboratoř správně odmítla všech 34 vstupů bez očekávané shody. U pěti ze šesti známých úryvků našla nahrávku v popředí i správný posun. V poslední směsi vybrala druhou, tišší nahrávku. Kvůli tomuto případu test neprošel."),
+    limit: tr("The 34 negatives were 20 unindexed generated examples, 12 noise, mixture or rearrangement controls and two processed excerpts. These are local results with simulated distortions. They do not measure performance in a crowded room. An overlap score is a fraction of fingerprints, not the probability of a correct answer.",
+      "Mezi 34 zápornými příklady bylo 20 generovaných ukázek mimo index, 12 kontrol se šumem, směsmi či přeskupeným zvukem a dva upravené úryvky. Místní testy se simulovaným zkreslením nevypovídají o úspěšnosti v rušné místnosti. Skóre překryvu udává podíl otisků a nelze je číst jako pravděpodobnost správné odpovědi."),
+    next: tr("Vary the level of each source in a controlled mix. Report whether the system finds any source, the intended foreground, or neither. Then repeat with a physical microphone.",
+      "Ve směsi postupně měnit hlasitost obou zdrojů. Zvlášť vyhodnotit rozpoznání libovolného zdroje, požadovaného popředí a odmítnutí. Pak totéž zopakovat s mikrofonem v místnosti."),
+    role: tr("YEZAM 1.0 credits Tým Trampolín collectively. OpenAI Codex assisted with implementation, tests and documentation. Recognition uses deterministic signal processing. The team’s local test report and source are unpublished. The exercise here uses new, synthetic timing data.",
+      "Dokumentace YEZAM 1.0 uvádí společné autorství Týmu Trampolín. S implementací, testy a dokumentací pomáhal OpenAI Codex. Rozpoznávání stojí na deterministickém zpracování signálu. Týmový testovací protokol ani kód nejsou veřejné. Cvičení na této stránce používá nová, umělá časová data."),
+    links: [
+      source("https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf", "Landmark matching · A. Wang, ISMIR 2003 · PDF", "Párování vrcholů · A. Wang, ISMIR 2003 · PDF"),
+      source("https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API", "Audio processing in a browser · MDN", "Zpracování zvuku v prohlížeči · MDN"),
+    ],
+  },
+  {
     id: "clearmessage", title: tr("ClearMessage", "ClearMessage"),
     summary: tr("A prototype that shows why a message looks suspicious and suggests a next step. Second place at EVOHACKS 2026.",
       "Prototyp vysvětlí, proč zpráva působí podezřele, a nabídne další krok. Druhé místo na EVOHACKS 2026."),
@@ -136,6 +170,38 @@ const entries: Study[] = [
       source(sources.teamRoster, "Qualifying team · SHAKE", "Složení týmu · SHAKE"),
       source(sources.ceremony, "Final report · SHAKE", "Zpráva z finále · SHAKE"),
       source(repo + "democraticon-showcase", "Video samples and notes", "Videoukázky a dokumentace"),
+    ],
+  },
+  {
+    id: "triple-t",
+    title: tr("Triple T", "Triple T"),
+    summary: tr("A visual instrument built in Rust. An editor, a live preview and a projection window share one description of the scene.",
+      "Vizuální nástroj v Rustu. Editor, živý náhled i projekční okno vycházejí z jednoho popisu scény."),
+    status: tr("Studio prototype", "Prototyp studia"),
+    date: tr("December 2026", "Prosinec 2026"),
+    credit: tr("Team project · Hugo Kubíček", "Týmový projekt · Hugo Kubíček"),
+    attribution: "team", people: [hugo], topics: ["creative","engineering"],
+    stack: ["Rust", "wgpu", "WGSL", "Metal"],
+    question: tr("Does 29 frames per second look smooth?", "Stačí pro plynulý obraz 29 snímků za sekundu?"),
+    motivation: tr("A small pause is easy to miss in a summary and hard to miss on a large screen. For an audiovisual set we wanted to change a scene while it was running and understand where the image fell behind.",
+      "V souhrnném čísle se krátká pauza snadno ztratí. Na projekční ploše si jí všimne každý. Pro audiovizuální set jsme chtěli umět měnit scénu za běhu a zjistit, kdy obraz zaostává."),
+    method: [
+      tr("A graph describes the sources, effects and final output. One Rust process checks edits before replacing a running graph. It follows connections back from the output to find which passes to render on the GPU. An effect that feeds its previous image back into itself has to retain that history.",
+        "Graf popisuje zdroje, efekty a výstup. Jeden proces v Rustu zkontroluje úpravy před výměnou běžícího grafu. Od výstupu postupuje zpět po spojích a určí, které kroky vykreslí grafický procesor. Efekt se zpětnou vazbou potřebuje uchovat obraz z minulého kroku."),
+      tr("The web editor receives preview frames as JPEGs. A later native path presents the output texture directly through Metal. The two paths have different clocks. Drawing into a browser canvas, presenting a GPU texture and lighting a physical screen are three distinct events.",
+        "Webový editor přijímá náhledy ve formátu JPEG. Později přibyl přímý výstup přes Metal. Obě cesty měří čas jinde. Zápis do plátna prohlížeče, předání textury k zobrazení a rozsvícení projekční plochy jsou tři různé události."),
+    ],
+    finding: tr("In one full 1920 × 1080 browser run on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.",
+      "Při jednom celém průchodu v prohlížeči v rozlišení 1 920 × 1 080 na Apple M5 vyšel průměr z 9 027 aktivních vykreslení na 29,32 snímku za sekundu. Deset mezer přesáhlo 100 ms. Nejdelší trvala 210,1 ms. Video včetně úvodu a konce obsahovalo 9 030 snímků."),
+    limit: tr("These are local measurements of the INTERCEPT test set. Gaps between browser draws do not establish dropped video frames. In a separate test, 12 pairs of native and reference images matched byte for byte. That checks the sampled images only. We have no measurements from a live venue.",
+      "Jde o místní měření testovacího setu INTERCEPT. Mezery v náhledu nedokazují ztrátu snímků videa. V samostatné zkoušce se 12 dvojic z přímého a referenčního výstupu shodovalo po bajtech. To ověřuje jen vybrané obrazy. Měření z živé produkce nemáme."),
+    next: tr("Run both output paths for the full set on the same hardware. Compare the distribution of frame intervals and measure the actual projector separately.",
+      "Na stejném zařízení přehrát celý set oběma výstupními cestami. Porovnat rozdělení intervalů mezi snímky a zvlášť změřit skutečnou projekci."),
+    role: tr("Triple T is a Tým Trampolín experiment. The local development history credits Hugo Kubíček with the studio revisions. Development and scene editing involved Codex and tools connected through MCP. The studio source and test logs are unpublished. The silent visual study is original to this portfolio.",
+      "Triple T je experiment Týmu Trampolín. V místní historii vývoje je u verzí studia uveden Hugo Kubíček. Na vývoji a úpravách scén se podílel Codex a nástroje připojené přes MCP. Kód studia ani testovací protokoly nejsou veřejné. Tichá vizuální ukázka vznikla pro toto portfolio."),
+    links: [
+      source("https://wgpu.rs/", "wgpu · library and backends", "wgpu · knihovna a podporovaná rozhraní"),
+      source("https://developer.apple.com/documentation/metal/mtldrawable/presentedtime", "Metal · presentation timestamps", "Metal · časové značky zobrazení"),
     ],
   },
   {
@@ -237,6 +303,35 @@ const entries: Study[] = [
   },
 ];
 
+export const ongoing: Study[] = [
+  {
+    id: "tour-de-app",
+    title: tr("Tour de App", "Tour de App"),
+    summary: tr("Our entry in the qualifying round of a season-long web development competition for high school teams.",
+      "V nominačním kole vývojářské soutěže pro středoškolské týmy připravujeme webovou aplikaci."),
+    status: tr("Qualifying round", "Nominační kolo"),
+    date: tr("2026/27 season", "Ročník 2026/27"),
+    credit: tr("Team entry · Tým Trampolín", "Soutěžní tým · Tým Trampolín"),
+    attribution: "team", people: [], topics: ["engineering"], stack: [],
+    question: tr("What happens between submitting and qualifying?", "Co se děje mezi odevzdáním a postupem?"),
+    motivation: tr("Teams develop a web application in stages. Each stage has its own requirements. The organisers check submissions and open further tasks as teams progress.",
+      "Týmy vyvíjejí webovou aplikaci po etapách. Každá má vlastní požadavky. Pořadatel kontroluje odevzdaná řešení a podle splněných úkolů zpřístupňuje další zadání."),
+    method: [],
+    finding: tr("Under the 2026/27 rules (points 21–28), each phase has a testing deadline for full credit. Repeated automated tests count the best result. A task awaiting manual assessment can block the next one for up to seven days.",
+      "Podle pravidel ročníku 2026/27 (body 21–28) má každá fáze termín pro otestování za plný počet bodů. Při opakování automatických testů se počítá nejlepší výsledek. Na ruční hodnocení, které může zablokovat další úkol, lze čekat až sedm dní."),
+    limit: tr("Test feedback does not confirm advancement. There is no published result for our entry.",
+      "Zpětná vazba z testů nepotvrzuje postup. Výsledek našeho týmu zatím není zveřejněný."),
+    next: tr("The next round adds a client brief. Our participation in that round depends on the organisers’ decision.",
+      "V dalším kole přibude zadání od klienta. Naše účast v něm závisí na rozhodnutí pořadatele."),
+    role: tr("The participation update comes from the team. The links document the competition format and dates. The entry and the division of work remain private during the round.",
+      "Účast popisuje náš tým. Odkazy dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme."),
+    links: [
+      source("https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027", "Format and eligibility · GoHigher", "Formát soutěže a účast · GoHigher"),
+      source("https://www.hackmania.cz/hackathony/tour-de-app-2026-27", "2026/27 schedule · Hackmania", "Harmonogram ročníku 2026/27 · Hackmania"),
+    ],
+  },
+];
+
 export const studies = entries;
 export const featured = ["energomapa", "clearmessage", "democraticon", "tt-decin"] as const;
 const legacyTopics: Record<string, Topic[]> = {
@@ -274,7 +369,7 @@ function archiveEntry(project: Project): Study {
   };
 }
 export const archive = original.filter(project => !entries.some(entry => entry.id === project.id)).map(archiveEntry);
-export const portfolio = [...entries, ...archive];
+export const portfolio = [...entries, ...ongoing, ...archive];
 export function getStudy(id: string) {
   const item = portfolio.find(study => study.id === id);
   if (!item) throw new Error(`Unknown study: ${id}`);

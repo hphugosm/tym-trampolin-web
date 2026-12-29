@@ -25,7 +25,7 @@ MEMBERS = json.loads((I18N / 'members.json').read_text())
 SLUGS = json.loads((I18N / 'blog-slugs.json').read_text())
 FILES = json.loads((I18N / 'legacy-files.json').read_text())
 REDIRECTS = json.loads((REPO / 'tym-trampolin-editorial/migration/legacy-routes.json').read_text())
-PROJECTS = {'energomapa', 'clearmessage', 'democraticon', 'tt-decin', 'nokitchen', 'silent-night',
+PROJECTS = {'energomapa', 'clearmessage', 'yezam', 'triple-t', 'tour-de-app', 'democraticon', 'tt-decin', 'nokitchen', 'silent-night',
             'real-estate-video', 'website-studies', 'education-tools', 'ai-radio', 'doom-bounce'}
 PEOPLE = {'hugo-kubicek', 'daniel-vozenilek', 'vojtech-cakrt', 'honza-smrz'}
 ADMIN = ('', 'ai/', 'doom/', 'finance/', 'github/', 'infra/', 'logs/', 'projekty/',
@@ -172,7 +172,7 @@ def check_public(page, pair, locale, article):
         assert item['@type'] == 'ProfilePage' and item['mainEntity']['@type'] == 'Person'
     if path.startswith(PATHS['projects'][locale]) and path != PATHS['projects'][locale]:
         assert item['@type'] == 'CreativeWork' and item['name']
-        if path.endswith(('/nokitchen/', '/silent-night/', '/democraticon/')):
+        if path.endswith(('/nokitchen/', '/silent-night/', '/democraticon/', '/yezam/', '/triple-t/', '/tour-de-app/')):
             assert item['author']['@type'] == 'Organization', f'Incorrect individual attribution: {path}'
         if path.endswith('/tt-decin/'):
             assert 'publisher' in item and 'author' not in item

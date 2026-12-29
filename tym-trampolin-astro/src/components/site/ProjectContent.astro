@@ -5,6 +5,8 @@ import { decinSource, members } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
 import EnergyExplorer from "./EnergyExplorer.astro";
+import FingerprintLab from "./FingerprintLab.astro";
+import FrameLab from "./FrameLab.astro";
 import StudyLab from "./StudyLab.astro";
 import StudyFigures from "./StudyFigures.astro";
 import AtlasHistory from "./AtlasHistory.astro";
@@ -17,6 +19,10 @@ const atlasDescription = cs ? "EnergoMapa Česka se zobrazeným výkonem fotovol
   "EnergoMapa Česka showing licensed solar capacity.";
 const migration = p.id === "tt-decin";
 const lab = ["tt-decin","nokitchen","clearmessage"].includes(p.id);
+const recognition = p.id === "yezam";
+const visual = p.id === "triple-t";
+const progress = p.id === "tour-de-app";
+const exercise = recognition || visual;
 const primary = p.links.find(item => item.kind==="demo");
 const code = p.links.find(item => item.kind==="repo");
 const credits = members.filter(member => p.people.includes(member.name));
@@ -27,16 +33,19 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     <a class="back" href={pagePath(l,"projects")}><Arrow dir="left" size={18}/>{cs?"Všechny projekty":"All projects"}</a>
     <div class="opening">
       <div>
-        <p class="eyebrow">{isStudy?(cs?"Případová studie":"Case study"):(cs?"Z archivu":"From the archive")}</p>
+        <p class="eyebrow">{progress?(cs?"Průběžná zpráva":"Progress update"):isStudy?(cs?"Případová studie":"Case study"):(cs?"Z archivu":"From the archive")}</p>
         <h1>{p.title[l]}</h1>
         <p class="lede">{p.summary[l]}</p>
         <p class="byline">{p.credit[l]}</p>
         <div class="actions">
+          {exercise && <a class="button" href="#explore">{recognition?(cs?"Porovnat otisky":"Match fingerprints"):(cs?"Porovnat snímky":"Compare frames")}<Arrow dir="down" size={18}/></a>}
+          {progress && <a class="button" href="#method">{cs?"Průběh soutěže":"Round update"}<Arrow dir="down" size={18}/></a>}
           {(atlas || lab) && <a class="button" href="#explore">{atlas || migration ? (cs?"Prozkoumat data":"Explore data") :
             p.id==="nokitchen" ? (cs?"Porovnat scénáře":"Compare scenarios") : (cs?"Zobrazit výsledky":"See the results")}<Arrow dir="down" size={18}/></a>}
           {primary && <a class={atlas || lab?"text-link":"button"} href={primary.href}>{primary.label[l]} <Arrow size={18}/></a>}
           {code && !lab && !atlas && <a class="text-link" href={code.href}>{code.label[l]} <Arrow size={18}/></a>}
-          {!primary && <a class="text-link" href="#method">{cs?"O projektu":"About this project"} <Arrow dir="down" size={18}/></a>}
+          {exercise && <a class="text-link" href="#results">{cs?"Výsledky testů":"Test results"} <Arrow dir="down" size={18}/></a>}
+          {!primary && !exercise && !progress && <a class="text-link" href="#method">{cs?"O projektu":"About this project"} <Arrow dir="down" size={18}/></a>}
         </div>
       </div>
       <figure>
@@ -51,6 +60,9 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
             "Výkon fotovoltaických elektráren k 1. říjnu 2026. Součet 3 142,9 MW zahrnuje 4 484 z 6 258 území s přiřazenými záznamy." :
             "Licensed solar capacity on 1 October 2026. The 3,142.9 MW total covers 4,484 of 6,258 areas with matching records."}</figcaption>
         </> : <Cover id={p.id} locale={l} detail eager/>}
+        {exercise && <figcaption class="note">{recognition
+          ? (cs?"Ilustrace principu. Každá spojnice váže dva vrcholy v umělém spektru.":"Method illustration. Each line connects two peaks in a synthetic spectrum.")
+          : (cs?"Studie pro tento web. Stejný objekt si můžete níže prohlédnout ve dvou časových režimech.":"A study made for this page. Compare the same form on two clocks below.")}</figcaption>}
         {migration && <figcaption class="note">
           {cs?"Saldo stěhování v roce 2025 v poměru k počtu obyvatel 1. ledna. Přírůstek mělo 226 obcí (modrá), úbytek 116 (oranžová), nulové saldo 12 (bílá). Nejsytější odstín značí změnu o 2,125 % a více." :
           "2025 net migration as a share of the population on 1 January. There were 226 gains (blue), 116 losses (orange) and 12 municipalities with no net change (white). The darkest shade starts at a change of 2.125% in either direction."}
@@ -63,18 +75,38 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     <dl class="facts">
       <div><dt>{cs?"Období":"When"}</dt><dd>{p.date[l]}</dd></div>
       <div><dt>{cs?"Stav":"Status"}</dt><dd>{p.status[l]}</dd></div>
-      <div><dt>{cs?"Nástroje":"Tools"}</dt><dd>{p.stack.join(" · ")}</dd></div>
+      {progress ? <div><dt>{cs?"K datu":"As of"}</dt><dd><time datetime="2026-12-29">{cs?"29. prosince 2026":"29 December 2026"}</time></dd></div>
+        : <div><dt>{cs?"Nástroje":"Tools"}</dt><dd>{p.stack.join(" · ")}</dd></div>}
       <div><dt>{cs?"Témata":"Topics"}</dt><dd>{p.topics.map(topic => <a href={pagePath(l,"projects")+"?topic="+topic}>{topics[topic][l]}</a>)}</dd></div>
     </dl>
     {isStudy && <nav class="sections" aria-label={cs?"Obsah případové studie":"In this case study"}>
       <a href="#method">{cs?"Metoda":"Method"}</a>
-      {(atlas||lab) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
+      {(atlas||lab||exercise) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
       <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
       {atlas && <a href="#versions">{cs?"Verze":"Versions"}</a>}
       <a href="#credits">{cs?"Autorství":"Credits"}</a>
       <a href="#references">{cs?"Zdroje":"Sources"}</a>
     </nav>}
   </header>
+  {progress ? <section id="method" class="case-row split progress">
+    <div>
+      <p class="eyebrow">{cs?"Ze zápisníku týmu":"Team log"}</p>
+      <h2>{cs?"Nominační kolo":"The qualifying round"}</h2>
+      <ol>
+        <li><time datetime="2026-10">{cs?"Říjen 2026":"October 2026"}</time>{cs?"Přihlášení týmu":"Team registration"}</li>
+        <li><time datetime="2026-11">{cs?"Listopad a prosinec":"November and December"}</time>{cs?"Zpětná vazba z testů":"Test feedback"}</li>
+        <li><time datetime="2027-01-15">{cs?"15. ledna 2027":"15 January 2027"}</time>{cs?"Plánovaný konec kola":"Scheduled close of the round"}</li>
+      </ol>
+    </div>
+    <div class="prose">
+      <h3>{p.question[l]}</h3>
+      <p>{p.motivation[l]}</p>
+      <p>{p.finding[l]}</p>
+      <p>{p.limit[l]} {p.next[l]}</p>
+      <h3>{cs?"Co dokládají zdroje":"What the sources establish"}</h3>
+      <p>{p.role[l]}</p>
+    </div>
+  </section> : <>
   <div id="method" class="case-row split">
     <div>
       <p class="eyebrow">{isStudy ? (cs?"Výchozí otázka":"The question") : (cs?"Záměr":"The brief")}</p>
@@ -87,6 +119,8 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     </div>
   </div>
   {atlas && <EnergyExplorer locale={l}/>}
+  {recognition && <FingerprintLab locale={l}/>}
+  {visual && <FrameLab locale={l}/>}
   {lab && <StudyLab id={p.id} locale={l}/>}
   <section class="case-row split" id="results">
     <div>
@@ -115,8 +149,9 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       {p.id==="ai-radio" && <p><a href={pagePath(l,"music")}>{cs?"Samostatný hudební archiv":"Explore the separate music archive"}</a></p>}
     </div>
   </section>
+  </>}
   {p.links.length>0 && <section class="references split" id="references">
-    <h2>{cs?"Zdroje a ukázky":"Sources and demos"}</h2>
+    <h2>{exercise?(cs?"K metodě":"Further reading"):progress?(cs?"Pravidla a termíny":"Format and dates"):(cs?"Zdroje a ukázky":"Sources and demos")}</h2>
     <ul>{p.links.map(link=><li><a class="reference" href={link.href}>
       <span>{link.label[l]}</span>
       <small class="mono">{link.href.startsWith("http") ? new URL(link.href).hostname.replace(/^www\./,"") : "tymtrampolin.cz"}</small>
@@ -156,6 +191,12 @@ dd a {display:inline-flex;align-items:center;min-height:30px;margin-right:.8rem;
 .eyebrow + h2 {margin-top:.6em}
 .case-row .prose h3 {font-size:clamp(1.45rem,2.1vw,2.35rem)}
 .credits,.references {border-top:1px solid var(--ink);padding-top:2rem}
+.progress ol {border-left:1px solid var(--blue);padding:0 0 0 1.3rem;list-style:none;margin:2.5rem 0 0 .45rem}
+.progress li {position:relative;font-size:1.04rem;font-weight:550}
+.progress li+li {margin-top:1.65rem}
+.progress time {display:block;color:var(--blue);font:500 .84rem var(--mono);letter-spacing:-.03em;margin-bottom:.3rem}
+.progress li::before {content:"";position:absolute;left:calc(-1.3rem - 7px);top:0;width:13px;height:13px;border:2px solid var(--blue);background:var(--blue);border-radius:50%}
+.progress li:last-child::before {background:var(--paper)}
 .people {display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;font-size:.98rem;font-weight:550}
 .people a {display:inline-flex;gap:.3rem;align-items:center;min-height:34px}
 .references ul {list-style:none;padding:0}

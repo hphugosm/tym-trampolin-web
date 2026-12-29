@@ -48,10 +48,18 @@ export function milestones(l: Locale) {
       detail:tr("Hugo submitted NoKitchen to EvoHacks 2. The public simulation asks what happens when the contents of a donation change after meals have been promised.",
         "Hugo přihlásil NoKitchen do EvoHacks 2. Veřejná simulace zkoumá, co se stane, když se složení daru změní až po příslibu jídla."),
       label:tr("Try different donations","Porovnat dary"),href:projectPath(l,"nokitchen")+"#explore"},
+    {date:tr("November","Listopad"),title:tr("YEZAM finds the quieter recording","YEZAM našel tišší nahrávku"),
+      detail:tr("A failed test in our recognition lab raised a question. Does a match identify the source a listener meant?",
+        "Neúspěšný test v naší laboratoři rozpoznávání zvuku otevřel otázku, zda nalezená shoda opravdu patří nahrávce, kterou měl posluchač na mysli."),
+      label:tr("Try matching offsets","Zkusit časové posuny"),href:projectPath(l,"yezam")+"#explore"},
     {date:tr("December","Prosinec"), title:tr("Operation: Silent Night","Operation: Silent Night"),
       detail:tr("Our Christmas story followed a fictional flight across a 3D globe. A replay lets readers return to the route after the scheduled event.",
         "Vánoční příběh týmu sledoval fiktivní let na 3D glóbu. Po skončení události se k trase dá vrátit pomocí přehrávání."),
       label:tr("How the flight works","Jak let funguje"),href:projectPath(l,"silent-night")},
+    {date:tr("December","Prosinec"),title:tr("Triple T and the gap between frames","Triple T a mezery mezi snímky"),
+      detail:tr("An audiovisual studio prototype let us compare a web preview with a direct GPU output. The frame rate alone could hide a visible pause.",
+        "V prototypu audiovizuálního studia jsme porovnali webový náhled s přímým výstupem grafického procesoru. Za průměrnou snímkovou frekvencí se může skrývat viditelná pauza."),
+      label:tr("Run the visual experiment","Vyzkoušet vizuální experiment"),href:projectPath(l,"triple-t")+"#explore"},
   ];
 }
 

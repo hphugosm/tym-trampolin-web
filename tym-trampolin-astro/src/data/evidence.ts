@@ -36,7 +36,7 @@ export const members = [
       "Hugo zveřejnil kód EnergoMapy a migračního atlasu z Děčína. S vlastním prototypem ClearMessage získal druhé místo na EVOHACKS."),
     detail: tr("He represented the team with Daniel in Olomouc and wrote the team’s account of the island model at the Energy Olympiad. His writing for SHAKE includes a practical exercise about learning with AI.",
       "S Danielem reprezentoval tým v Olomouci a do časopisu SHAKE napsal, jak ve finále Energetické olympiády vznikal model ostrova. Jeho článek o učení s AI doprovází praktické cvičení."),
-    work: ["energomapa", "clearmessage", "tt-decin", "democraticon", "silent-night", "nokitchen", "education-tools", "website-studies", "real-estate-video", "doom-bounce", "ai-radio"],
+    work: ["energomapa", "clearmessage", "triple-t", "tt-decin", "democraticon", "silent-night", "nokitchen", "education-tools", "website-studies", "real-estate-video", "doom-bounce", "ai-radio"],
     source: sources.island, sourceLabel: tr("Hugo’s report for SHAKE", "Hugova reportáž v časopise SHAKE"),
   },
   {

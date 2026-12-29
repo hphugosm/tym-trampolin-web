@@ -237,7 +237,7 @@ async function projects(locale){
   const cs=locale==="cs", index=paths.projects[locale], alternate=cs?"en":"cs";
   await goto(p,index);
   const items=p.locator("[data-topics]");
-  assert.equal(await items.count(),11);
+  assert.equal(await items.count(),14);
   const filters=p.locator("[data-filter]");
   for(const button of await filters.all()){
     const topic=await button.getAttribute("data-filter");
@@ -605,6 +605,93 @@ async function offlineGame() {
   await visible(p,"#startBtn");
 }
 
+async function experiments(locale) {
+  const p=await opened(390,{hasTouch:true,isMobile:true});
+  const cs=locale==="cs", next=cs?"en":"cs";
+  const jump=async query=>{
+    await p.locator('.lang-link[hreflang="'+next+'"]').tap();
+    await p.waitForURL(base+query);
+  };
+  const study=id=>paths.projects[locale]+id+"/";
+  const stamp=()=>p.locator(".cadence [data-stamp]").allTextContents();
+  await goto(p,paths.olympiad[locale]+"?price=115&unrelated=secret#calculator");
+  const price=p.locator("#battery-price");
+  assert.equal(await price.inputValue(),"115");
+  assert.match(await p.locator(".insight").innerText(),/more|dráže/);
+  await price.press("ArrowRight");
+  assert.equal(await price.inputValue(),"120");
+  assert.match(await p.locator(".insight").innerText(),/less|levněji/);
+  assert.equal(await p.locator(".matrix i.faster").count(),9);
+  assert.equal(await p.locator(".matrix i.same").count(),76);
+  assert.equal(await p.locator(".matrix i.slower").count(),3);
+  assert.equal(await p.locator("#cases tbody tr").count(),12);
+  await p.locator("#calculator .share-study button").tap();
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+paths.olympiad[locale]+"?price=120#calculator");
+  await p.locator("#calculator summary").tap();
+  await scan(p,"costs-"+locale);
+  await jump(paths.olympiad[next]+"?price=120#calculator");
+  await p.locator("#calculator [data-reset]").tap();
+  assert.equal(await price.inputValue(),"150");
+  assert.equal(await p.locator('[data-id=F24] [data-lcc]').innerText(),next==="cs"?"235,327":"235.327");
+
+  await goto(p,study("yezam")+"?shift=23&sample=other#explore");
+  const chosen=()=>p.locator('[name=offset]:checked').inputValue();
+  const matches=()=>p.locator('[data-query].aligned').count();
+  assert.equal(await chosen(),"1");
+  assert.equal(await matches(),2);
+  await p.locator("[name=sample]").last().tap();
+  assert.equal(await matches(),0);
+  await p.locator(".match-study .peak").tap();
+  assert.equal(await chosen(),"4");
+  assert.equal(await matches(),5);
+  await p.locator(".match-study summary").tap();
+  assert.equal(await p.locator(".match-study tbody tr").count(),7);
+  await scan(p,"offsets-"+locale);
+  await jump(paths.projects[next]+"yezam/?sample=b&shift=4#explore");
+  assert.equal(await matches(),5);
+  await p.locator("[name=offset]:checked").press("ArrowLeft");
+  assert.equal(await chosen(),"3");
+  assert.equal(await matches(),0);
+  await p.evaluate(()=>{window.denyCopy=true});
+  await p.locator(".share-study button").tap();
+  await visible(p,".share-study input");
+  assert.equal(await p.locator(".share-study input").inputValue(),base+paths.projects[next]+"yezam/?sample=b&shift=3#explore");
+
+  await goto(p,study("triple-t")+"#explore");
+  assert.deepEqual(await stamp(),[cs?"566,7 ms":"566.7 ms","400 ms"]);
+  assert.equal(await p.locator(".cadence [data-play]").isVisible(),false);
+  await p.locator('[data-jump="600"]').tap();
+  assert.deepEqual(await stamp(),["600 ms","600 ms"]);
+  await p.locator("#frame-time").press("ArrowLeft");
+  assert.deepEqual(await stamp(),[cs?"566,7 ms":"566.7 ms","400 ms"]);
+  await scan(p,"frames-"+locale);
+  await jump(paths.projects[next]+"triple-t/?ms=590#explore");
+  assert.equal(await p.locator("#frame-time").inputValue(),"590");
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  const play=p.locator(".cadence [data-play]");
+  await play.tap();
+  await p.waitForFunction(()=>document.querySelector(".readout").getAttribute("aria-live")==="off");
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await play.waitFor({state:"hidden"});
+  await p.waitForFunction(()=>document.querySelector(".readout").getAttribute("aria-live")==="polite");
+  await p.addInitScript(()=>{
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(name,...args){
+      return name==="webgl2"?null:getContext.call(this,name,...args);
+    };
+  });
+  await p.reload();
+  await visible(p,"[data-fallback]");
+  await p.locator('[data-jump="600"]').tap();
+  assert.deepEqual(await stamp(),["600 ms","600 ms"]);
+
+  await goto(p,study("tour-de-app"));
+  assert.equal(await p.locator(".progress ol li").count(),3);
+  assert.equal(await p.locator("time[datetime='2027-01-15']").count(),1);
+  assert.equal(await p.locator(".references a").count(),2);
+  await scan(p,"tour-"+locale);
+}
+
 async function noJS(){
   const p=await opened(390,{javaScriptEnabled:false});
   for(const l of ["en","cs"]){
@@ -614,7 +701,18 @@ async function noJS(){
     assert.equal(await p.locator("#newsletter-form").isVisible(),false);
     await visible(p,'.subscribe a[href^="mailto:"]');
     await goto(p,paths.projects[l]);
-    assert.equal(await p.locator("[data-topics]:visible").count(),11);
+    assert.equal(await p.locator("[data-topics]:visible").count(),14);
+    await goto(p,paths.home[l]);
+    await p.locator(".islet input").last().check();
+    assert.equal(await p.locator(".islet .meter:visible strong").innerText(),"24 TWh");
+    await goto(p,paths.olympiad[l]);
+    assert.equal(await p.locator("#calculator tbody tr").count(),4);
+    assert(!await p.locator("#battery-price").isVisible());
+    await goto(p,paths.projects[l]+"yezam/");
+    await p.locator("#explore summary").click();
+    assert.equal(await p.locator("#explore tbody tr:visible").count(),7);
+    await goto(p,paths.projects[l]+"triple-t/");
+    assert.equal(await p.locator(".track i.here").count(),2);
     await goto(p,paths.projects[l]+"energomapa/");
     await p.locator("#explore summary").click();
     assert.equal(await p.locator("#explore tbody tr:visible").count(),15);
@@ -778,6 +876,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
     await test("Media, captions, audio and timeline · "+lang,()=>media(lang));
     await test("Contact, clipboard fallback and preview form · "+lang,()=>contact(lang));

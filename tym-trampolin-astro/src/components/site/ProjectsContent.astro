@@ -1,18 +1,22 @@
 ---
 import { pagePath, projectPath, type Locale } from "../../i18n/routes";
-import { topics, studies, archive, portfolio, type Topic } from "../../data/portfolio";
+import { topics, studies, ongoing, archive, portfolio, type Topic } from "../../data/portfolio";
 import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
 interface Props {locale: Locale}
 const {locale:l}=Astro.props;
 const cs=l==="cs";
-const groups=[{title:cs?"Případové studie":"Case studies", entries:studies},{title:cs?"Archiv projektů":"Project archive",entries:archive}];
+const groups=[
+  {id:"studies",title:cs?"Případové studie":"Case studies",entries:studies},
+  {id:"ongoing",title:cs?"Rozpracováno":"In progress",entries:ongoing},
+  {id:"archive",title:cs?"Archiv projektů":"Project archive",entries:archive},
+];
 ---
 <div class="wrap">
   <header class="page-intro">
     <p class="eyebrow">{cs?"Software, data a experimenty":"Software, data and experiments"}</p>
     <h1>{cs ? "Projekty" : "Projects"}<sup aria-hidden="true">{String(portfolio.length).padStart(2,"0")}</sup></h1>
-    <p class="lede">{cs?"Od simulace potravinové pomoci po příběh na 3D glóbu. U každé práce uvádíme, kdo se na ní podílel a co se podařilo ověřit." : "From a food-bank simulation to a story on a 3D globe. Each project identifies who contributed and what the evidence supports."}</p>
+    <p class="lede">{cs?"Vyzkoušejte, jak hledáme shodu v nahrávce, měříme chybu předpovědi nebo plánujeme potravinovou pomoc." : "Try matching a recording, measuring a forecast error or planning a food donation."}</p>
   </header>
   <div id="project-index">
     <div class="filters" hidden role="group" aria-label={cs?"Filtrovat podle tématu":"Filter by topic"}>
@@ -20,7 +24,7 @@ const groups=[{title:cs?"Případové studie":"Case studies", entries:studies},{
       {Object.keys(topics).map(topic=><button type="button" aria-pressed="false" data-filter={topic}>{topics[topic as Topic][l]}</button>)}
       <p class="mono" role="status" aria-atomic="true">{cs?"Zobrazeno":"Showing"} <span data-count>{portfolio.length}</span> / {portfolio.length}</p>
     </div>
-    {groups.map((group,index)=><section class:list={["index-group",{archive:index>0}]} id={index?"archive":"studies"}>
+    {groups.map((group,index)=><section class:list={["index-group",{archive:index>0}]} id={group.id}>
       <h2>{group.title}</h2>
       <ul>
         {group.entries.map(item => <li data-topics={item.topics.join(" ")} id={`panel-${item.id}`}>
