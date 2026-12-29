@@ -114,7 +114,7 @@ PROBÍHAJÍCÍ SOUTĚŽ
 Tour de App · Ročník 2026/27
 V nominačním kole vývojářské soutěže pro středoškolské týmy připravujeme webovou aplikaci.
 Účast popisuje náš tým. Odkazy dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme.
-Zpětná vazba z testů nepotvrzuje postup. Výsledek našeho týmu zatím není zveřejněný.
+Výsledek našeho týmu zatím není známý.
 https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
 https://www.hackmania.cz/hackathony/tour-de-app-2026-27
 

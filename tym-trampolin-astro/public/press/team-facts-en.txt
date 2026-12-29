@@ -112,9 +112,9 @@ Release notes · https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c
 
 IN PROGRESS
 Tour de App · 2026/27 season
-Our entry in the qualifying round of a season-long web development competition for high school teams.
+We are building a web app in the qualifying round of a competition for secondary school teams.
 The participation update comes from the team. The links document the competition format and dates. The entry and the division of work remain private during the round.
-Test feedback does not confirm advancement. There is no published result for our entry.
+Our result is still open.
 https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
 https://www.hackmania.cz/hackathony/tour-de-app-2026-27
 
