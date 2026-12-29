@@ -9,6 +9,7 @@ import SolarLesson from "./SolarLesson.astro";
 import FingerprintLab from "./FingerprintLab.astro";
 import FrameLab from "./FrameLab.astro";
 import StudyLab from "./StudyLab.astro";
+import MigrationPairs from "./MigrationPairs.astro";
 import StudyFigures from "./StudyFigures.astro";
 import AtlasHistory from "./AtlasHistory.astro";
 interface Props {locale: Locale; project: Study}
@@ -83,6 +84,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     {isStudy && <nav class="sections" aria-label={cs?"Obsah případové studie":"In this case study"}>
       <a href="#method">{cs?"Metoda":"Method"}</a>
       {(atlas||lab||exercise) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
+      {migration && <a href="#pairs">{cs?"Citlivost":"Sensitivity"}</a>}
       {atlas && <a href="#lesson">{cs?"Pracovní list":"Worksheet"}</a>}
       <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
       {atlas && <a href="#versions">{cs?"Verze":"Versions"}</a>}
@@ -124,6 +126,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
   {recognition && <FingerprintLab locale={l}/>}
   {visual && <FrameLab locale={l}/>}
   {lab && <StudyLab id={p.id} locale={l}/>}
+  {migration && <MigrationPairs locale={l}/>}
   <section class="case-row split" id="results">
     <div>
       <p class="eyebrow">{cs?"Vyhodnocení":"Evaluation"}</p>

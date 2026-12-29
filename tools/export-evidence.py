@@ -129,10 +129,16 @@ def paired(base):
                      for t in settlements)
     assert counts == {'better': 166, 'tie': 20, 'worse': 168}
     assert round(stats(rows)['delta'], 6) == -0.082272 and round(stats(years[2021])['delta'], 6) == 1.860496
+    whole = stats(rows)['delta']
+    # Drop one municipality at a time from the evaluation only. Never retrain.
+    adjusted = {s['code']: (whole * len(places) - s['delta']) / (len(places) - 1) for s in settlements}
+    assert [code for code, gap in adjusted.items() if gap > 0] == ['567451']
+    assert max(map(abs, adjusted.values())) < 0.20 and min(map(abs, adjusted.values())) > 0.0005
     write_table('migration-errors.csv', sorted(rows, key=lambda a: (a['code'], a['year'])))
     write_json('migration-errors.json', dict(counts=counts, overall=stats(rows),
                years=[dict(year=y, **stats(years[y])) for y in YEARS], towns=settlements))
     print('Migration OK: 2,478 pairs, 354 complete seven-year series', dict(counts))
+
 
 def kitchen(file):
     assert command('git', 'hash-object', file) == KITCHEN_FILE

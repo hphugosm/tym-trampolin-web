@@ -1,0 +1,96 @@
+---
+import type { Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+import records from "../../data/kitchen.json";
+import { kitchenSource } from "../../data/evidence";
+interface Props {locale:Locale}
+const cs=Astro.props.locale==="cs";
+const displayed=records.filter(r=>r.status==="approved");
+const signed=new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{signDisplay:"exceptZero"});
+const source=kitchenSource+"docs/decision-results-1.4.1.json";
+---
+<div class="ledger">
+  <div class="approval" hidden>
+    <p id="approval-label">{cs?"Stav výchozího plánu":"Starting plan"}</p>
+    <div role="group" aria-labelledby="approval-label">
+      <button type="button" data-approval="approved" aria-pressed="true">{cs?"Schválený":"Approved"}</button>
+      <button type="button" data-approval="draft" aria-pressed="false">{cs?"Návrh":"Draft"}</button>
+    </div>
+  </div>
+  {displayed.map(({packs,keep,coverage})=>{
+    const ids=Object.keys(keep.family) as (keyof typeof keep.family)[];
+    const changed=packs===12;
+    return <div data-packs={packs}>
+      <div class="advice" aria-live="polite">
+        {records.filter(r=>r.packs===packs).map(r=><p data-recommend={r.status}>
+          <b>{r.recommended==="keep"?(cs?"Schválený plán · zachovat":"Approved plan · keep commitments"):(cs?"Návrh · přeplánovat":"Draft · replan")}</b>
+          {changed ? (r.recommended==="keep"
+            ? (cs?"Plánovač zachová všech 134 dříve přidělených jídel. Žádná rodina nepřijde o slíbené jídlo.":"The planner keeps all 134 meals already assigned. No family loses a promised meal.")
+            : (cs?"Dokud nejsou jídla slíbená, plánovač upřednostní větší počet porcí. Dvě jídla z původního návrhu odpadnou.":"Before meals are promised, the planner favours the extra serving. Two meals from the draft disappear."))
+            : (cs?"Oba postupy přidají stejných osm porcí stejným domácnostem. Liší se jen volba postupu.":"Both strategies add eight servings for the same households. Only the preferred strategy changes.")}
+        </p>)}
+      </div>
+      <div class="breakdown">
+        <table>
+          <caption>{cs?"Porce za týden":"Servings per week"} · {packs} {cs?"balení":"packs"}</caption>
+          <thead><tr><th scope="col">{cs?"Rodina":"Home"}</th><th scope="col">{cs?"Dříve":"Before"}</th>
+            <th scope="col">{cs?"Zachovat":"Keep"}</th><th scope="col">{cs?"Nově":"Replan"}</th>
+            <th scope="col"><span aria-hidden="true">Δ</span><span class="sr-only">{cs?"Rozdíl mezi plány":"Difference between plans"}</span></th></tr></thead>
+          <tbody>{ids.map(id=>{
+            const [before,preserved]=keep.family[id], proposed=coverage.family[id][1], delta=proposed-preserved;
+            return <tr data-id={id} class:list={{changed:delta!==0}}>
+              <th scope="row">{id}</th><td>{before}</td><td>{preserved}</td><td>{proposed}</td>
+              <td class:list={{lower:delta<0}}>{signed.format(delta)}</td>
+            </tr>;
+          })}</tbody>
+          <tfoot><tr><th scope="row">{cs?"Celkem":"Total"}</th><td>297</td><td>{keep.portions}</td><td>{coverage.portions}</td>
+            <td>{signed.format(coverage.portions-keep.portions)}</td></tr></tfoot>
+        </table>
+        <div class="examples">
+          <h3>{changed?(cs?"Kam se poděla sobotní snídaně?":"Where did Saturday breakfast go?"):(cs?"Kdo dostane osm porcí?":"Where do the eight servings go?")}</h3>
+          {changed ? <>
+            <p>{cs?"Rodina H08 získá v obou plánech páteční večeři a sobotní oběd. Nový rozpis jí ale zruší tři porce sobotní snídaně. Má tak 48 porcí za týden místo 51.":"H08 gains Friday dinner and Saturday lunch in both plans. Replanning takes away three servings at Saturday breakfast. The weekly total falls from 51 to 48 compared with keeping commitments."}</p>
+            <p>{cs?"Také H03 přijde v novém rozpisu o tři porce páteční večeře. Přibude jí ale čtvrteční večeře a sobotní snídaně. Týdenní součet tak ztrátu skryje.":"H03 loses three Friday dinner servings under the new plan. It gains Thursday dinner and Saturday breakfast. A higher weekly total hides the cancelled meal."}</p>
+          </> : <p>{cs?"H02 získá dvě porce páteční večeře. H08 dostane po třech porcích na páteční večeři a sobotní oběd. Žádné dříve přidělené jídlo se nezmění.":"H02 gains two Friday dinner servings. H08 gets three for Friday dinner and three for Saturday lunch. All previously assigned meals stay in place."}</p>}
+          <p class="note">{cs?"Rozdíl Δ je počet porcí po přeplánování minus počet při zachování závazků. Všech osm domácností je fiktivních.":"Δ is the replanned total minus the total with commitments kept. All eight households are fictional."}</p>
+        </div>
+      </div>
+    </div>;
+  })}
+  <p class="note">{cs?"Zobrazená rozhodnutí pocházejí ze ":"These decisions come from the "}<a href={source}>{cs?"záznamu 1.4.1":"1.4.1 record"}</a>. {cs?"Přepínáním porovnáváte uložené varianty pro týden od 23. listopadu 2026.":"The controls compare saved plans for the week of 23 November 2026."}</p>
+  <div class="downloads">
+    <a class="text-link" download href="/media/portfolio/kitchen-portions.csv">{cs?"Porce podle rodin":"Servings by household"} · CSV <Arrow dir="down" size={16}/></a>
+    <a class="text-link" download href="/media/portfolio/kitchen-changes.csv">{cs?"Změny jednotlivých jídel":"Meal changes"} · CSV <Arrow dir="down" size={16}/></a>
+  </div>
+</div>
+<style>
+.ledger {border-top:1px solid #b5c1de;padding-top:1.55rem}
+.approval {display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap}
+.approval p {font-weight:550}
+.approval div,.downloads{display:flex;gap:.45rem;flex-wrap:wrap}
+.approval button {min-height:44px;padding:.56rem 1rem;border-radius:4rem;font-size:.95rem;font-weight:530;border:1px solid #73798c}
+.approval button:is(:hover,[aria-pressed=true]) {background:var(--blue);color:white;border-color:var(--blue)}
+.advice {border-left:3px solid var(--blue);padding:.25rem 0 .25rem 1rem;margin:1.35rem 0 1.8rem}
+.advice p {max-width:45em}
+.advice b {display:block;font:585 1.35rem/1.26 var(--display);letter-spacing:-.03em;color:var(--blue);margin-bottom:.35rem}
+.breakdown {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--gap);align-items:start;padding:1.8rem 0 2.4rem;border-top:1px solid #b5c1de}
+table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:clamp(.88rem,1.16vw,1.15rem);line-height:1.3}
+table caption {text-align:left;font-size:1.05rem;font-weight:580;margin-bottom:.75rem}
+th,td {padding:.52em .32em;text-align:right;border-bottom:1px solid #ced2e1}
+th:first-child{text-align:left}
+thead th {border-block:1px solid var(--ink);font-weight:600}
+tbody th {font-weight:550;font-family:var(--mono)}
+tbody tr.changed {background:white}
+td:last-child {font-weight:600}
+.changed td:last-child{color:var(--blue)}
+.changed td.lower:last-child{color:#ab3210}
+tfoot th,tfoot td {border-block:1px solid var(--ink);font-weight:630}
+.examples h3 {font-size:clamp(1.7rem,2.4vw,2.85rem);max-width:14em}
+.examples p {margin-top:1rem}
+.downloads {gap:.6rem 1.6rem;margin-top:.7rem;font-size:.93rem}
+.note {color:#454b60;font-size:.92rem}
+.note a {text-decoration:underline;text-underline-offset:.2em;color:var(--blue)}
+@media(max-width:62rem){.breakdown{grid-template-columns:minmax(0,1fr);gap:1.7rem}}
+@media(max-width:30rem){table{font-size:.815rem;letter-spacing:-.04em}th,td {padding:.62em .2em}}
+@media(forced-colors:active){.approval button[aria-pressed=true]{outline:3px double CanvasText;outline-offset:-4px}}
+</style>

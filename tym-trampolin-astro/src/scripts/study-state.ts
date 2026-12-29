@@ -1,3 +1,26 @@
+// A held arrow key or rapid selection must not exhaust the browser's
+// history rate limit. Render and share immediately, coalesce only URL writes.
+let pending: URL | undefined;
+// Allow short bursts. During a sustained hold, limit writes to ~7 per second.
+const slot=140;
+let timer=0, next=-Infinity;
+function syncAddress(url:URL) {
+  pending=url;
+  clearTimeout(timer);
+  const write=()=>{
+    if(pending && pending.href!==location.href) {
+      history.replaceState(history.state,"",pending);
+      next=Math.max(next,performance.now()-7*slot)+slot;
+    }
+    pending=undefined;
+  };
+  const wait=next-performance.now();
+  if(wait<=0) write();
+  else timer=window.setTimeout(write,wait);
+}
+if(typeof window!=="undefined")window.addEventListener("popstate",()=>{clearTimeout(timer);pending=undefined;});
+export const studyHash=()=>pending?.hash??location.hash;
+
 // Experiments exchange only a small, explicit set of public choices. Neither
 // referrers nor unrelated query parameters are copied to a language/share link.
 export function studyState(root: HTMLElement, allowed: Record<string, readonly string[]>) {
@@ -18,13 +41,13 @@ export function studyState(root: HTMLElement, allowed: Record<string, readonly s
   function save(values: Record<string,string>) {
     const safe = clean(new URLSearchParams(values));
     root.dataset.studyQuery = safe.toString();
-    const url = new URL(location.href);
+    const url = new URL(pending?.href??location.href);
     for (const key of keys) {
       if (safe.has(key)) url.searchParams.set(key, safe.get(key)!);
       else url.searchParams.delete(key);
     }
     url.hash = root.id;
-    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    syncAddress(url);
     root.dispatchEvent(new Event("study:change"));
   }
   return { read, save };

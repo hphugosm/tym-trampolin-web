@@ -1,0 +1,141 @@
+---
+import type { Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+import ShareStudy from "./ShareStudy.astro";
+import { towns, counts, overall, years } from "../../data/migration-errors.json";
+import { compare } from "../../scripts/influence";
+import { decinSource } from "../../data/evidence";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const places=towns.slice().sort((a,b)=>a.name.localeCompare(b.name,"cs")||a.code.localeCompare(b.code));
+const sample={base:overall.base,chosen:overall.chosen,size:towns.length};
+const town=towns[0];
+const current=compare(town,sample,cs);
+const townsToTry=[town,towns.find(t=>t.code==="562335")!,towns.at(-1)!];
+const groupLabels=cs?["nižší chyba","shoda","vyšší chyba"]:["lower error","tie","higher error"];
+const change=(v:number)=>new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(v);
+const format=(v:number)=>new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const source=decinSource+"results/migration_2022/";
+---
+<section class="pairs" id="pairs" aria-labelledby="pair-title" data-sample={JSON.stringify(sample)}>
+  <div class="finding">
+    <p class="eyebrow">{cs?"Nový rozbor · saldo obcí":"New analysis · municipal net migration"}</p>
+    <h2 id="pair-title">{cs?"Stačí k obratu jediná obec?":"Can one town change the result?"}</h2>
+    <p>{cs?"Za sedm let vyšel výběr modelu v průměru přesnější o 0,082 osoby. V kolika obcích měl ale skutečně menší chybu než klouzavý průměr B2?":"Across seven years the selector reduced mean error by 0.082 people. In how many places did it actually beat the moving average, B2?"}</p>
+    <div class="distribution" aria-hidden="true">
+      {[counts.better,counts.tie,counts.worse].map(n=><i style={`flex:${n}`}></i>)}
+    </div>
+    <ol class="totals">
+      {[counts.better,counts.tie,counts.worse].map((n,i)=><li><b>{n}</b>{groupLabels[i]}</li>)}
+    </ol>
+    <p class="note">{cs?"Každou obec počítáme jednou podle její průměrné absolutní chyby za roky 2015–2021. Medián rozdílu mezi obcemi je nula.":"We count each municipality once, using its mean absolute error over 2015–2021. The median difference across places is zero."}</p>
+    <details>
+      <summary>{cs?"Jak se měnila chyba rok po roce":"See each year separately"}</summary>
+      <table>
+        <caption>{cs?"Průměrná absolutní chyba v osobách za 354 obcí. Rozdíl počítáme před zaokrouhlením.":"Mean absolute error in people across all 354 municipalities. Differences use unrounded values."}</caption>
+        <thead><tr><th scope="col">{cs?"Rok":"Year"}</th><th scope="col">B2</th>
+          <th scope="col">{cs?"Výběr":"Selector"}</th><th scope="col">{cs?"Rozdíl":"Change"}</th></tr></thead>
+        <tbody>
+          {years.map(y=><tr>
+            <th scope="row">{y.year}</th><td>{format(y.base)}</td><td>{format(y.chosen)}</td>
+            <td class:list={{higher:y.delta>0}}>{change(y.delta)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </details>
+  </div>
+  <div class="experiment">
+    <h3>{cs?"Vynechte jednu obec":"Leave out one municipality"}</h3>
+    <p>{cs?"Vyřaďte z hodnocení všech sedm let jedné obce. Předpovědi ostatních obcí zůstávají stejné.":"Set aside all seven years of one place. Keep the forecasts for every other place fixed."}</p>
+    <div data-switch hidden>
+      <label for="town">{cs?"Vynechaná obec a kód ČSÚ":"Excluded municipality and CZSO code"}</label>
+      <select id="town">{places.map(t=><option value={t.code} data-base={t.base} data-chosen={t.chosen}
+          selected={t.code===town.code}>{t.name} · {t.code}</option>)}</select>
+      <div class="shortcuts" role="group" aria-label={cs?"Příklady obcí":"Example municipalities"}>
+        {townsToTry.map(t=><button type="button" data-town={t.code} aria-pressed={t.code===town.code}>{t.name}</button>)}
+      </div>
+    </div>
+    <div class="comparison" aria-live="polite" aria-atomic="true">
+      <p class="local"><strong data-town-name>{town.name} · {town.code}</strong> · {cs?"průměrná chyba":"mean error"}<br/>
+        B2 <b data-base-value>{current.baseline}</b> {cs?"a výběr":"and selector"} <b data-chosen-value>{current.selected}</b> {cs?"osob":"people"}</p>
+      <h4>{cs?"Chyba výběru minus chyba B2":"Selector error minus B2 error"}</h4>
+      <div class="chart">
+        <p><span>{cs?"Všech 354 obcí":"All 354 places"}</span><b>{current.all.value}</b></p>
+        <div class="axis" aria-hidden="true"><i style={`width:${current.all.width}`}></i></div>
+        <p><span>{cs?"Zbývajících 353":"Remaining 353"}</span><b data-excluded-gap>{current.remaining.value}</b></p>
+        <div class="axis" aria-hidden="true"><i data-gap class:list={{worse:current.remaining.worse}} style={`width:${current.remaining.width}`}></i></div>
+        <div class="ticks" aria-hidden="true"><span>{cs?"−0,20":"−0.20"}</span><span>0</span><span>{cs?"+0,20":"+0.20"}</span></div>
+      </div>
+      <p data-excluded-result>{current.result}</p>
+    </div>
+    <p class="note">{cs?"Záporné číslo znamená menší chybu výběru, kladné menší chybu B2. Jednotkou je osoba.":"Negative values favour the selector, positive values favour B2. All differences are measured in people."}</p>
+    <ShareStudy locale={l}/>
+  </div>
+  <div class="interpretation">
+    <h3>{cs?"Proč jsme Bílinu ponechali":"Why we kept Bílina"}</h3>
+    <div class="prose">
+      <p>{cs?"Jen u Bíliny se při vynechání obrátilo pořadí obou metod. V roce 2016 tam bylo skutečné saldo +105. Model B2 předpověděl +439, výběr přibližně +193. Tento velký rozdíl ve prospěch výběru se promítl do celého průměru.":"Bílina was the only exclusion to reverse the ranking. In 2016 its observed net migration was +105. B2 predicted +439 and the selector about +193. This large local advantage for the selector influenced the overall mean."}</p>
+      <p>{cs?"Pro vyřazení obce nemáme věcný důvod. Hlavní výsledek proto zahrnuje všech 2 478 dvojic. Tento přepočet ukazuje citlivost průměru. O budoucí přesnosti nerozhoduje.":"We have no reason to discard the town. Our main result includes all 2,478 pairs. This check shows how sensitive the mean is. Future performance remains an open question."}</p>
+      <details>
+        <summary>{cs?"Přepočet a zdrojové soubory":"Reproduce the comparison"}</summary>
+        <p>{cs?"Pro každý rok a kód obce odečtěte od počtu přistěhovalých počet vystěhovalých. Porovnejte absolutní rozdíl každé předpovědi a skutečného salda. Od chyby výběru odečtěte chybu B2 a zprůměrujte přes všechny dvojice. Zkuste to znovu bez kódu 567451.":"For each code and year, subtract departures from arrivals. Take the absolute distance of each net forecast from the observed balance. Subtract the B2 error from the selector error and average over all pairs. Try again excluding code 567451."}</p>
+        <p><a href={source+"backtest_predictions.csv"}>{cs?"Předpovědi B2":"B2 forecasts"}</a> · <a href={source+"selector_backtest_with_balance.csv"}>{cs?"Výběr modelu":"Selector forecasts"}</a></p>
+      </details>
+      <p class="note">{cs?"Upravená data":"Derived data"} · <a href={decinSource+"data/radar-provenance.md"}>{cs?"ČSÚ a TT-Decin":"CZSO and TT-Decin"}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      <a class="text-link" download href="/media/portfolio/migration-errors.csv">{cs?"Všech 2 478 dvojic":"All 2,478 pairs"} · CSV <Arrow dir="down" size={16}/></a>
+    </div>
+  </div>
+</section>
+<script>
+  import { mountInfluence } from "../../scripts/influence";
+  const root=document.querySelector<HTMLElement>("#pairs");
+  if(root)mountInfluence(root);
+</script>
+<style>
+.pairs {display:grid;grid-template-columns: minmax(0, 5fr) minmax(0,6fr);gap:clamp(2rem,4vw,4.6rem) var(--gap);margin:clamp(4rem,7vw,8rem) 0}
+.pairs h2 {max-width:11em;margin:.27em 0 .45em;font-size:clamp(2.35rem,4.4vw,5.25rem)}
+.pairs h3 {font-size:clamp(1.7rem,2.4vw,2.85rem)}
+.pairs h4 {font-size:1.04rem;font-weight:600;letter-spacing:-.02em}
+.note {font-size:.92rem;color:var(--muted)}
+.distribution {display:flex;margin-top:2rem;height:1.75rem;gap:3px}
+.distribution i {background:var(--blue)}
+.distribution i:nth-child(2){background:#dee0e8;border:1px solid var(--ink)}
+.distribution i:last-child{background:repeating-linear-gradient(45deg,#c23a0e 0 3px,#feeae3 3px 6px)}
+.totals {display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0 1.15rem;gap:.45rem;padding:0;list-style:none}
+.totals li:nth-child(2){text-align:center}
+.totals li:last-child{text-align:right}
+.totals li {line-height:1.22;font-size:clamp(.9rem,1.12vw,1.1rem)}
+.totals b {display:block;font:560 clamp(2.3rem,3.8vw,4.6rem)/1.07 var(--display);letter-spacing:-.06em}
+.totals li:first-child b {color:var(--blue)}
+.totals li:last-child b,.higher {color:#a73511}
+details {margin-top:1.25rem;border-top:1px solid var(--line)}
+summary {padding:.95rem 0;font-weight:600}
+table {border-collapse:collapse;width:100%;font-size:clamp(.88rem,1.04vw,1.1rem);font-variant-numeric:tabular-nums}
+caption {text-align:left;color:var(--muted);padding-bottom:.8rem}
+th,td {padding:.5rem .3rem;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child {text-align:left}
+.experiment {background:#f2f4fa;padding:clamp(1.25rem,3vw,3rem)}
+.experiment h3+p {margin:.6rem 0 1.3rem}
+[data-switch] {margin-bottom:1.2rem}
+label {display:block;margin-bottom:.3rem;font-size:.92rem;font-weight:570}
+select {width:100%;color:inherit;min-height:48px;padding:.65rem .6rem;border:1px solid #6f7591;background:white;font-size:1rem;font-family:inherit}
+.shortcuts {display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.25rem}
+.shortcuts button {color:var(--blue);font-size:.92rem;padding:.25rem 0;min-height:38px;}
+.shortcuts button:hover,.shortcuts button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.2em}
+.shortcuts button[aria-pressed=true]{font-weight:620}
+.local {font-size:.95rem;line-height:1.6;border-block:1px solid #c5cbdb;padding:.9em 0;margin-bottom:1.3rem;font-variant-numeric:tabular-nums}
+.chart {font-variant-numeric:tabular-nums}
+.chart p,.ticks {display:flex;align-items:center;justify-content:space-between;font-size:1rem;margin-top:.65rem}
+.chart b {font:570 1.55rem/1.1 var(--display);letter-spacing:-.04em}
+.axis {position:relative;background:#d9e1f3;height:.88rem;margin:.5rem 0}
+.axis::before {content:"";position:absolute;left:50%;height:160%;top:-30%;border-left:1.5px solid var(--ink)}
+.axis i{position:absolute;right:50%;background:var(--blue);height:100%}
+.axis i.worse {left:50%;right:auto;background:#bf390b}
+.ticks {font:500 .85rem/1.3 var(--mono);color:var(--muted)}
+[data-excluded-result] {font-weight:590;line-height:1.35;margin:1.1rem 0 .6rem}
+.interpretation {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--gap);border-top:1px solid var(--line);padding-top:2rem}
+.interpretation .text-link {margin-top:1rem}
+@media (max-width:62rem){.pairs,.interpretation{grid-template-columns:minmax(0,1fr)}.pairs h2{max-width:14em}.interpretation{gap:1.35rem}.finding{max-width:42rem}}
+@media (forced-colors:active){.distribution i,.axis i{background:CanvasText;forced-color-adjust:none}.axis,.distribution i:nth-child(2){background:Canvas;border:1px solid CanvasText}}
+</style>

@@ -315,6 +315,7 @@ async function projects(locale){
       const result=row.stats[1].value*1000/residents;
       assert(Math.abs(parse(await display.innerText())-result)<0.000501);
       assert.equal(parse((await p.locator("[data-formula]").innerText()).split("÷")[1]),residents);
+      await p.waitForURL(url=>url.searchParams.get("area")===row.id && url.searchParams.get("population")===denominator);
       const params=new URL(p.url()).searchParams;
       assert.equal(params.get("population"),denominator);
       assert.equal(params.get("area"),row.id);
@@ -640,6 +641,82 @@ async function offlineGame() {
   await visible(p,"#startBtn");
 }
 
+async function pairedEvidence(locale) {
+  const p=await opened(320,{hasTouch:true,isMobile:true});
+  const cs=locale==="cs", next=cs?"en":"cs";
+  const path=id=>paths.projects[locale]+id+"/";
+  const lang=async suffix=>{
+    await p.locator('.lang-link[hreflang="'+next+'"]').tap();
+    await p.waitForURL(base+paths.projects[next]+suffix);
+  };
+  const shared=async (section,suffix)=>{
+    await p.locator(section+" .share-study button").tap();
+    assert.equal(await p.evaluate(()=>window.copiedForTest),base+paths.projects[locale]+suffix);
+  };
+  await goto(p,path("tt-decin")+"?town=xxx&metric=oops&note=secret#pairs");
+  assert.equal(await p.locator("#town").inputValue(),"567451");
+  const values=await p.evaluate(()=>{
+    const select=document.querySelector("#town");
+    const numbers={};
+    for(const opt of select.options){
+      select.value=opt.value;
+      select.dispatchEvent(new Event("change"));
+      numbers[opt.value]=Number(document.querySelector("[data-excluded-gap]").textContent.replace(",","."));
+    }
+    return numbers;
+  });
+  const {towns}=await readJSON(join(app,"src/data/migration-errors.json"));
+  assert.equal(Object.keys(values).length,354);
+  for(const row of towns){
+    const others=towns.filter(t=>t.code!==row.code);
+    const gap=others.reduce((sum,t)=>sum+t.delta,0)/others.length;
+    assert(Math.abs(values[row.code]-gap)<.000501,row.code);
+  }
+  assert.deepEqual(Object.keys(values).filter(t=>values[t]>0),["567451"]);
+  await p.locator('[data-town="562335"]').tap();
+  await p.locator(".finding summary").tap();
+  assert.equal(await p.locator(".finding tbody tr").count(),7);
+  await shared("#pairs","tt-decin/?town=562335#pairs");
+  await p.locator(".choices button").nth(1).tap();
+  await shared("#explore","tt-decin/?metric=local#explore");
+  await scan(p,"paired-errors-"+locale);
+  await lang("tt-decin/?metric=local&town=562335#explore");
+  assert.equal(await p.locator("#town").inputValue(),"562335");
+  assert.equal(await p.locator(".scenario:visible").innerText().then(s=>/14[.,]33/.test(s)),true);
+
+  await goto(p,path("nokitchen")+"?packs=9&approval=denied#explore");
+  const scenarios=await readJSON(join(app,"src/data/kitchen.json"));
+  const advice=p.locator("[data-recommend]:visible");
+  assert.equal(await advice.getAttribute("data-recommend"),"approved");
+  await p.locator(".choices button").first().tap();
+  assert.equal(await p.locator(".ledger").isVisible(),false);
+  for(const branch of scenarios){
+    await p.locator(".choices button").nth(branch.packs===12?2:1).tap();
+    await p.locator('[data-approval="'+branch.status+'"]').tap();
+    assert.equal(await advice.getAttribute("data-recommend"),branch.status);
+    const table=p.locator("[data-packs]:visible table");
+    assert.equal(await table.locator("tbody tr").count(),8);
+    for(const [id,[before,keep]] of Object.entries(branch.keep.family)){
+      const coverage=branch.coverage.family[id][1];
+      assert.deepEqual((await table.locator('tr[data-id="'+id+'"] td').allTextContents()).map(Number),
+        [before,keep,coverage,coverage-keep]);
+    }
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
+  await scan(p,"assignments-"+locale);
+  await shared("#explore","nokitchen/?packs=8&approval=draft#explore");
+  await lang("nokitchen/?packs=8&approval=draft#explore");
+  await p.reload();
+  assert.equal(await advice.getAttribute("data-recommend"),"draft");
+  assert.equal(await p.locator("[data-packs]:visible").getAttribute("data-packs"),"8");
+  await goto(p,path("clearmessage")+"?stage=wrong#explore");
+  assert.equal(await p.locator(".choices button").first().getAttribute("aria-pressed"),"true");
+  await p.locator(".choices button").last().tap();
+  await shared("#explore","clearmessage/?stage=policy#explore");
+  await lang("clearmessage/?stage=policy#explore");
+  assert.equal(await p.locator('.scenario:visible .matrix [data-category="1"]').count(),88);
+}
+
 async function experiments(locale) {
   const p=await opened(390,{hasTouch:true,isMobile:true});
   const cs=locale==="cs", next=cs?"en":"cs";
@@ -920,6 +997,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));
     await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
     await test("Media, captions, audio and timeline · "+lang,()=>media(lang));
