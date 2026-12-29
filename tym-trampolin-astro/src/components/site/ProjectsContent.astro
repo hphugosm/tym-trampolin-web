@@ -68,6 +68,9 @@ const total=groups.reduce((sum,group)=>sum+group.entries.length,0);
 </script>
 <style>
 sup {font:500 .26em/1 var(--mono);letter-spacing:-.03em;color:var(--blue);margin-left:.5em;vertical-align:top;display:inline-block;margin-top:.35em}
+/* Reserve the controls' actual wrapped height until initDirectory attaches
+   handlers. With scripts disabled the index needs no empty spacer. */
+:global(.js) .filters[hidden] {display:flex!important;visibility:hidden}
 .filters {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding-bottom:2.5rem}
 .filters button {font-size:.92rem;font-weight:510;min-height:44px;padding:.5rem 1.15rem;border:1px solid #939597;border-radius:4rem}
 .filters button[aria-pressed=true],.filters button:hover {color:white;background:var(--blue);border-color:var(--blue)}

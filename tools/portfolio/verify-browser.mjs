@@ -828,6 +828,14 @@ async function researchLog(locale) {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"log width "+width);
   }
   await scan(page,"Open research log · "+locale);
+  // Stress both menu and content reflow, independent of default OS font size.
+  await page.setViewportSize(viewport(320));
+  const style=await page.addStyleTag({content:
+    "html{font-size:200%!important} *{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important} p{margin-bottom:2em!important}"});
+  await page.evaluate(()=>document.fonts.ready);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"large text log width "+locale);
+  await style.evaluate(el=>el.remove());
+  await page.setViewportSize(viewport(1440));
   for(const [id,checksum] of Object.entries(index)){
     const entry=page.locator("#edition-"+id);
     const saved=await readJSON(join(dist,"research",id,"record.json"));

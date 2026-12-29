@@ -278,6 +278,10 @@ const number=(n:number)=>String(n).padStart(2,"0");
     .brief {max-width:42rem}
     .side h2 {font-size:clamp(2.15rem,6vw,3.4rem)}
   }
+  /* The fallback font and the Czech italic differ by a word at phone widths. */
+  @media(max-width:460px) {
+    h1:lang(cs) em {display:block}
+  }
   @media(max-width:615px) {
     .detail dl {display:block}
     .detail dt {margin-top:1rem}
