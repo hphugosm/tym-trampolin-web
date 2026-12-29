@@ -17,7 +17,8 @@ class EditionTest(unittest.TestCase):
         cls.results = records.evidence.check(records.PUBLIC / 'media/portfolio')
 
     def test_bad_edits(self):
-        for case in ('claim', 'translation', 'review', 'pointer', 'duplicate', 'hidden', 'unrelated'):
+        for case in ('claim', 'translation', 'review', 'pointer', 'duplicate', 'hidden', 'unrelated',
+                     'swapped', 'review-link', 'lineage'):
             with self.subTest(case=case), self.assertRaises(ValueError):
                 data = copy.deepcopy(self.record)
                 if case == 'claim':
@@ -34,7 +35,32 @@ class EditionTest(unittest.TestCase):
                     data['entries'][0]['private'] = 'must not be published'
                 elif case == 'unrelated':
                     data['checks'][0]['inputs'].append('missing.csv')
+                elif case == 'swapped':
+                    data['checks'][0]['inputs'], data['checks'][1]['inputs'] = (
+                        data['checks'][1]['inputs'], data['checks'][0]['inputs'])
+                    records.check_guide(self.source.parent/'checks.zip', data['checks'])
+                elif case == 'review-link':
+                    data['production']['review'] = dict(date=data['recorded'], scope=data['change'],
+                                                        url='//example.invalid')
+                elif case == 'lineage':
+                    data['edition'] = data['recorded']+'-v999999'
                 records.validate(data, self.record['previous'], self.results)
+
+    def test_draft_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            day = self.key[:10]
+            draft = records.new_draft(day, drafts=Path(tmp))
+            data = json.loads(draft.read_bytes())
+            self.assertEqual(self.key, data['previous'])
+            self.assertEqual(data['edition'], day + '-v' + str(int(self.key.split('-v')[1])+1))
+            self.assertIsNone(data['production']['review'])
+            self.assertEqual(data['production']['verification'], {'en': '', 'cs': ''})
+            with self.assertRaises(FileExistsError):
+                records.new_draft(day, drafts=Path(tmp))
+            with self.assertRaisesRegex(ValueError, 'change summary'):
+                records.validate(data, self.key, self.results)
+            with self.assertRaises(ValueError):
+                records.new_draft('2001-01-01', drafts=Path(tmp))
 
     def test_future_update(self):
         from shutil import copytree
@@ -52,8 +78,10 @@ class EditionTest(unittest.TestCase):
                 records.freeze(draft, root)
             year = max(2027, int(self.key[:4])+1)
             key = f'{year}-01-01-v1'
-            later = dict(self.record, edition=key, recorded=key[:10], previous=self.key,
-                         change={'en':'Test only', 'cs':'Pouze pro test'})
+            draft = records.new_draft(key[:10], root, public/'drafts')
+            later = json.loads(draft.read_bytes())
+            later['change'] = {'en':'Test only', 'cs':'Pouze pro test'}
+            later['production']['verification'] = {'en':'Test only', 'cs':'Pouze pro test'}
             later['entries'].reverse()
             draft.write_bytes(records.encode(later))
             records.freeze(draft, root)
@@ -63,6 +91,8 @@ class EditionTest(unittest.TestCase):
             earlier.write_bytes(earlier.read_bytes() + b'\n')
             with self.assertRaisesRegex(ValueError, 'checksum'):
                 records.verify(public, self.results)
+            with self.assertRaisesRegex(ValueError, 'checksum'):
+                records.new_draft(key[:10], root, public/'drafts')
 
 
 if __name__ == '__main__':

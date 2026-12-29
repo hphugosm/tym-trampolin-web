@@ -815,6 +815,13 @@ async function researchLog(locale) {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"log width "+width);
   }
   await scan(page,"Open research log · "+locale);
+  for(const [id,checksum] of Object.entries(index)){
+    const entry=page.locator("#edition-"+id);
+    const saved=await readJSON(join(dist,"research",id,"record.json"));
+    const text=await entry.innerText();
+    for(const value of [checksum,saved.archive.sha256,saved.change[locale],saved.production.agent,
+      "https://tymtrampolin.cz/research/"+id+"/record.json"]) assert(text.includes(value),id+" "+locale+" citation");
+  }
   const current="/research/"+edition+"/";
   for (const file of ["record.json","checks.zip"]) {
     const download=page.waitForEvent("download");

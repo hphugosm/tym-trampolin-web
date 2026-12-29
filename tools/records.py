@@ -14,6 +14,7 @@ from security.release import inspect_content
 
 PUBLIC = evidence.APP / 'public'
 ROOT = PUBLIC / 'research'
+DRAFTS = evidence.APP.parent / 'review-research'
 BASIS = {'code', 'competition', 'artifact', 'mixed', 'private', 'reported', 'publication'}
 
 
@@ -43,9 +44,18 @@ def identifiers(rows):
 
 
 def public_url(href):
+    if not isinstance(href, str) or re.search(r'[\s\\\x00-\x1f]', href):
+        return False
     url = urlsplit(href)
     return (not url.username and not url.password and
             ((url.scheme == 'https' and url.hostname) or (href.startswith('/') and not href.startswith('//'))))
+
+
+def next_key(day, previous):
+    require(date.fromisoformat(day).isoformat() == day and (not previous or day >= previous[:10]),
+            'use YYYY-MM-DD on or after the last edition')
+    number = int(previous.split('-v')[1]) + 1 if previous and day == previous[:10] else 1
+    return f'{day}-v{number}'
 
 
 def validate(data, previous, results=None):
@@ -53,7 +63,8 @@ def validate(data, previous, results=None):
                           'entries', 'checks', 'archive'}, 'document fields')
     require(data['schema'] == 1 and data['mode'] == 'retrospective', 'scope of edition')
     day = date.fromisoformat(data['recorded']).isoformat()
-    require(re.fullmatch(day + r'-v[1-9]\d*', data['edition']) and data['previous'] == previous, 'edition lineage')
+    require(data['recorded'] == day and data['edition'] == next_key(day, previous)
+            and data['previous'] == previous, 'edition lineage')
     require(bilingual(data['change']), 'change summary')
     production = data['production']
     require(set(production) == {'agent', 'review', 'direction', 'autonomous', 'illustration', 'verification'}
@@ -77,11 +88,15 @@ def validate(data, previous, results=None):
             require(set(source) == {'label', 'href'} and bilingual(source['label']) and public_url(source['href']),
                     item['id'] + ' source')
     check_ids = identifiers(data['checks'])
-    tables = set()
+    guides, tables = set(), set()
     for test in data['checks']:
         key = test['id']
         require(set(test) == {'id', 'entry', 'guide', 'inputs', 'title', 'method', 'result', 'limit', 'metrics'}, key)
-        require(test['entry'] in entries and test['inputs'] and test['guide'] and test['metrics'], key)
+        require(test['entry'] in entries and isinstance(test['metrics'], dict) and test['metrics'], key)
+        require(re.fullmatch(r'\d{2,}[a-z]?', test['guide']) and test['guide'] not in guides, key + ' guide')
+        guides.add(test['guide'])
+        require(isinstance(test['inputs'], list) and test['inputs']
+                and len(set(test['inputs'])) == len(test['inputs']), key + ' inputs')
         require(all(bilingual(test[f]) for f in ('title', 'method', 'result', 'limit')), key)
         tables.update(test['inputs'])
         if results is not None:
@@ -90,6 +105,17 @@ def validate(data, previous, results=None):
     if results is not None:
         require(check_ids == set(results), 'calculation coverage')
     inspect_content('record.json', encode(data))
+
+
+def check_guide(archive, tests):
+    """Match both language sections to the tables in this edition, even across renames."""
+    with ZipFile(archive) as z:
+        guide = z.read('README.md').decode('utf-8')
+    sections = re.split(r'^### (\d{2,}[a-z]?) [^\n]*', guide, flags=re.MULTILINE)
+    for test in tests:
+        matches = [body for code, body in zip(sections[1::2], sections[2::2]) if code == test['guide']]
+        require(len(matches) == 2 and all(all(f'`{name}`' in block for name in test['inputs'])
+                                          for block in matches), 'guide sections for ' + test['id'])
 
 
 def package_info(archive):
@@ -102,8 +128,7 @@ def read_index(root):
     return json.loads((root / 'index.json').read_text(encoding='utf-8'))
 
 
-def verify(public, results=None):
-    root = public / 'research'
+def verify_history(root, results=None):
     index = read_index(root)
     require(index and set(p.name for p in root.iterdir()) == set(index) | {'index.json'}, 'unlisted edition')
     previous = None
@@ -117,25 +142,46 @@ def verify(public, results=None):
         require(record['edition'] == edition and digest(source) == fingerprint, 'edition checksum ' + edition)
         require(record['archive'] == package_info(folder / 'checks.zip'), 'archive checksum ' + edition)
         validate(record, previous, results if edition == last else None)
+        check_guide(folder / 'checks.zip', record['checks'])
         previous = edition
+    return index, record
+
+
+def verify(public, results=None):
+    root = public / 'research'
+    index, record = verify_history(root, results)
+    last = record['edition']
     require((public / 'media/portfolio/reproduce.zip').read_bytes() == (root / last / 'checks.zip').read_bytes(),
             'the current analysis changed, prepare a new edition')
     print(f"PASS {len(index)} research edition(s), {len(record['entries'])} credits, {len(record['checks'])} checks.")
 
 
+def new_draft(day, root=ROOT, drafts=DRAFTS):
+    """Copy the prior record outside the site. No inherited approval for a new edition."""
+    _, data = verify_history(root)
+    last = data['edition']
+    key = next_key(day, last)
+    data.update(edition=key, recorded=day, previous=last, change={'en': '', 'cs': ''}, archive={})
+    data['production'].update(review=None, verification={'en': '', 'cs': ''})
+    drafts.mkdir(exist_ok=True, parents=True)
+    file = drafts / (key + '.json')
+    with file.open('xb') as stream:
+        stream.write(encode(data))
+    print('Local draft:', file.name, '— check credits, changes, verification, metrics and both translations.')
+    return file
+
+
 def freeze(draft, root=ROOT, public=PUBLIC):
     """Append a record and its exact offline package. Never replace a released edition."""
     data = json.loads(draft.read_text(encoding='utf-8'))
-    index = read_index(root) if (root / 'index.json').exists() else {}
+    index = verify_history(root)[0] if (root / 'index.json').exists() else {}
     key = data['edition']
     require(key not in index, 'edition exists, issue a correction as a new version')
-    if index:
-        last = next(reversed(index))
-        require(data['recorded'] >= last[:10], 'date precedes previous edition')
     folder = public / 'media/portfolio'
     package = folder / evidence.NAME
     data['archive'] = package_info(package)
     validate(data, next(reversed(index), None), evidence.check(folder))
+    check_guide(package, data['checks'])
     encoded = encode(data)
     root.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=root) as tmp:
@@ -156,8 +202,13 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions must be enabled.')
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--freeze', type=Path, help='local reviewed draft JSON, new version only')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--draft', metavar='YYYY-MM-DD', help='start a new record in review-research/')
+    action.add_argument('--freeze', type=Path, help='local reviewed draft JSON, new version only')
     args = parser.parse_args()
+    if args.draft:
+        new_draft(args.draft)
+        parser.exit()
     if args.freeze:
         freeze(args.freeze)
     verify(PUBLIC, evidence.check(PUBLIC / 'media/portfolio'))

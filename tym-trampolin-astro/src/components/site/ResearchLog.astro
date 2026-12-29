@@ -24,7 +24,12 @@ const samples = sensitivity ? [
   {label:t("All 354 municipalities","Všech 354 obcí"),gap:Number(sensitivity.metrics.mean)},
   {label:t("Without Bílina","Bez Bíliny"),gap:Number(sensitivity.metrics.without567451)},
 ] : [];
-const span=Math.max(...samples.map(s=>Math.abs(s.gap)))*1.12;
+const span=Math.max(...samples.map(s=>Math.abs(s.gap)))*1.12 || 1;
+const citation = (edition:typeof current) => [
+  t("Research log","Výzkumný deník")+" · Tým Trampolín",
+  t("Edition ","Vydání ")+edition.id+" · "+t("prepared by ","zpracoval ")+edition.record.production.agent,
+  new URL(edition.path+"record.json", Astro.site).href,
+].join(". ");
 const unknown=t("The available sources do not describe the extent of AI assistance.","Z dostupných podkladů neznáme rozsah zapojení AI.");
 const number=(n:number)=>String(n).padStart(2,"0");
 ---
@@ -153,6 +158,8 @@ const number=(n:number)=>String(n).padStart(2,"0");
       <h2 id="data-title">{t("Data and versions","Data a verze")}</h2>
       <p>{t("Every edition keeps a copy of the exact scripts and tables used. SHA-256 checksums let you check that your copy matches the download.",
         "Každé vydání uchovává přesné skripty a tabulky použité při výpočtu. Pomocí kontrolních součtů SHA-256 ověříte shodu stažených souborů.")}</p>
+      <p>{t("Links to entries open the latest text. To cite a finding, use the dated record below and add the calculation code, for example 02a.",
+        "Odkazy na zápisy vedou vždy k aktuálnímu textu. Při citování výsledku uveďte konkrétní vydání níže a kód výpočtu, například 02a.")}</p>
       <p><a href="mailto:team@tymtrampolin.cz">{t("Send a correction","Poslat opravu")}</a></p>
     </div>
     <div class="instructions">
@@ -160,16 +167,17 @@ const number=(n:number)=>String(n).padStart(2,"0");
       <p>{t("Unzip the files. In the extracted folder, open README.md for spreadsheet instructions or run the command below with Python 3.9 or later.",
         "Rozbalte soubory. V rozbalené složce otevřete README.md s postupy pro tabulkový procesor, případně spusťte tento příkaz v Pythonu 3.9 nebo novějším.")}</p>
       <code class="command">python3 recalculate.py{cs?" --cs":""}</code>
-      {editions.map((edition,i)=><div class="version">
-        <h4>{edition.id}</h4>
-        {i===0 && <p>{journal.change[l]}</p>}
+      {editions.map(edition=><div class="version" id={"edition-"+edition.id}>
+        <h4><a href={"#edition-"+edition.id}>{edition.id}</a></h4>
+        <p>{edition.record.change[l]}</p>
         <div class="actions">
           <a class="text-link" download href={edition.path+"checks.zip"}>{t("Reproduction files","Data a postupy")} · ZIP <Arrow dir="down" size={16}/></a>
           <a class="text-link" download href={edition.path+"record.json"}>{t("Research record","Záznam deníku")} · JSON <Arrow dir="down" size={16}/></a>
         </div>
+        <p class="cite"><b>{t("Suggested citation","Citace")}</b><span>{citation(edition)}</span></p>
         <dl class="hashes">
           <dt>JSON · SHA-256</dt><dd><code>{edition.fingerprint}</code></dd>
-          {i===0 && <><dt>ZIP · SHA-256</dt><dd><code>{journal.archive.sha256}</code></dd></>}
+          <dt>ZIP · SHA-256</dt><dd><code>{edition.record.archive.sha256}</code></dd>
         </dl>
       </div>)}
       <a class="under" href="/research/index.json">{t("Edition index","Přehled vydání")} · JSON</a>
@@ -256,6 +264,10 @@ const number=(n:number)=>String(n).padStart(2,"0");
   .command {background:#151d39;color:#fff;padding:1.05rem 1.3rem;display:block;margin-bottom:2rem}
   .version {border-top:1px solid var(--line);padding:1.25rem 0}
   .version h4 {font-size:1.4rem;margin-bottom:.65em}
+  .version h4 a {text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+  .version:target h4 {color:var(--blue)}
+  .cite {margin-top:1rem;font-size:.95rem}
+  .cite span {display:block;user-select:all;overflow-wrap:anywhere}
   .hashes {font:400 .85rem/1.5 var(--mono);color:var(--muted);margin:.9em 0}
   .hashes dd+dt {margin-top:1em}
   .hashes dd {max-width:none}

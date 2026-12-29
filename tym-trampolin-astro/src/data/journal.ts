@@ -38,9 +38,11 @@ const read = (file:string) => JSON.parse(readFileSync(resolve("public/research",
 const releases:Record<string,string> = read("index.json");
 export const editions = Object.entries(releases).reverse().map(([id,fingerprint])=>{
   if (!/^\d{4}-\d\d-\d\d-v[1-9]\d*$/.test(id)) throw Error("Invalid research edition");
-  return {id,fingerprint,path:"/research/"+id+"/"};
+  const record:Edition = read(id+"/record.json");
+  if (record.edition !== id) throw Error("Research index does not match "+id);
+  return {id,fingerprint,path:"/research/"+id+"/",record};
 });
-export const journal:Edition = read(editions[0].id+"/record.json");
+export const journal:Edition = editions[0].record;
 export const entries = new Map(journal.entries.map(entry=>[entry.id,entry]));
 for(const id of [...portfolio.map(project=>project.id),"island","shake"]) {
   if(!entries.has(id)) throw Error("Add a contribution record before publishing "+id);

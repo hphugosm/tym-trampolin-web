@@ -11,6 +11,7 @@
 # Local exports and reports
 /production-dist/
 /review-cv/
+/review-research/
 /tools/__pycache__/
 /tools/security/__pycache__/
 /.prepare-site-*/
