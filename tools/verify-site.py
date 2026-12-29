@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 from security.release import check_release
 from records import verify as check_editions
+from materials import verify as check_materials
 from evidence_bundle import check as check_bundle
 
 REPO = Path(__file__).resolve().parents[1]
@@ -284,6 +285,7 @@ def check_compatibility():
 
 
 def check_media():
+    check_materials(DIST)
     check_editions(DIST, check_bundle(DIST / "media/portfolio"))
     press = DIST / 'press'
     with ZipFile(press / 'press-kit.zip') as archive:

@@ -109,31 +109,31 @@ export const members = [
 
 export const results = [
   {
-    id: "final", date: "2026-11-13", event: tr("Energy Olympiad", "Energetická olympiáda"),
+    id: "final", study: "island", date: "2026-11-13", event: tr("Energy Olympiad", "Energetická olympiáda"),
     round: tr("National final · CTU Prague", "Celostátní finále · FEL ČVUT"),
     value: tr("19th", "19."), scope: tr("26 finalists", "26 finalistů"), href: sources.final,
     kind: tr("Team", "Tým"), proof: tr("Final standings, p. 2", "Pořadí finále, s. 2"),
   },
   {
-    id: "online", date: "2026-10-16", event: tr("Energy Olympiad", "Energetická olympiáda"),
+    id: "online", study: "island", date: "2026-10-16", event: tr("Energy Olympiad", "Energetická olympiáda"),
     round: tr("National online round", "Celostátní online kolo"),
     value: tr("1st", "1."), scope: tr("22 points · 59 min 8 s", "22 bodů · 59 min 8 s"), href: sources.school,
     kind: tr("Team", "Tým"), proof: tr("Online results, p. 1", "Školní kolo, s. 1"),
   },
   {
-    id: "evo", date: "2026-10-11", event: tr("EvoHacks2026", "EvoHacks2026"),
+    id: "evo", study: "clearmessage", date: "2026-10-11", event: tr("EvoHacks2026", "EvoHacks2026"),
     round: tr("AI for Automation", "AI pro automatizaci"),
     value: tr("2nd", "2."), scope: tr("ClearMessage", "ClearMessage"), href: sources.evo,
     kind: tr("Hugo Kubíček", "Hugo Kubíček"), proof: tr("Award on Devpost", "Ocenění na Devpostu"),
   },
   {
-    id: "democracy", date: "2026-04-10", event: tr("DemocraTICon", "DemocraTICon"),
+    id: "democracy", study: "democraticon", date: "2026-04-10", event: tr("DemocraTICon", "DemocraTICon"),
     round: tr("National final · Olomouc", "Celostátní finále · Olomouc"),
     value: tr("3rd", "3."), scope: tr("11 finalists", "11 finalistů"), href: sources.democracy,
     kind: tr("Team", "Tým"), proof: tr("Final standings", "Pořadí finále"),
   },
   {
-    id: "regional", date: "2026-01", event: tr("DemocraTICon", "DemocraTICon"),
+    id: "regional", study: "democraticon", date: "2026-01", event: tr("DemocraTICon", "DemocraTICon"),
     round: tr("Prague qualifying round", "První kolo v Praze"),
     value: tr("1st", "1."), scope: tr("65 points · 30 min", "65 bodů · 30 min"), href: sources.prague,
     kind: tr("Team", "Tým"), proof: tr("Regional results, p. 1", "Krajské výsledky, s. 1"),

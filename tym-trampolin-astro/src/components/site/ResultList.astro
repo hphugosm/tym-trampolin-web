@@ -1,19 +1,19 @@
 ---
+import { orderedResults } from "../../data/chronology";
 import { results } from "../../data/evidence";
 import { pagePath, projectPath, type Locale } from "../../i18n/routes";
 import Arrow from "./Arrow.astro";
 interface Props { locale: Locale; compact?: boolean }
 const { locale: l, compact } = Astro.props;
 const cs = l === "cs";
-const sequence = compact ? ["online","final","democracy","evo"] : ["online","final","evo","regional","democracy"];
-const ordered = sequence.map(id=>results.find(result=>result.id===id)!);
+const ordered = orderedResults(results, compact);
 ---
 <ol class="results-list">
   {ordered.map(item => (
     <li>
       <span class="rank">{item.value[l]}{cs && <span class="sr-only"> místo</span>}</span>
       <div>
-        <a class="event" href={item.id === "evo" ? projectPath(l, "clearmessage") : ["online","final"].includes(item.id) ? pagePath(l,"olympiad") : projectPath(l,"democraticon")}>{item.event[l]}</a>
+        <a class="event" href={item.study==="island" ? pagePath(l,"olympiad") : projectPath(l,item.study)}>{item.event[l]}</a>
         <p>{item.round[l]}</p>
       </div>
       <div class="scope">

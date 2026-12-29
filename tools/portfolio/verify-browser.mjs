@@ -139,10 +139,6 @@ async function routes() {
     assert.equal(p.url(),base+missing);
     assert.equal(await p.locator("html").getAttribute("lang"),locale);
     assert.equal(await p.locator("h1").innerText(),locale==="en"?"Page not found":"Stránka nenalezena");
-    await token.fill("offline-preview");
-    await token.press("Enter");
-    await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.includes("Náhled"));
-    assert.equal(await token.inputValue(),"");
     assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
     assert.equal(await p.locator(".actions .text-link:visible").getAttribute("href"),paths.projects[locale]);
     assert.equal(await p.locator(".lang-link[aria-current]").getAttribute("hreflang"),locale);
@@ -1607,6 +1603,10 @@ async function admin(){
     assert.equal(await token.getAttribute("type"),"password");
     await token.press("Enter");
     await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.includes("Zadej token"));
+    await token.fill("offline-preview");
+    await token.press("Enter");
+    await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.includes("Náhled"));
+    assert.equal(await token.inputValue(),"");
     assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
   }
 }

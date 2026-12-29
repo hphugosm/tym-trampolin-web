@@ -37,6 +37,7 @@ jobs:
           python3 ../tools/security/release.py --supply-only
           python3 ../tools/security/test_release.py
           python3 ../tools/test_records.py
+          python3 ../tools/test_materials.py
       - name: Check the archived landing app lock without installing it
         working-directory: ./tym-trampolin-editorial/landing-app
         run: npm audit --package-lock-only --ignore-scripts --audit-level=high

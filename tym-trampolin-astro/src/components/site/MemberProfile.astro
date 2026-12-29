@@ -32,6 +32,7 @@ const illustrations:Record<string,{src:ImageMetadata;alt:ReturnType<typeof tr>;c
     caption:tr("Thank-you card for supporters · 2026","Poděkování podporovatelům · 2026")},
 };
 const photo=illustrations[m.id];
+if (!photo || !samples.length) throw Error("Review the illustration and sources for "+m.id);
 const participation:Record<string,string> = {
   nokitchen:cs?"Podání projektu":"Submission", "silent-night":cs?"Vydání":"Publication",
   "tt-decin":hugo?(cs?"Zveřejnění kódu":"Published code"):(cs?"Účast na hackathonu":"Hackathon participant"),
@@ -75,7 +76,8 @@ const entries=[
   <section id="work-samples" aria-labelledby="sample-title">
     <h2 id="sample-title">{hugo ? (cs?"Kód, experiment a článek":"Code, an experiment and an article") :
       daniel ? (cs?"Od přípravy k finále":"From practice to the final") : founding ? (cs?"Začátky týmu":"The original team") :
-      (cs?"Výuka a vlastní zkušenosti":"Teaching and problem solving")}</h2>
+      m.id==="honza-smrz" ? (cs?"Výuka a vlastní zkušenosti":"Teaching and problem solving") :
+      (cs?"Ukázky práce":"Selected work")}</h2>
     <ul>{samples.map(item=><li class="sample">
       <div class="when"><span class="mono">{item.project}</span><small>{item.date}</small></div>
       <h3 class:list={{quote:item.quote}}>{item.title}</h3>
@@ -88,7 +90,7 @@ const entries=[
       </div>
     </li>)}</ul>
     <p class="print-only">{cs?"Profil a zdroje":"Full profile and sources"} · <a href={url.href}>{url.host+url.pathname}</a> <br/>
-      Tým Trampolín · {cs?"Praha a Děčín, Česko":"Prague and Děčín, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · 29. 12. 2026</p>
+      Tým Trampolín · {cs?"Praha a Děčín, Česko":"Prague and Děčín, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · {cs?"Sestavil":"Compiled by"} OpenAI Codex · 29. 12. 2026</p>
   </section>
   <section class="section split" id="member-contribution" aria-labelledby="mp-contribution-title">
     <div id="mp-achievements-title">

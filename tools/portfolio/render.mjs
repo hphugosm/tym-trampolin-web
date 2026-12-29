@@ -42,10 +42,16 @@ const documents=draft ? (await import("./cv.mjs")).academicCVs : books;
 const printFonts=await printFaces();
 const catalogue=JSON.parse(execFileSync(process.execPath,["--experimental-strip-types",join(tools,"export-materials.mjs")],{encoding:"utf8"}));
 await mkdir(target,{recursive:true});
-const browser=await chromium.launch(process.env.PW_CHROMIUM ? {} : {channel:"chrome"});
+// Software rasterisation avoids small GPU tile differences propagating through
+// palette selection when a later editor re-renders an unchanged sharing card.
+const browser=await chromium.launch({
+  ...(process.env.PW_CHROMIUM ? {} : {channel:"chrome"}),
+  args:["--disable-gpu","--disable-gpu-rasterization"],
+});
 const tab=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1,serviceWorkers:"block"});
 const origin="https://portfolio.invalid";
 const errors=[];
+const inputs=new Set();
 tab.on("pageerror",err=>errors.push(err.message));
 tab.on("requestfailed",request=>errors.push("Unresolved asset "+request.url()));
 // Serve the renderer from memory. It never needs a running site or remote files.
@@ -56,6 +62,7 @@ await tab.route("**/*",async route=>{
   if(url.pathname==="/" || url.pathname==="/print") return route.fulfill({contentType:"text/html; charset=utf-8",body:current});
   const path=resolve(root,"."+url.pathname);
   if(!path.startsWith(root+sep)) return route.abort();
+  inputs.add(path);
   try{
     if(url.search==="?print") {
       const body=await sharp(path).resize({width:1060,withoutEnlargement:true})
@@ -80,7 +87,16 @@ async function savePDF(filename,bytes) {
       .replace(/\(node\d{8}\)/g,key=>{
         if(!ids.has(key))ids.set(key,ids.size);
         return "(node"+ids.get(key)+")";
-      });
+      })
+      // Chromium sorts each IDTree leaf by the original numeric IDs.
+      // Compare the actual name → object pairs after relabelling. Leave
+      // any unfamiliar structure or inconsistent limits untouched.
+      .replace(/\/Limits \[(\(node\d+\)) (\(node\d+\))\]\n\/Names \[((?:\(node\d+\) \d+ 0 R ?)+)\]/g,
+        (leaf,first,last,list)=>{
+          const pairs=list.match(/\(node\d+\) \d+ 0 R/g);
+          if(!pairs[0].startsWith(first+" ")||!pairs.at(-1).startsWith(last+" "))return leaf;
+          return "/Names ["+pairs.sort().join(" ")+"]";
+        });
   };
   if(prior?.length===bytes.length && comparable(prior)===comparable(bytes)) return;
   await writeFile(filename,bytes);
@@ -131,3 +147,8 @@ try{
    await renderCards({catalogue,render,tab,root});
  }
 }finally{await browser.close();}
+if(!draft && !process.env.DRAFT && !process.argv.includes("--og-only") && !process.argv.includes("--pdf-only")){
+  execFileSync("python3",[join(tools,"materials.py"),"--rendered"],{
+    input:JSON.stringify([...inputs]),stdio:["pipe","inherit","inherit"],
+  });
+}

@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 import {books} from "./books.mjs";
 import {academicCVs} from "./cv.mjs";
 import {byId} from "./selection.mjs";
-import {timelineYears} from "../../tym-trampolin-astro/src/data/chronology.ts";
+import {orderedResults,timelineYears} from "../../tym-trampolin-astro/src/data/chronology.ts";
 
 const data=JSON.parse(execFileSync(process.execPath,[
   "--experimental-strip-types",fileURLToPath(new URL("../export-materials.mjs",import.meta.url)),
@@ -18,6 +18,11 @@ for(const rows of [data.team,data.projects,data.results,...data.projects.map(p=>
   }
 }
 for(const member of data.team) for(const id of member.work) byId(data.projects,id);
+for(const result of data.results) {
+  if(result.study!=="island") byId(data.projects,result.study);
+  assert.match(result.date,/^\d{4}-\d{2}(-\d{2})?$/);
+  assert.ok(result.href.startsWith("https://"));
+}
 for(const project of data.projects) for (const field of ["title","summary","status","date","role","limit"]) {
   for(const l of ["en","cs"]) assert.ok(project[field][l].trim(),project.id+": "+field+" "+l);
 }
@@ -47,6 +52,15 @@ for(const l of ["en","cs"]) {
 }
 assert.throws(()=>byId([],"missing"),/Expected one/);
 assert.throws(()=>byId([{id:"a"},{id:"a"}],"a"),/Expected one/);
+const rows=[...update.results,{id:"another",date:"2026-10-25"},{id:"previous",date:"2025-01"}];
+const displayed=orderedResults(rows).map(r=>r.id);
+assert.deepEqual(displayed.slice(0,2), ["fixture","another"]);
+assert.equal(displayed.at(-1), "previous");
+assert.deepEqual(orderedResults(rows.reverse()).map(r=>r.id), displayed);
+assert.deepEqual(orderedResults(rows,true),orderedResults(data.results,true));
+assert.throws(()=>orderedResults([],true),/featured/);
+assert.throws(()=>orderedResults([{id:"bad",date:"2027-02-29"}]),/result date/);
+
 const old={id:"milestone-03",month:"2026-05"};
 const later={id:"future",month:"2027-01"};
 const earlier={id:"earlier",month:"2026-02"};
