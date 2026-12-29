@@ -134,6 +134,10 @@ async function routes() {
     assert.equal(p.url(),base+missing);
     assert.equal(await p.locator("html").getAttribute("lang"),locale);
     assert.equal(await p.locator("h1").innerText(),locale==="en"?"Page not found":"Stránka nenalezena");
+    await token.fill("offline-preview");
+    await token.press("Enter");
+    await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.includes("Náhled"));
+    assert.equal(await token.inputValue(),"");
     assert.match(await p.locator('meta[name=robots]').getAttribute("content"),/noindex/);
     assert.equal(await p.locator(".actions .text-link:visible").getAttribute("href"),paths.projects[locale]);
     assert.equal(await p.locator(".lang-link[aria-current]").getAttribute("hreflang"),locale);
@@ -598,7 +602,10 @@ async function offlineForms(locale) {
       if(req.method()==="POST"){
         const body=req.postDataJSON();
         assert.equal(req.headers().prefer,"return=minimal");
-        assert(req.headers().apikey&&req.headers().authorization);
+        assert(req.headers().apikey?.startsWith("sb_publishable_"));
+        assert.equal(req.headers().authorization,undefined);
+        assert.equal(req.headers().referer,undefined);
+        assert.equal(req.headers().cookie,undefined);
         if(url.pathname.endsWith("tt_events")){
           events.push(body);
           return route.fulfill({status:201,headers:hdr});
@@ -612,7 +619,7 @@ async function offlineForms(locale) {
   });
   const p=await c.newPage();
   reportErrors(p);
-  await p.goto(site+paths.home[locale]);
+  await p.goto(site+paths.home[locale]+"?private=qa-note#personal-fragment");
   if(engine!=="firefox")assert.equal(await p.evaluate(()=>navigator.onLine),false);
   assert.equal(await p.evaluate(()=>location.origin),site);
   assert.deepEqual(rejected,[]);
@@ -623,7 +630,7 @@ async function offlineForms(locale) {
   await input.press("Enter");
   assert.equal(subscriber.length,0);
   await form.locator('[name=website]').evaluate(el=>el.value="");
-  const values=["newsletterSuccess","newsletterExists","newsletterError"];
+  const values=["newsletterSuccess","newsletterSuccess","newsletterError"];
   for(const status of values){
     await input.fill("qa@example.invalid");
     await form.locator("button").click();
@@ -635,6 +642,11 @@ async function offlineForms(locale) {
   assert(subscriber.every(s=>s.email==="qa@example.invalid"&&s.source==="web-footer"));
   assert.deepEqual(events.map(x=>x.name),["page_view","newsletter_signup"]);
   assert(!JSON.stringify(events).includes("@"),"Telemetry contains a subscriber address");
+  assert(events.every(e=>e.path===paths.home[locale]));
+  assert(!/qa-note|personal-fragment/.test(JSON.stringify(events)));
+  assert.deepEqual(events[0].meta,{locale});
+  assert.deepEqual(events[1].meta,{source:"web-footer"});
+  assert(await p.evaluate(()=>!window.__ttEvents&&!window.__ttTrack));
   assert.deepEqual(rejected,[]);
   output.mocks.push({locale,statuses:[201,409,503],events:events.map(x=>x.name),isolated:true,offline:engine!=="firefox"});
 }
@@ -1256,8 +1268,106 @@ async function contrast(){
   }
 }
 
+// An isolated origin is required for testing production-only code. All page
+// responses come from local files, with no route.continue() or live credentials.
+const siteFixture="https://tymtrampolin.cz";
+async function fixturePage(width) {
+  const network=engine==="firefox"?{proxy:{server:"http://127.0.0.1:1"}}:{offline:true};
+  const ctx=await browser.newContext({...network,serviceWorkers:"block",viewport:viewport(width),reducedMotion:"reduce"});
+  await ctx.route("**/*",route=>{
+    const req=route.request(), url=new URL(req.url());
+    if(url.origin===siteFixture&&req.method()==="GET"){
+      const name=resolve(dist,"."+decodeURIComponent(url.pathname)+(url.pathname.endsWith("/")?"index.html":""));
+      if(name.startsWith(dist+sep))return route.fulfill({path:name});
+    }
+    output.blocked.push([req.method(),url.pathname]);
+    return route.abort();
+  });
+  const p=await ctx.newPage();
+  reportErrors(p);
+  return p;
+}
+
+async function privatePreferences(){
+  for(const key of ["globalPrivacyControl","doNotTrack"]) {
+    const p=await fixturePage(390);
+    await p.addInitScript(name=>{
+      Object.defineProperty(navigator,name,{value:name==="doNotTrack"?"1":true});
+      localStorage.setItem("tt_admin_token_v1","retired-demo");
+      sessionStorage.setItem("tt_admin_overview_cache_v1","retired-sample");
+    },key);
+    await p.goto(siteFixture+"/projects/energomapa/");
+    await p.waitForFunction(()=>!document.querySelector("#newsletter-form").hidden);
+    assert(await p.evaluate(()=>!window.__ttEvents &&
+      !localStorage.getItem("tt_admin_token_v1") && !sessionStorage.getItem("tt_admin_overview_cache_v1")));
+    await p.close();
+  }
+}
+
+async function privateAdmin(){
+  const p=await fixturePage(1280);
+  await p.addInitScript(()=>{
+    const request=window.fetch.bind(window);
+    window.testStatus=403;
+    window.testCounts=[];
+    localStorage.setItem("tt_admin_token_v1","retired-demo");
+    sessionStorage.setItem("tt_admin_overview_cache_v1","retired-sample");
+    window.fetch=async (input,init)=>{
+      const url=new URL(input instanceof Request?input.url:input,location.href);
+      if(url.origin===location.origin) return request(input,init);
+      const accepted=url.pathname==="/functions/v1/tt-admin" &&
+        init.headers["x-admin-token"]==="offline-fixture" && init.cache==="no-store" &&
+        init.redirect==="error" && init.credentials==="omit" && init.referrerPolicy==="no-referrer";
+      window.testCounts.push(accepted ? window.testStatus : -1);
+      const status=accepted ? window.testStatus : 400;
+      const at=new Date().toISOString();
+      return Response.json(status===200 ? {generated_at:at,total_events:1,
+        events_by_name:{page_view:1},events_by_day:[{day:"2026-12-29",count:1}],
+        recent_events:[{name:"A & B",path:"/test/",at}],subscriber_count:1,
+        subscribers:[{email:"sample@example.invalid",source:"fixture",at}] } : {},{status});
+    };
+  });
+  await p.goto(siteFixture+"/admin/");
+  const gate=p.locator("#dash-gate"),field=p.locator("#dash-token");
+  await focusIs(p,"#dash-token");
+  const checkStorage=async()=>assert(await p.evaluate(()=>!localStorage.getItem("tt_admin_token_v1") &&
+    !sessionStorage.getItem("tt_admin_overview_cache_v1") &&
+    !/sample@example|offline-fixture/.test(JSON.stringify([localStorage,sessionStorage]))));
+  await checkStorage();
+  assert.deepEqual(await p.evaluate(()=>window.testCounts),[]);
+  const authenticate=async status=>{
+    await p.evaluate(s=>window.testStatus=s,status);
+    await field.fill("offline-fixture");
+    await field.press("Enter");
+    if (status===200) await gate.waitFor({state:"hidden"});
+    else await p.waitForFunction(()=>document.querySelector("#dash-gate-err").textContent.length>0);
+    assert.equal(await field.inputValue(),"");
+    await checkStorage();
+  };
+  await authenticate(403);
+  assert(await p.locator(".dash-shell").evaluate(e=>e.inert));
+  await authenticate(200);
+  assert.match(await p.locator('[data-fill="feed"]').innerText(),/A & B/);
+  await p.locator('[data-mod="web"]').click();
+  await p.waitForFunction(()=>document.querySelector("#subs-emails")?.value==="sample@example.invalid");
+  await checkStorage();
+  assert.deepEqual(await p.evaluate(()=>window.testCounts),[403,200]);
+  await p.evaluate(()=>window.testStatus=401);
+  await p.locator("#dash-refresh").click();
+  await focusIs(p,"#dash-token");
+  assert.equal(await p.locator("#subs-emails").inputValue(),"");
+  assert(await p.locator(".dash-shell").evaluate(e=>e.inert));
+  assert.deepEqual(await p.evaluate(()=>window.testCounts),[403,200,401]);
+  await authenticate(200);
+  await Promise.all([p.waitForEvent("load"),p.locator("#dash-logout").click()]);
+  await focusIs(p,"#dash-token");
+  await checkStorage();
+  assert.equal(await p.locator("#subs-emails").inputValue(),"");
+  assert.deepEqual(await p.evaluate(()=>window.testCounts),[]);
+}
+
 async function finance(){
-  const p=await opened(1280);
+  const p=await fixturePage(1280);
   // App-side fixture, separate from the network restriction on the context.
   // Never connect to a real admin endpoint or allow a mutation through.
   await p.context().addInitScript(()=>{
@@ -1280,7 +1390,7 @@ async function finance(){
       throw new Error("Unexpected operation in offline ledger fixture");
     };
   });
-  await goto(p,"/admin/finance/");
+  await p.goto(siteFixture+"/admin/finance/");
   await visible(p,"#dash-gate");
   assert(await p.locator(".dash-shell").evaluate(e=>e.inert));
   await p.locator("#dash-token").fill("demo-local-offline");
@@ -1395,6 +1505,8 @@ try{
   }
   await test("Reading without JavaScript",noJS);
   await test("Administrative gates without credentials",admin);
+  await test("Private preferences and storage migration",privatePreferences);
+  await test("Private admin navigation, rejection, expiry and logout",privateAdmin);
   await test("Finance dialogs with an isolated ledger",finance);
 } finally {
   if(browser)await browser.close();

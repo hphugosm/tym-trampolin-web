@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { getToken } from '../../../scripts/dashboard';
-  import { transactions, filtered, loading, loadError, toast, load, addTx, removeTx } from '../../../features/finance/store';
+  import { signedIn } from '../../../scripts/dashboard';
+  import { transactions, filtered, loading, loadError, toast, load, addTx, removeTx, forgetLedger } from '../../../features/finance/store';
   import { toCSV } from '../../../features/finance/service';
   import { QUICK_ADD } from '../../../features/finance/config';
   import SummaryCards from './SummaryCards.svelte';
@@ -32,6 +32,7 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([content], { type }));
     a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -40,13 +41,25 @@
     if (!file) return;
     try {
       const arr = JSON.parse(await file.text());
-      if (!Array.isArray(arr)) throw 0;
+      if (!Array.isArray(arr) || !arr.length || !arr.every(t =>
+        t && typeof t.title === 'string' && t.title.trim() &&
+        Number.isFinite(t.amount) && t.amount > 0 &&
+        ['income', 'expense'].includes(t.type) && typeof t.category === 'string' &&
+        typeof t.project === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date)
+      )) throw new Error();
+      if (!confirm(`Přidat ${arr.length} položek? Import nenahrazuje existující záznamy. Mohou vzniknout duplicity.`)) return;
+      let imported = 0;
       for (const t of arr) {
         const { id, createdAt, updatedAt, history, ...rest } = t;
-        await addTx(rest);
+        if (!signedIn() || !await addTx(rest)) break;
+        imported++;
       }
-    } catch { toast.set({ msg: 'Neplatný JSON', kind: 'err' }); }
-    e.target.value = '';
+      if (signedIn()) toast.set({
+        msg: `Importováno ${imported} z ${arr.length} položek.`,
+        kind: imported === arr.length ? 'ok' : 'err',
+      });
+    } catch { toast.set({ msg: 'Neplatný formát dat. Žádné položky se nepřidaly.', kind: 'err' }); }
+    finally { e.target.value = ''; }
   }
 
   function onKey(e) {
@@ -61,13 +74,14 @@
   }
 
   onMount(() => {
-    if (getToken()) load();
-    const reload = () => load();
-    const lock = () => { closeDrawer(); confirmTx = null; quickOpen = false; };
+    const reload = () => { if (signedIn() && document.body.dataset.admin === 'finance') load(); };
+    if (document.querySelector('.dash-shell')?.inert === false) reload();
+    const lock = () => { forgetLedger(); closeDrawer(); confirmTx = null; quickOpen = false; };
     document.addEventListener('tt:auth', reload);
     document.addEventListener('tt:authfail', lock);
     window.addEventListener('keydown', onKey);
     return () => {
+      forgetLedger();
       document.removeEventListener('tt:auth', reload);
       document.removeEventListener('tt:authfail', lock);
       window.removeEventListener('keydown', onKey);
@@ -101,6 +115,8 @@
   <p class="dash-muted" style="padding:40px; text-align:center;">Načítám finance…</p>
 {:else if $loadError === 'unauthorized'}
   <p class="dash-muted" style="padding:40px; text-align:center;">Přihlaš se tokenem výše.</p>
+{:else if $loadError}
+  <p role="alert" class="dash-muted">Přehled se nepodařilo načíst. <button class="dash-btn" on:click={load}>Zkusit znovu</button></p>
 {:else}
   <SummaryCards />
   <div style="height:14px;"></div>

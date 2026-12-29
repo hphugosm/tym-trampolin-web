@@ -36,7 +36,7 @@
     if (!draft.title.trim()) return 'Zadej název.';
     invalidField = 'amount';
     const a = parseFloat(draft.amount);
-    if (!a || a <= 0) return 'Zadej částku větší než 0.';
+    if (!Number.isFinite(a) || a <= 0) return 'Zadej částku větší než 0.';
     invalidField = 'category';
     if (!draft.category) return 'Vyber kategorii.';
     invalidField = '';
@@ -56,7 +56,7 @@
       recurring: draft.recurring, attachments: draft.attachments || [], archived: false,
     };
     let ok = true;
-    if (tx) await updateTx(tx.id, payload);
+    if (tx) ok = await updateTx(tx.id, payload);
     else ok = await addTx(payload);
     saving = false;
     if (!ok) return;
@@ -65,7 +65,7 @@
   }
 
   async function dup() {
-    if (tx) { await duplicateTx(tx); onClose(); }
+    if (tx && await duplicateTx(tx)) onClose();
   }
 </script>
 

@@ -5,7 +5,7 @@ import Panel from '../../components/dashboard/Panel.astro';
 <DashboardLayout title="Web Analytics" active="web">
   <div class="dash-grid">
     <div class="dash-kpi" style="--pa:var(--color-brand);"><div class="dash-kpi-num" data-k="total">—</div><div class="dash-kpi-label">událostí celkem</div></div>
-    <div class="dash-kpi" style="--pa:var(--color-gold);"><div class="dash-kpi-num" data-k="partner">—</div><div class="dash-kpi-label">zájem o partnerství</div></div>
+    <div class="dash-kpi" style="--pa:var(--color-gold);"><div class="dash-kpi-num" data-k="partner">—</div><div class="dash-kpi-label">kliknutí na kontakt</div></div>
     <div class="dash-kpi" style="--pa:var(--color-rose);"><div class="dash-kpi-num" data-k="game">—</div><div class="dash-kpi-label">spuštění hry</div></div>
     <div class="dash-kpi" style="--pa:var(--color-emerald);"><div class="dash-kpi-num" data-k="subs">—</div><div class="dash-kpi-label">odběratelů</div></div>
 
@@ -39,7 +39,8 @@ import Panel from '../../components/dashboard/Panel.astro';
   </div>
 
   <script>
-    import { fetchOverview, AuthError, fmtDate, fmtDay, fmtNum, esc } from '../../scripts/dashboard';
+    import { csvCell } from '../../scripts/export-cell';
+    import { onOverview, fmtDate, fmtDay, fmtNum, esc, signedIn } from '../../scripts/dashboard';
 
     const LABELS: Record<string,string> = {
       partner_cta_click:'Kliknutí na partnerství', press_kit_download:'Stažení press kitu',
@@ -54,11 +55,7 @@ import Panel from '../../components/dashboard/Panel.astro';
 
     let subs: {email:string}[] = [];
 
-    async function render() {
-      let d;
-      try { d = await fetchOverview(); }
-      catch (e) { if (e instanceof AuthError) document.dispatchEvent(new Event('tt:authfail')); return; }
-
+    onOverview('web', d => {
       const byName = d.events_by_name || {};
       setK('total', fmtNum(d.total_events||0));
       setK('partner', fmtNum((byName.partner_cta_click||0)+(byName.sponsor_email_click||0)));
@@ -75,36 +72,50 @@ import Panel from '../../components/dashboard/Panel.astro';
       // bars
       const entries = Object.entries(byName).sort((a:any,b:any)=>b[1]-a[1]);
       const maxN = Math.max(1, ...entries.map((e:any)=>e[1]));
-      fill('bars', entries.length ? entries.map(([n,c]:any)=>`<div class="mb-2.5"><div class="flex justify-between mb-1"><span class="text-sm text-[var(--color-text-secondary)]">${esc(label(n))}</span><span class="dash-mono text-sm text-white">${c}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${Math.round(c/maxN*100)}%;background:var(--color-brand);"></div></div></div>`).join('') : '<p class="dash-muted text-sm">Zatím žádné události.</p>');
+      fill('bars', entries.length ? entries.map(([n,c]:any)=>`<div class="mb-2.5"><div class="flex justify-between mb-1"><span class="text-sm text-[var(--color-text-secondary)]">${esc(label(n))}</span><span class="dash-mono text-sm text-white">${esc(c)}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${Math.round(c/maxN*100)}%;background:var(--color-brand);"></div></div></div>`).join('') : '<p class="dash-muted text-sm">Zatím žádné události.</p>');
 
       // funnel
       const views = byName.project_detail_view||0, clicks=byName.partner_cta_click||0, mails=byName.sponsor_email_click||0;
-      const step=(lbl:string,v:number,base:number,col:string)=>`<div class="mb-2"><div class="flex justify-between mb-1"><span class="text-sm text-[var(--color-text-secondary)]">${lbl}</span><span class="dash-mono text-sm text-white">${v}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${base?Math.round(v/base*100):0}%;background:${col};"></div></div></div>`;
+      const step=(lbl:string,v:number,base:number,col:string)=>`<div class="mb-2"><div class="flex justify-between mb-1"><span class="text-sm text-[var(--color-text-secondary)]">${lbl}</span><span class="dash-mono text-sm text-white">${esc(v)}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${base?Math.round(v/base*100):0}%;background:${col};"></div></div></div>`;
       const fbase = Math.max(views,1);
       fill('funnel', step('Zobrazení projektů',views,fbase,'var(--color-brand)')+step('Klik na partnerství',clicks,fbase,'var(--color-accent-2)')+step('Klik na e-mail',mails,fbase,'var(--color-gold)'));
 
       // subs
-      subs = d.subscribers || [];
+      subs = (d.subscribers || []).filter(s => typeof s.email === 'string' && /^[^\s,;@<>]+@[^\s,;@<>]+\.[^\s,;@<>]+$/.test(s.email));
       const cnt = subs.length;
       fill('subcount', `${cnt} ${cnt===1?'odběratel':(cnt>=2&&cnt<=4?'odběratelé':'odběratelů')}`);
       const ta = $('#subs-emails') as HTMLTextAreaElement; if (ta) ta.value = subs.map(s=>s.email).join(', ');
 
       // recent
       fill('recent', (d.recent_events||[]).length ? `<div class="dash-scroll"><table class="dash-table"><thead><tr><th>Kdy</th><th>Událost</th><th>Stránka</th><th>Detail</th></tr></thead><tbody>${d.recent_events.map((e:any)=>{const m=e.meta&&Object.keys(e.meta).length?JSON.stringify(e.meta):'';return `<tr><td class="dash-mono text-xs">${fmtDate(e.at)}</td><td>${esc(label(e.name))}</td><td class="dash-mono text-xs">${esc(e.path||'')}</td><td class="dash-mono text-xs">${esc(m)}</td></tr>`;}).join('')}</tbody></table></div>` : '<p class="dash-muted text-sm">Zatím žádné události.</p>');
-    }
+    });
 
-    function wireOnce() {
-      if ((window as any).__webWired) return; (window as any).__webWired = true;
-      document.addEventListener('click', (ev) => {
-        const t = ev.target as HTMLElement;
-        if (t.id === 'copy-emails') { const ta=$('#subs-emails') as HTMLTextAreaElement; navigator.clipboard.writeText(ta.value); t.textContent='Zkopírováno ✓'; setTimeout(()=>t.textContent='Kopírovat (BCC)',1500); }
-        if (t.id === 'export-csv') { const csv='email\n'+subs.map(s=>s.email).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='odberatele-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); }
-        if (t.id === 'compose') { const ta=$('#subs-emails') as HTMLTextAreaElement; if(!ta.value.trim()){alert('Zatím žádní odběratelé.');return;} location.href='mailto:?bcc='+encodeURIComponent(ta.value)+'&subject='+encodeURIComponent('Novinky od Týmu Trampolín'); }
-      });
-    }
-
-    wireOnce(); render();
-    document.addEventListener('tt:auth', render);
-    document.addEventListener('astro:page-load', () => { wireOnce(); render(); });
+    // Keep stale addresses out of subsequent routes and out of the browser cache.
+    const clear = () => { subs = []; };
+    document.addEventListener('astro:before-swap', clear);
+    document.addEventListener('tt:authfail', clear);
+    document.addEventListener('click', async event => {
+      if (!signedIn() || document.body.dataset.admin !== 'web') return;
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const addresses = subs.map(s => s.email).join(', ');
+      if (button.id === 'copy-emails') {
+        try {
+          await navigator.clipboard.writeText(addresses);
+          button.textContent = 'Zkopírováno ✓';
+        } catch { button.textContent = 'Kopírování se nezdařilo'; }
+        setTimeout(() => { button.textContent = 'Kopírovat (BCC)'; }, 1800);
+      } else if (button.id === 'export-csv') {
+        const csv = 'email\r\n' + subs.map(s => csvCell(s.email)).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'odberatele-' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      } else if (button.id === 'compose') {
+        if (!addresses) { alert('Zatím žádní odběratelé.'); return; }
+        location.href = 'mailto:?bcc=' + encodeURIComponent(addresses) + '&subject=' + encodeURIComponent('Novinky od Týmu Trampolín');
+      }
+    });
   </script>
 </DashboardLayout>

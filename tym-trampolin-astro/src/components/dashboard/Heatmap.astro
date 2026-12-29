@@ -10,12 +10,12 @@ const max = Math.max(1, ...data.map((d) => d.count));
 const c = ACCENT_VAR[accent];
 
 const cells: { day: string; count: number; level: number }[] = [];
-const today = new Date();
+const today = new Date(data.at(-1)?.day ?? '2026-01-15');
 const start = new Date(today);
-start.setDate(start.getDate() - (weeks * 7 - 1));
+start.setUTCDate(start.getUTCDate() - (weeks * 7 - 1));
 for (let i = 0; i < weeks * 7; i++) {
   const d = new Date(start);
-  d.setDate(start.getDate() + i);
+  d.setUTCDate(start.getUTCDate() + i);
   const key = d.toISOString().slice(0, 10);
   const count = map.get(key) || 0;
   const level = count === 0 ? 0 : Math.ceil((count / max) * 4);
