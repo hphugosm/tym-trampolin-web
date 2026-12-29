@@ -94,8 +94,8 @@ export function books(data,l) {
         "Ve finálové listině je 26 týmů. Pořadatel u nás uvádí výsledné hodnocení 2,230. Jde o společné skóre týmu. V naší registraci jsou Hugo Kubíček a Daniel Voženílek."),
       [[s.final,t("Final standings · PDF, p. 2, row 19","Finálová listina · PDF, s. 2, řádek 19")]])+
     `<section class="proof-grid">
-      <div><h2>${t("The island brief","Finálový úkol")}</h2><p>${t("We built a model and a calculator to compare wind, solar, storage and transmission for an island. Hugo’s report describes tests on 88 known scenarios. The calculator is unpublished.",
-        "Pro modelový ostrov jsme vytvořili model a kalkulačku s větrem, sluncem, akumulací a přenosem. Hugo popsal zkoušky na 88 známých scénářích. Kalkulačka není veřejná.")}</p>${link(s.island,t("SHAKE · team account","SHAKE · zpráva týmu"))}</div>
+      <div><h2>${t("The island brief","Finálový úkol")}</h2><p>${t("Our public calculator records 88 known cases for design F24. Adding pumped storage shortened the worst reserve restoration from 88 to 87 minutes. Three cases got slower.",
+        "Veřejná kalkulačka pro F24 uvádí 88 známých případů. Přečerpávání zkrátilo nejdelší obnovu rezervy z 88 na 87 minut. Ve třech případech ji prodloužilo.")}</p>${link(s.calculator,t("Original calculator","Původní kalkulačka"))}</div>
       <div><h2>${t("A separate atlas","Samostatný atlas")}</h2><p>${t("Between rounds, Hugo published EnergoMapa Česka. Its public development ran from 27 October to 7 November. The competition scores belong to the two rounds above.",
         "Mezi koly Hugo zveřejnil EnergoMapu Česka. Veřejný vývoj probíhal od 27. října do 7. listopadu. Soutěžní hodnocení se vztahuje k oběma výše uvedeným kolům.")}</p>${link("https://github.com/hphugosm/energomapa-cr",t("Atlas · public code","Atlas · veřejný kód"))}</div>
     </section>`+codes(

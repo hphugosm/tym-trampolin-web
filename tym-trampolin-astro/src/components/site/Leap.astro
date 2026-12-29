@@ -21,7 +21,7 @@ const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound
     <div class="spot"></div>
     <picture>
       <source type="image/avif" srcset={leap.avif} sizes={leap.sizes} />
-      <img class="leaper" src="/media/portfolio/leap-920.webp" srcset={leap.webp} sizes={leap.sizes} width="920" height="920" alt="" fetchpriority="high" />
+      <img class="leaper" src="/media/portfolio/leap-920.webp" srcset={leap.webp} sizes={leap.sizes} width="920" height="920" alt="" loading="lazy" decoding="async" />
     </picture>
   </div>
   <figcaption class="plate-controls">

@@ -1,0 +1,108 @@
+---
+import type { Locale } from "../../i18n/routes";
+import { changed } from "../../data/island-results.json";
+import { sources } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+interface Props {locale: Locale}
+const cs=Astro.props.locale==="cs";
+const format = new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{maximumFractionDigits:2});
+const signed = new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{maximumFractionDigits:2,signDisplay:"exceptZero"});
+const groups=[
+  {count:changed.filter(r=>r.delta<0).length,caption:cs?"rychleji":"faster",kind:"faster"},
+  {count:88-changed.length,caption:cs?"beze změny":"unchanged",kind:"same"},
+  {count:changed.filter(r=>r.delta>0).length,caption:cs?"pomaleji":"slower",kind:"slower"},
+];
+const rows=[...changed].sort((a,b)=>a.delta-b.delta);
+---
+<section class="cases section" id="cases" aria-labelledby="case-title">
+  <div class="column">
+    <p class="eyebrow">{cs?"Nový rozbor dat z finále":"A new look at the final data"}</p>
+    <h2 id="case-title">{cs?"O minutu rychleji. Ale kdy?":"One minute faster. But when?"}</h2>
+    <p class="lede">{cs?"S přečerpávací elektrárnou klesl nejdelší čas obnovy rychlé rezervy z 88 na 87 minut. V obou variantách šlo o případ R3-H07. Většinou se ale nezměnilo vůbec nic.":"Adding pumped storage cut the longest time to restore the fast reserve from 88 to 87 minutes. The slowest case was R3-H07 both times. In most cases nothing changed."}</p>
+    <figure>
+      <div class="matrix" aria-hidden="true">
+        {groups.map(g=>Array.from({length:g.count},()=><i class={g.kind}></i>))}
+      </div>
+      <figcaption>{groups.map(g=><span><i class={g.kind}></i> <b>{g.count}</b> {g.caption}</span>)}</figcaption>
+    </figure>
+    <p class="note">{cs?"Jedna značka představuje jeden ze stejných 88 případů pro F24 a F24P. Řadíme je podle změny času. Obnova rezervy neměří délku výpadku pro domácnosti.":"Each mark pairs one of the same 88 cases for F24 and F24P, ordered by the change in recovery time. This measures reserve restoration. It does not measure a household blackout."}</p>
+  </div>
+  <div class="comparison">
+    <h3>{cs?"12 případů se změnou":"The 12 cases that changed"}</h3>
+    <p>{cs?"Časy v minutách. Záporný rozdíl znamená kratší obnovu s přečerpáváním.":"Minutes. A negative difference means faster recovery with pumped storage."}</p>
+    <table>
+      <caption class="sr-only">{cs?"Obnova rezervy podle scénáře v minutách":"Reserve restoration time in minutes by scenario"}</caption>
+      <thead><tr>
+        <th scope="col">{cs?"Případ":"Case"}</th><th scope="col">F24</th><th scope="col">F24P</th>
+        <th scope="col" class="difference">{cs?"Rozdíl":"Change"}</th>
+      </tr></thead>
+      <tbody>
+        {rows.map(d=><tr class:list={{worst:d.id==="R3-H07"}}>
+          <th scope="row">{d.id}</th>
+          <td>{format.format(d.before)}</td>
+          <td>{format.format(d.after)}</td>
+          <td class="difference"><span class="measure" aria-hidden="true"><i class:list={{increase:d.delta>0}} style={`--length:${Math.abs(d.delta)/40*100}%`}></i></span>
+            <span>{signed.format(d.delta)}</span></td>
+        </tr>)}
+      </tbody>
+    </table>
+    <a class="text-link" href="/media/portfolio/island-cases.csv" download>{cs?"Stáhnout všech 88 dvojic":"Download all 88 pairs"} · CSV <Arrow dir="down" size={16}/></a>
+  </div>
+  <div class="limits">
+    <h3>{cs?"Proč se objevuje 85 i 88?":"Why both 85 and 88?"}</h3>
+    <div class="prose">
+      <p>{cs?"Ve všech čtyřech variantách původní záznam označuje 85 případů jako úspěšné. Hodnocení fyzické služby v kalkulačce uvádí 88 z 88. Rozdíl najdete u scénářů forecast-0-L, forecast-0-R a forecast-0-W. Z uložených dat nelze zjistit přesný důvod rozdílu.":"In all four designs, 85 cases carry a raw pass flag. The calculator’s assessment of the physical service counts 88 of 88. The records disagree on forecast-0-L, forecast-0-R and forecast-0-W. The stored data do not establish the precise reason."}</p>
+      <p>{cs?"Porovnáváme vždy stejný identifikátor scénáře a časy zaokrouhlujeme na šest desetinných míst v minutách. Všechny scénáře byly známé předem. Z tohoto testu nelze odvodit pravděpodobnost úspěchu v nové situaci.":"We matched case IDs and rounded minutes to six decimal places before comparing. All cases were known in advance. These counts cannot give the probability of success under new conditions."}</p>
+      <a class="source" href={sources.calculatorCode}>{cs?"Zkontrolovat pole raw_passed a passed":"Check the raw_passed and passed fields"} <Arrow size={16}/></a>
+    </div>
+  </div>
+</section>
+<style>
+.cases {display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);gap:clamp(2rem,4vw,5rem);border-top:1px solid currentColor;padding-top:2rem}
+h2 {margin:.38em 0;max-width:11em}
+h3 {font-size:clamp(1.55rem,2.1vw,2.55rem);max-width:18em}
+figure {margin:1.75rem 0 1rem}
+.matrix {display:grid;grid-template-columns:repeat(22,1fr);justify-items:center;gap:.7rem 0;padding:5.5% 3.8%;background:#eef1f7}
+i {display:block}
+.matrix i,figcaption i {width:64%;aspect-ratio:1;border:1.5px solid var(--ink)}
+i.same {border-radius:100%;border-color:#646978}
+i.faster {background:var(--blue);border-color:var(--blue)}
+i.slower {transform:rotate(45deg) scale(.92);background:var(--vermilion)}
+figcaption {display:flex;gap:.5rem 1.2rem;align-items:center;margin-top:1rem;font-size:clamp(.83rem,1.08vw,1.125rem);flex-wrap:wrap}
+figcaption span {display:flex;gap:.3rem;align-items:center}
+figcaption i {width:.78em;margin-right:.17em}
+.comparison p {color:var(--muted);max-width:42em;font-size:.95rem;margin:.75rem 0 1.2rem}
+table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:clamp(.9rem,1.11vw,1.2rem);letter-spacing:-.03em}
+th,td {padding:.37em .21em;text-align:right;border-bottom:1px solid var(--line);font-weight:450}
+th:first-child {text-align:left}
+thead th {border-top:1px solid var(--ink);font-weight:600}
+tbody th {font:500 clamp(.74rem,.94vw,.96rem)/1.44 var(--mono);letter-spacing:-.035em;overflow-wrap:anywhere}
+.worst th,.worst td {color:var(--blue);background:var(--wash);font-weight:650}
+.difference {width:38%}
+.difference span:last-child {width:3.72em;display:inline-block}
+.measure {vertical-align:middle;display:inline-block;width:calc(100% - 4.1em);height:.72em;position:relative}
+.measure::before {content:"";position:absolute;left:50%;top:-25%;height:150%;border-left:1px solid currentColor}
+.measure i {background:var(--blue);width:var(--length);height:100%;position:absolute;right:50%}
+.measure i.increase {left:50%;background:#d73d0a}
+.comparison a {margin-top:.7rem}
+.limits {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--gap);border-top:1px solid var(--line);padding-top:2rem}
+.source {display:inline-block;overflow-wrap:anywhere}
+@media (max-width:62rem) {
+  .cases {grid-template-columns:minmax(0,1fr)}
+  .column {max-width:42rem}
+  h2 {max-width:17em}
+  .matrix i {max-width:18px}
+  .matrix {padding-block:3.5%}
+  .limits {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:35rem) {
+  table {font-size:clamp(.78rem,3.8vw,1rem);table-layout:fixed}
+  .measure {display:none}
+  .difference {width:21%}
+  th:first-child {width:43%}
+  tbody th {font-size:.72rem}
+  .matrix {grid-template-columns:repeat(11,1fr);padding-block:5%;gap:.57rem 0}
+  .matrix i {max-width:13px}
+}
+@media(forced-colors:active){i.faster,.measure i {background:CanvasText}i.slower {border-style:double}}
+</style>

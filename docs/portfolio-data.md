@@ -17,10 +17,29 @@ git diff --exit-code -- tym-trampolin-astro/src/data/energy.json tym-trampolin-a
 - For each region and the whole country, filter records with a finite value. For PVGIS divide the sum of each yield times its area by the sum of reporting areas. This yields 1,075.50854 kWh/kWp/year nationally, climate period 2005–2023. Sum assigned licensed solar capacity from ERÚ (3,142.90455 MW on 1 October 2026, 4,484 codes) and public charging points from MPO (6,601 on 30 September 2026, 530 codes). Preserve measured zeroes. The counts in the CSV refer to areas reporting data. Missing records carry no assumption of zero. The web figure shows rounded numbers and seven steps across each layer's regional range.
 - The migration cover uses Czech Statistical Office municipal demographic data ([source](https://csu.gov.cz/databaze-demografickych-udaju-za-obce-cr), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) via [TT-Decin](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/data/radar-provenance.md). The adaptation divides arrivals minus departures in 2025 by the 1 January population of each municipality. Colour shows the sign, saturation the magnitude, capped at 2.125%. The 354 areas and 9,204 annual rows are checked. Geographic outlines in both maps are simplified from the projects' ČÚZK / RÚIAN geometry, projected locally and rounded for display. The population-data license applies to the statistical records.
 - StudyLab redraws finite, published examples from the pinned evaluation reports. The migration comparison uses historical 2015–2021 tests. The NoKitchen comparison holds the scenario and the package type fixed. ClearMessage shows one class out of the larger test split. No model is fitted, no inference endpoint receives messages and no client data is used.
-- The island drawing is conceptual. The competition marks encode the two published rankings only. The team's own SHAKE article is the source for the calculator and the 88 known scenarios. The atlas and the final were separate outputs.
+- The two rank graphics use the official lists. The standalone [island calculator](https://hphugosm.github.io/eon-kalkulacka-2026/) contains the final's stored cases and the cost model. Hugo’s SHAKE report is the team's perspective. His atlas is a separate project.
+
+## Reproducing the island comparison
+
+Check out the [13 November public release](https://github.com/hphugosm/eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d) locally, then run the following at the website repository root.
+
+```sh
+node tools/portfolio/extract-island.mjs ../eon-kalkulacka-2026/index.html
+git diff --exit-code -- tym-trampolin-astro/src/data/island-results.json tym-trampolin-astro/public/media/portfolio/island-cases.csv
+```
+
+The extractor reads inert JSON and emits only numeric inputs, flags and case identifiers. For each of F16, F16P, F24 and F24P, match the 88 case IDs and compare reserve restoration in minutes rounded to six places. The public CSV has a column per design. The longest times are 88 and 87 minutes in R3-H07. Adding the pumped-storage unit reduces the time in nine cases, leaves 76 unchanged and increases it in three. The same counts hold at both battery sizes. Raw pass flags differ from the physical service assessment in three named cases. The public record leaves the explanation open. No new operating cases were simulated. This comparison is a retrospective analysis and carries no competition rank of its own.
+
+The 25-year price sensitivity adjusts the cost of battery energy capacity only. The nominal EUR/MWh coefficient is converted to EUR/kWh. With an investment change D, annual fixed costs change by 0.02 D, an equal-cost replacement occurs in year 15 and the year-25 residual value is D/3. Discount each term at 5% and add D to obtain the change in present cost. The UI presents total costs in billions to three decimal places. Its pairwise comparison uses the unrounded amounts. For the source’s own caveats see its conventions and limits fields.
 
 ## Authorship and illustration
 
 `src/data/evidence.ts` contains the public proof links and profile credits. `src/data/portfolio.ts` distinguishes authors from publishing accounts and release credits. Team statements are identified where public rankings do not give details. A score reflects only the scope of its source. No private repository, correspondence or private submission is needed to reproduce this build.
 
-The home cutout, power-line print and envelope print are AI-assisted editorial illustrations, not images of students or photographs of the submissions. The grid and island are original SVG drawings. The photographs are from the existing team archive. Screenshots were captured from the linked public applications on 29 December 2026, including a recorded example in ClearMessage. The supplied team symbol retains its original geometry. License notices for the self-hosted web fonts are in `public/fonts`.
+The About page jumper, power-line print and envelope print are AI-assisted editorial illustrations. The jumper does not depict a team member. The grid and the flat island diagram are original SVG drawings. The home illustration is a procedural Blender model. Locations and counts are illustrative, while the labels report actual F24 capacities. Regenerate the artwork with Blender 5.2 and the locked portfolio tool dependencies.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/portfolio/art/island.py -- /tmp/island.png 1920 36
+node tools/portfolio/art/island.mjs /tmp/island.png
+```
+ The photographs are from the existing team archive. Screenshots were captured from the linked public applications on 29 December 2026, including a recorded example in ClearMessage. The supplied team symbol retains its original geometry. License notices for the self-hosted web fonts are in `public/fonts`.

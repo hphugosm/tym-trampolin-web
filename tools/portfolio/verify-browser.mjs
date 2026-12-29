@@ -188,6 +188,20 @@ async function navigation(locale,width) {
   await goto(p,paths.home[locale]);
   const rank=p.locator(".rank").nth(1);
   assert(await rank.evaluate(x=>x.scrollHeight<1.6*parseFloat(getComputedStyle(x).lineHeight)),"Rank wraps");
+  // The home illustration is also a functional control without JavaScript.
+  const plant=p.locator(".islet input");
+  assert.equal(await plant.count(),4);
+  await plant.first().focus();
+  for (const [i,value] of ["60 GW","5 GW","24 GWh","24 TWh"].entries()) {
+    if (i) await p.keyboard.press("ArrowRight");
+    assert(await plant.nth(i).isChecked());
+    assert.equal((await p.locator(".islet .meter:visible strong").innerText()).trim(),value);
+  }
+  await plant.first().click();
+  assert(await plant.first().isChecked());
+  await p.locator(".islet figcaption a").click();
+  await p.waitForURL(base+paths.olympiad[locale]+"#island");
+  await goto(p,paths.about[locale]);
   const mesh=p.locator(".grid-path");
   const shape=()=>mesh.getAttribute("d");
   const original=await shape();
@@ -210,6 +224,7 @@ async function navigation(locale,width) {
   assert.equal(await shape(),still);
   await p.locator("[data-effects-toggle]").click();
   assert.equal(await p.locator("html").getAttribute("data-effects"),"system");
+  await goto(p,paths.home[locale]);
   await p.locator(".hero .button").click();
   assert.equal(new URL(p.url()).hash,"#projects");
   await p.locator(".selection a").first().click();
@@ -759,7 +774,7 @@ try{
         args:["--mute-audio","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]});
   await test("All published language switches and legacy URLs",routes);
   for(const [lang,width] of [["en",1440],["cs",820],["en",390],["cs",320]]){
-    await test("Navigation, keyboard, touch and mesh · "+lang+" "+width,()=>navigation(lang,width));
+    await test("Navigation, keyboard, touch, island and mesh · "+lang+" "+width,()=>navigation(lang,width));
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));

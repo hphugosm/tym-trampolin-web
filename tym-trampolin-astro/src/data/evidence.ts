@@ -10,6 +10,8 @@ export const kitchenSource = repo + "nokitchen/blob/7814b13670eaf5ea7e460dd58f36
 export const messageSource = repo + "clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/";
 export const sources = {
   energy: "https://www.energeticka-gramotnost.cz/olympiada",
+  calculator: pages + "eon-kalkulacka-2026/",
+  calculatorCode: repo + "eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d",
   school: "https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1",
   final: "https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2",
   island: "https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě",

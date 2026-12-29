@@ -5,7 +5,7 @@ import Footer from "../Footer.astro";
 import { blogAlternates, publishedBlogEntries, type BlogEntry } from "../../data/blog";
 import { pageCopy } from "../../data/site";
 import { members } from "../../data/evidence";
-import { leap } from "../../data/leap";
+import { island } from "../../data/island";
 import { getStudy } from "../../data/portfolio";
 import { type Locale, type PageKey } from "../../i18n/routes";
 interface Props {
@@ -52,7 +52,7 @@ const schema = {
 <BaseLayout title={title} description={description} ogImage={ogImage} locale={locale}
   languagePaths={languagePaths} ogType={blogEntry ? "article" : "website"}>
   <Fragment slot="priority">
-    {page === "home" && <link rel="preload" as="image" type="image/avif" imagesrcset={leap.avif} imagesizes={leap.sizes} fetchpriority="high" />}
+    {page === "home" && <link rel="preload" as="image" type="image/avif" imagesrcset={island.avif} imagesizes={island.sizes} fetchpriority="high" />}
     {projectId === "energomapa" && <link rel="preload" as="image" href="/media/portfolio/atlas-solar.webp" fetchpriority="high" />}
   </Fragment>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />

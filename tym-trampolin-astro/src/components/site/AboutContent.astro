@@ -5,6 +5,7 @@ import { type Locale, pagePath } from "../../i18n/routes";
 import { members } from "../../data/evidence";
 import MemberList from "./MemberList.astro";
 import Arrow from "./Arrow.astro";
+import Leap from "./Leap.astro";
 interface Props {locale:Locale}
 const {locale:l}=Astro.props;
 const cs=l==="cs";
@@ -48,8 +49,21 @@ const cs=l==="cs";
       <figcaption class="mono">{cs?"Konzultace během finále":"A discussion at the final"} &nbsp; / &nbsp; 2026</figcaption>
     </figure>
   </section>
+  <section class="section sketch" aria-labelledby="sketch-title">
+    <div>
+      <p class="eyebrow">{cs?"Z našeho skicáře":"From the sketchbook"}</p>
+      <h2 id="sketch-title" lang="en">We take <em class="accent">leaps.</em></h2>
+      <p class="lede">{cs?"Jak by se dal nakreslit náš název pomocí funkce? V každém bodě čtvercové sítě spočítáme výšku. Když místo jedné prohlubně použijeme součin dvou vln, pod skokanem vznikne zvlněná plocha.":"How would you draw our name with a function? Start with a square grid and calculate a height for each point. Switch from a single dip to the product of two waves and the trampoline ripples under the jumper."}</p>
+      <p class="note">{cs?"Grafický experiment se třemi funkcemi. Skokan je ilustrace vytvořená pomocí AI. Síť kreslí kód webu.":"A graphic experiment with three functions. The jumper is an AI-assisted illustration. The page draws the mesh in code."}</p>
+    </div>
+    <Leap locale={l}/>
+  </section>
 </div>
 <style>
+.sketch {display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);gap:clamp(2rem,4vw,5rem);border-top:1px solid currentColor;padding-top:clamp(2rem,5vw,5.25rem);align-items:center}
+.sketch h2 {margin:.4em 0}
+.sketch .note {margin-top:1.15rem}
+@media(max-width:47.5rem){.sketch {grid-template-columns:minmax(0,1fr)}}
 header.split,.story {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:clamp(2rem,5vw,7.5rem)}
 h1 .accent {display:inline-block;margin-top:.06em}
 header img {aspect-ratio:1.28;object-fit:cover;width:100%}

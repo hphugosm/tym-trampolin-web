@@ -36,6 +36,7 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
   </div>
 </header>
 <script>
+  import { translatedQuery } from "../scripts/study-state";
   const header = document.querySelector<HTMLElement>(".masthead");
   const button = header?.querySelector<HTMLButtonElement>(".menu-switch");
   const menu = document.getElementById("mobile-menu");
@@ -72,12 +73,11 @@ const navLabel = choose(locale, "Main navigation", "Hlavní navigace");
     header.addEventListener("focusout", event => {
       if (event.relatedTarget && !header.contains(event.relatedTarget as Node)) toggle(false);
     });
-    // Preserve shared deep links and the selected project topic across translations.
+    // Preserve the current section and validated experiment choices across translations.
     for (const link of header.querySelectorAll<HTMLAnchorElement>(".lang-link")) {
       link.addEventListener("click", () => {
         link.hash = location.hash && document.getElementById(location.hash.slice(1)) ? location.hash : "";
-        const topic = new URLSearchParams(location.search).get("topic");
-        link.search = topic && /^[a-z]+$/.test(topic) && document.getElementById("project-index") ? "?topic=" + topic : "";
+        link.search = translatedQuery();
       });
     }
   }
