@@ -713,6 +713,19 @@ async function offlineGame() {
     return (await cache.keys()).map(req=>new URL(req.url).pathname);
   });
   assert(cached.includes("/tym_trampolin_doom.html")&&cached.includes("/tracking.js")&&cached.includes("/doom.mp3"));
+  await goto(p,"/tym_trampolin_doom.html?fixture=uncached");
+  // The key and the cached response must both omit a shared query. Requests
+  // for non-game pages must not populate the root-scoped game cache.
+  assert(await p.evaluate(async()=>{
+    await fetch("/academics/");
+    const name=(await caches.keys()).find(n=>n.startsWith("doom-bounce-"));
+    const cache=await caches.open(name);
+    if(await cache.match("/academics/"))return false;
+    for(const key of await cache.keys()) {
+      if(new URL(key.url).search || new URL((await cache.match(key)).url).search)return false;
+    }
+    return true;
+  }));
   await p.context().setOffline(true);
   const r=await p.reload();
   assert(r.fromServiceWorker());
