@@ -1,5 +1,6 @@
 import { useInitialAnchorRestore } from "./ui/useInitialAnchorRestore";
 import { locale, t } from "./ui/locale";
+import { WebsiteLab } from "./ui/WebsiteLab";
 import {
   lazy,
   Suspense,
@@ -134,6 +135,7 @@ export default function App() {
         </div>
       )}
       {!fallback && <SceneLight />}
+      {import.meta.env.DEV && import.meta.env.MODE === "test" && showScene && <WebsiteLab store={store} />}
       <main ref={main} id="main" inert={menu}>
         <section
           id="hero"

@@ -1,3 +1,13 @@
+# Kontrola archivního úvodu
+
+Současnou verzi webu sestavuje [Astro](../../tym-trampolin-astro/README.md). Tento adresář obsahuje dřívější úvod se samostatnou 3D scénou. Jeho výstup se při přípravě GitHub Pages nekopíruje přes stránky z Astra.
+
+K ověření archivu spusťte v tomto adresáři `npm ci`, `npm run typecheck`, `npm test` a `npm run build`. Pro `npm run test:e2e` je potřeba Chromium pro zdejší verzi Playwrightu. Pokud chybí, nainstalujte jej pomocí `npx playwright install chromium`. Test si spustí vlastní Vite na portu 5200 v režimu `test`. Pouze tento vývojový režim připojuje původní ovladače scény LAB, aby šlo ověřit jednotlivé fáze pohybu. Běžný vývojový server ani sestavený web je nepoužívají.
+
+Prohlížečové testy kontrolují anglický úvod na `/`, češtinu na `/cs/`, přímé odkazy na katalog a spolupráci, mobilní menu, statickou variantu a ovládání scény. Samotné cílové stránky kontroluje [sada k portfoliu](../../tools/portfolio/verify-browser.mjs).
+
+---
+
 # V1.3 — jednotný web
 
 Horní menu vede na místní podstránky ve stejném stylu jako landing page. Jejich úplné zdroje a sestavené stránky jsou součástí nadřazeného projektu.

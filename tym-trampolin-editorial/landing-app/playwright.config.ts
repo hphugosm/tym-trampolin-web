@@ -16,8 +16,8 @@ export default defineConfig({
   webServer: process.env.EVOLUTION_BASE_URL
     ? undefined
     : {
-        command: "npm run dev -- --port 5200 --strictPort",
+        command: "npm run dev -- --port 5200 --strictPort --mode test",
         url: "http://127.0.0.1:5200",
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
       },
 });
