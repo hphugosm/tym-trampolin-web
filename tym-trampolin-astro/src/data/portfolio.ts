@@ -152,8 +152,8 @@ const entries: Study[] = [
     motivation: tr("An abstract definition is easy to repeat and hard to apply. We wanted a familiar setting where people disagree and still have to make a decision together.",
       "Abstraktní definice se snadno opakuje, ale hůř používá. Hledali jsme známé prostředí, kde se lidé neshodnou, a přesto se potřebují společně rozhodnout."),
     method: [
-      tr("We chose a flower club as the setting. The course moves from a disagreement to different points of view, then checks understanding with short exercises. ELBOT lists seven lessons and an estimated twelve minutes for the public and older learners.",
-        "V květinovém klubu sledujeme spor a různé pohledy na něj. Krátká cvičení ověřují porozumění. ELBOT uvádí sedm lekcí pro seniory a veřejnost s délkou přibližně dvanáct minut."),
+      tr("We chose a flower club as the setting. The course moves from a disagreement to different points of view, then checks understanding with short exercises. ELBOT lists seven lessons and an estimated twelve minutes for the public and older learners. The public page shows the course outline.",
+        "V květinovém klubu sledujeme spor a různé pohledy na něj. Krátká cvičení ověřují porozumění. Veřejný přehled na ELBOTu uvádí sedm lekcí pro seniory a veřejnost s délkou přibližně dvanáct minut."),
       tr("We wrote the material and assembled the activities on the existing ELBOT learning platform. Our accompanying production notes describe AI-assisted images and video, Python and FFmpeg. The public showcase contains two video samples.",
         "Připravili jsme obsah a sestavili aktivity na existující vzdělávací platformě ELBOT. V doprovodné dokumentaci popisujeme tvorbu obrazů a videí s pomocí AI, Pythonu a FFmpegu. Veřejná ukázka obsahuje dvě videa."),
     ],
@@ -166,7 +166,7 @@ const entries: Study[] = [
     role: tr("The school lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt on the Prague roster. Hugo and Daniel represented the team in Olomouc. They describe practising with AI on the team’s fundraising site and making two videos. ELBOT credits the team for the course.",
       "Na pražské soupisce škola uvádí Huga Kubíčka, Daniela Voženílka a Vojtěcha Čakrta. V Olomouci tým zastupovali Hugo a Daniel. V rozhovoru popisují, jak si programování s AI nacvičili na webu pro podporovatele a jak vznikala dvě videa. ELBOT připisuje kurz celému týmu."),
     links: [
-      source(sources.course, "View the course (Czech)", "Zobrazit kurz", "demo"),
+      source(sources.course, "Course outline (Czech)", "Veřejný popis kurzu", "demo"),
       source(sources.democracy, "Official 2026 results", "Oficiální výsledky 2026"),
       source(sources.prague, "Prague standings · PDF", "Pořadí v Praze · PDF"),
       source(sources.teamRoster, "Team roster · SHAKE", "Složení týmu · SHAKE"),

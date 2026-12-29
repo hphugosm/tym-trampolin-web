@@ -69,6 +69,10 @@ The photographs are from the existing team archive. Screenshots were captured fr
 - Honza’s membership uses the name supplied by the team. No other portfolio is attributed to him on the strength of a name alone. None of the photographs are labelled as individual portraits.
 - The member pages use `@media print` to print the same dated selection the visitor can read on screen, with one primary link per observation. The printed link to the full page is canonical. It will go to the previous version of the site until the release is approved.
 
+## A separate learning exercise
+
+ELBOT’s [course page](https://elbot.cz/course/view.php?id=156) shows a flower club story, learning objectives, group credit and a list of seven lessons. These can be checked without enrolling. We do not represent full access as anonymous. The book club example, response slip, self-assessment and later room-allocation problem were created for this portfolio with AI assistance. They are separate from the competition course and no teaching effect was measured. Each reader can try 12 contact plans. Only the chosen channels enter a share link. The free-text reflection has no form, network request, storage key or tracking event.
+
 ## Experiments and work in progress
 
 - YEZAM’s prospectively chosen test set is reported by the team. The local report covers 34 negative examples and six foreground queries. The single wrong foreground selection failed the test. The browser exercise uses seven new fictional landmark pairs, integer times and equal votes. It does not import any recordings, reference fingerprints, test artifacts or recognition code. The Wang paper and MDN link are methodological background.

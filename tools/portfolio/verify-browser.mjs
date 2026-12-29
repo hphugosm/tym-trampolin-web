@@ -642,6 +642,50 @@ async function offlineGame() {
   await visible(p,"#startBtn");
 }
 
+async function participation(locale) {
+  const p=await opened(390,{hasTouch:true});
+  const site=l=>paths.projects[l]+"democraticon/";
+  const next=locale==="en"?"cs":"en";
+  await goto(p,site(locale)+"?unused=123#explore");
+  const check=async(a,b)=>{
+    const rows=p.locator(".club .outcome");
+    assert.deepEqual(await rows.locator("b").evaluateAll(items=>items.map(i=>parseInt(i.textContent,10))),[a,b]);
+    assert.deepEqual(await rows.evaluateAll(items=>items.map(i=>i.querySelectorAll(".active").length)),[a,b]);
+  };
+  await check(6,6);
+  await p.locator("#club-calls").focus();
+  await p.keyboard.press("Space");
+  await check(8,8);
+  for(const chat of [false,true])for(const phone of [false,true]){
+    await p.locator("#club-chat").setChecked(chat);
+    await p.locator("#club-calls").setChecked(phone);
+    for(const mode of ["off","post","reply"]){
+      await p.locator("#club-board").selectOption(mode);
+      const n=(chat?6:0)+(phone?2:0);
+      await check(n+Number(mode!=="off"),n+Number(mode==="reply"));
+    }
+  }
+  await p.locator("#club-reason").fill("Private exercise note");
+  await p.locator(".club .share-study button").tap();
+  const query="?chat=on&calls=on&board=reply#explore";
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+site(locale)+query);
+  assert(await p.evaluate(()=>![location.href,JSON.stringify(window.__ttEvents),JSON.stringify(localStorage),JSON.stringify(sessionStorage)]
+    .some(value=>String(value).includes("Private"))));
+  for (const fold of await p.locator(".club summary").all()) {
+    await fold.focus();
+    await p.keyboard.press("Enter");
+  }
+  assert.equal(await p.locator(".club details[open]").count(),2);
+  assert.equal(await p.locator(".club details li:visible").count(),3);
+  await scan(p,"club-"+locale);
+  await p.locator('.lang-link[hreflang="'+next+'"]').tap();
+  await p.waitForURL(base+site(next)+query);
+  await visible(p,"#club-board");
+  await check(9,9);
+  assert.equal(await p.locator("#club-reason").inputValue(),"");
+  await p.context().close();
+}
+
 async function members(locale) {
   const p=await opened(locale==="cs"?320:1440);
   const links=await readJSON(join(app,"src/i18n/members.json"));
@@ -886,6 +930,10 @@ async function noJS(){
     await goto(p,paths.olympiad[l]);
     assert.equal(await p.locator("#calculator tbody tr").count(),4);
     assert(!await p.locator("#battery-price").isVisible());
+    await goto(p,paths.projects[l]+"democraticon/");
+    assert.equal(await p.locator(".club .plans").isVisible(),false);
+    await p.locator(".club summary").first().click();
+    assert.equal(await p.locator(".club li:visible").count(),3);
     await goto(p,paths.projects[l]+"yezam/");
     await p.locator("#explore summary").click();
     assert.equal(await p.locator("#explore tbody tr:visible").count(),7);
@@ -1054,6 +1102,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Book club lesson, 12 plans and private notes · "+lang,()=>participation(lang));
     await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
     await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));
     await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));

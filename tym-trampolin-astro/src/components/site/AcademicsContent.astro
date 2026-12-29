@@ -15,10 +15,10 @@ const downloads=[
   {id:"achievements", title:tr("Achievements & Evidence","Výsledky a doklady")},
 ];
 const examples = [
-  ["energomapa",tr("Data engineering","Datové inženýrství"),tr("Find out why keeping the first charging record for each address and operator would lose data.","Co by z mapy zmizelo, kdybychom opakované záznamy dobíjecích stanic sloučili?")],
+  ["energomapa",tr("Data engineering","Datové inženýrství"),tr("What would disappear if we kept just one row for each group of matching charging records?","Co by z mapy zmizelo, kdybychom opakované záznamy dobíjecích stanic sloučili?")],
   ["clearmessage",tr("Machine learning","Strojové učení"),tr("Compare model labels and warnings across 88 phishing messages in a published test.","Na 88 testovacích zprávách porovnejte klasifikaci s tím, kdy by aplikace zobrazila varování.")],
   ["tt-decin",tr("Forecast evaluation","Vyhodnocování předpovědí"),tr("Compare forecast errors for municipalities and the region against a simple moving average.","Porovnejte chyby předpovědi v obcích a kraji s jednoduchým klouzavým průměrem.")],
-  ["democraticon",tr("Learning design","Návrh výuky"),tr("Follow a short course on pluralism from the first disagreement to a check for understanding.","Projděte si kurz o pluralismu od prvního sporu po ověření porozumění.")],
+  ["democraticon",tr("Learning design","Návrh výuky"),tr("Try a book club decision. Can all nine members hear about a proposal and respond before a vote?","Vyzkoušejte si rozhodnutí čtenářského klubu. Může všech devět členů před hlasováním reagovat na návrh?")],
   ["nokitchen",tr("Decision support","Podpora rozhodování"),tr("See what changes when a food bank accepts a late donation in a simulated week.","Vyzkoušejte, co se stane, když potravinová banka v modelovém týdnu přijme dodatečný dar.")],
 ] as const;
 ---
@@ -71,7 +71,7 @@ const examples = [
     </div>
     <ul>
       {examples.map(([id,skill,task])=><li>
-        <a href={projectPath(l,id)+(id==="energomapa"?"#charging":id==="democraticon"?"#method":"#explore")} class="example">
+        <a href={projectPath(l,id)+(id==="energomapa"?"#charging":"#explore")} class="example">
           <span class="mono">{skill[l]}</span>
           <h3>{getStudy(id).title[l]}</h3>
           <p>{task[l]}</p><small>{getStudy(id).credit[l]}</small><Arrow size={26}/>

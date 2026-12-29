@@ -61,6 +61,16 @@ await tab.route("**/*",async route=>{
   }
   catch{return route.abort();}
 });
+// Chromium stamps the current UTC time into the PDF metadata. If these
+// two timestamps are the only changes, keep the already rendered file.
+async function savePDF(filename,bytes) {
+  const prior=await readFile(filename).catch(error=>{
+    if(error.code!=="ENOENT") throw error;
+  });
+  const comparable=pdf=>pdf.toString("latin1").replace(/\/(CreationDate|ModDate) \(D:\d{14}\+00'00'\)/g,"/$1");
+  if(prior?.length===bytes.length && comparable(prior)===comparable(bytes)) return;
+  await writeFile(filename,bytes);
+}
 const render=async(body,style,title,l)=>{
   current=`<!DOCTYPE html><html lang="${l}"><head><meta charset="utf-8"><title>${escape(title)} — Tým Trampolín</title>
   <style>${style===printCSS ? printFonts : css}${style}</style></head><body>${body}</body></html>`;
@@ -88,7 +98,8 @@ try{
       console.log(filename, "space above footer (mm)", gaps.join(", "));
       if(Math.min(...gaps)<3) bad.push(filename);
       if(Math.min(...gaps)>=3 || process.env.DRAFT){
-        await tab.pdf({path:join(press,filename),format:"A4",preferCSSPageSize:true,printBackground:true,tagged:true,outline:true});
+        const pdf=await tab.pdf({format:"A4",preferCSSPageSize:true,printBackground:true,tagged:true,outline:true});
+        await savePDF(join(press,filename),pdf);
       }
     }
    }

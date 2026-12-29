@@ -1,0 +1,181 @@
+---
+import type { Locale } from "../../i18n/routes";
+import ShareStudy from "./ShareStudy.astro";
+interface Props {locale:Locale}
+const {locale} = Astro.props;
+const cs = locale==="cs";
+const labels = cs ? ["Mohou dostat zprávu","Mohou odpovědět"] : ["Can get the news","Can reply"];
+---
+<section id="explore" class="club" aria-labelledby="club-title" data-locale={locale}>
+  <p class="eyebrow">{cs?"Nové cvičení pro portfolio · 29. 12. 2026":"New portfolio exercise · 29 Dec 2026"}</p>
+  <h2 id="club-title">{cs?"Kdo se může ozvat?":"Who gets a say?"}</h2>
+  <p class="intro">{cs?"Šest z devíti členů čtenářského klubu chce změny termínů řešit jen ve společném chatu. Je to rychlé. Dva další členy zastihnete jen po telefonu. Devátý si každý týden čte oznámení na nástěnce v knihovně.":
+    "Six of the nine members of a book club want to handle schedule changes in a group chat. It’s quick. Two others only take phone calls. The last member checks the library noticeboard every week."}</p>
+  <p class="prompt">{cs?"Klub se má sejít za dva týdny. Jak všem včas oznámíte navržený termín a zjistíte, kdo může přijít?":
+    "The club needs a new meeting date in two weeks. How could everyone hear about the proposal and say whether they can come?"}</p>
+  <div class="plans" hidden>
+    <fieldset>
+      <legend>{cs?"Jak se spojíte?":"How will you get in touch?"}</legend>
+      <label class="channel"><input type="checkbox" checked id="club-chat"/><span>{cs?"Zpráva v chatu":"Group chat"}</span><small>{cs?"6 lidí":"6 members"}</small></label>
+      <label class="channel"><input type="checkbox" id="club-calls"/><span>{cs?"Telefonáty":"Phone calls"}</span><small>{cs?"2 lidé":"2 members"}</small></label>
+      <label class="board" for="club-board"><span>{cs?"Nástěnka":"Noticeboard"}</span><small>{cs?"1 člověk":"1 member"}</small></label>
+      <select id="club-board">
+        <option value="off">{cs?"Bez oznámení":"No notice"}</option>
+        <option value="post">{cs?"Jen oznámení":"Notice only"}</option>
+        <option value="reply">{cs?"S lístkem na odpověď":"With a reply slip"}</option>
+      </select>
+    </fieldset>
+    <div class="outcomes" role="status" aria-atomic="true">
+      {labels.map(label=><div class="outcome">
+        <div><span>{label}</span><b>6<span>{cs?" z 9":" of 9"}</span></b></div>
+        <div class="seats" aria-hidden="true">
+          {Array.from({length:9},(_,i)=><span class:list={["seat",{active:i<6}]}/>)}
+        </div>
+      </div>)}
+      <p data-result></p>
+    </div>
+  </div>
+  <noscript>
+    <p>{cs?"Při zprávě v chatu a dvou telefonátech může reagovat osm lidí. Samotné oznámení na nástěnce dá vědět i devátému. Jak ale může odpovědět?":
+      "A chat message and two calls let eight people respond. A notice informs the ninth. How could that person reply?"}</p>
+  </noscript>
+  <div class="legend">
+    <p>{cs?"Čísla ukazují, kdo má v tomto příběhu možnost se zapojit. Nevíme, kdo si zprávu skutečně přečte nebo odpoví.":
+      "The counts describe possible participation in this fictional club. They cannot tell us who actually reads a message or replies."}</p>
+    <ShareStudy locale={locale}/>
+  </div>
+  <div class="reasoning">
+    <div>
+      <h3><label for="club-reason">{cs?"Jak byste své řešení obhájili?":"How would you justify your plan?"}</label></h3>
+      <textarea id="club-reason" rows="4" autocomplete="off" spellcheck="false" aria-describedby="club-private"></textarea>
+      <p id="club-private" class="note">{cs?"Poznámka je jen pro vás. Web ji neodesílá, neukládá ani nepřidává do odkazu. Při změně jazyka se nepřenese.":
+        "Your note stays on this page. The site does not send, save or include it in links. It will not carry over when you switch languages."}</p>
+    </div>
+    <div class="extensions">
+      <details>
+        <summary>{cs?"Porovnat s příkladem":"Compare with an example"}</summary>
+        <p>{cs?"Většina může dál používat rychlý chat. Dvěma lidem zavolám. Na nástěnku dám návrh se dvěma termíny a lístek, který knihovnice po dohodě převezme. Před hlasováním dáme všem týden na odpověď a společně probereme námitky.":
+          "Keep the quick chat for the majority. Call two members. Post two possible dates with a slip that the librarian has agreed to collect. Give everyone a week to respond and hear objections before voting."}</p>
+        <h4>{cs?"Tři otázky pro vlastní kontrolu":"Three questions to ask yourself"}</h4>
+        <ol>
+          <li>{cs?"Popsali jste, co každá skupina potřebuje?":"Did you describe what each group needs?"}</li>
+          <li>{cs?"Může každý před rozhodnutím navrhnout změnu?":"Can everyone suggest a change before a decision?"}</li>
+          <li>{cs?"Co uděláte s námitkou někoho, koho většina přehlasovala?":"How will you address an objection from someone who was outvoted?"}</li>
+        </ol>
+        <p>{cs?"Obhájit lze víc řešení. I když člen při hlasování neuspěje, pořád může mít vliv na provedení návrhu.":
+          "More than one plan can work. A person who loses the vote can still help shape how the club puts the decision into practice."}</p>
+      </details>
+      <details>
+        <summary>{cs?"Nová situace za týden":"A new situation in a week"}</summary>
+        <p>{cs?"V sousedském centru je ve středu volná jediná místnost. Osm lidí tam chce zkoušet divadlo a tři se chtějí v klidu učit. Obě skupiny mohou jen ve středu večer. Jak byste postupovali a co byste udělali s námitkou menší skupiny?":
+          "A community centre has one free room on Wednesday. Eight people want to rehearse a play and three want quiet study time. Wednesday evening is the only time that works for either group. How would you decide and address a concern from the smaller group?"}</p>
+        <p>{cs?"Zkuste odpovědět bez nahlédnutí do příkladu. Pak použijte stejné tři otázky. Všímejte si, co vaše odůvodnění obsahuje a co mu chybí.":
+          "Answer before reviewing the example. Then use the same three questions to see what your explanation covers and what you left out."}</p>
+      </details>
+    </div>
+  </div>
+  <p class="credit">{cs?"Toto samostatné cvičení vzniklo s pomocí AI při přípravě portfolia v prosinci 2026. Původní soutěžní kurz na ELBOTu pracuje s příběhem květinového klubu. Účinek nového cvičení jsme zatím neměřili.":
+    "This standalone exercise was created with AI assistance for the portfolio in December 2026. The original ELBOT competition course uses a flower club story. We have yet to measure the effect of this exercise."}</p>
+</section>
+<script>
+  import {studyState} from "../../scripts/study-state";
+  const club=document.querySelector<HTMLElement>(".club[data-locale]");
+  if(club) {
+    const cs=club.dataset.locale==="cs";
+    const chat=club.querySelector<HTMLInputElement>("#club-chat")!;
+    const calls=club.querySelector<HTMLInputElement>("#club-calls")!;
+    const board=club.querySelector<HTMLSelectElement>("#club-board")!;
+    const plans=club.querySelector<HTMLElement>(".plans")!;
+    const state=studyState(club,{chat:["on","off"],calls:["on","off"],board:["off","post","reply"]});
+    const rows=[...club.querySelectorAll(".outcome")];
+    const message=club.querySelector<HTMLElement>("[data-result]")!;
+    function draw(update:boolean){
+      const both=(chat.checked?6:0)+(calls.checked?2:0);
+      const possible=both+Number(board.value!=="off");
+      const reply=both+Number(board.value==="reply");
+      rows.forEach((row,i)=>{
+        row.querySelector("b")!.firstChild!.nodeValue=String(i?reply:possible);
+        row.querySelectorAll(".seat").forEach((seat,index)=>{
+          const boardAccess=i===0?board.value!=="off":board.value==="reply";
+          seat.classList.toggle("active",index<6?chat.checked:index<8?calls.checked:boardAccess);
+        });
+      });
+      message.textContent=reply===9?
+        (cs?"Odpovědět může všech devět. Kolik času jim dáte a kdo námitky předá dál?":"All nine can reply. How much time will they have and who will pass on objections?"):
+        reply<possible?(cs?"Člověk u nástěnky návrh uvidí. Jak může dát vědět, že mu termín nevyhovuje?":"The person at the board can see the proposal. How can they object to a date?"):
+        !possible?(cs?"Zatím se o návrhu nikdo nedozví. Vyberte, jak ho oznámíte.":"No one can hear about the proposal yet. Choose a way to announce it."):
+        (cs?"Kdo zůstal bez zprávy? Zkuste přidat další způsob, jak se spojit.":"Who is still missing the news? Try adding another way to get in touch.");
+      if(update)state.save({chat:chat.checked?"on":"off",calls:calls.checked?"on":"off",board:board.value});
+    }
+    function restore(){
+      const settings=state.read();
+      chat.checked=settings.get("chat")!=="off";
+      calls.checked=settings.get("calls")==="on";
+      board.value=settings.get("board")||"off";
+      draw(false);
+    }
+    restore();
+    plans.hidden=false;
+    plans.addEventListener("change",()=>draw(true));
+    window.addEventListener("popstate",restore);
+    window.addEventListener("pageshow",restore);
+  }
+</script>
+<style>
+.club {margin-block:clamp(3rem,6.25vw,6.75rem);font-size:clamp(1.09rem,1.35vw,1.4rem)}
+.club h2 {margin-top:.3em;font-size:clamp(2.5rem,5.75vw,6.15rem)}
+.intro,.prompt {max-width:48em;line-height:1.55;margin-top:1.05rem}
+.prompt {font-weight:550;margin-bottom:1.75rem}
+.plans,.reasoning {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);gap:clamp(2rem,4.35vw,4.75rem)}
+.plans {background:var(--wash);padding:clamp(1.4rem,3.8vw,4.2rem);align-items:center}
+fieldset {min-width:0}
+legend,h3 {font:570 clamp(1.65rem,2.4vw,2.85rem)/1.14 var(--display);letter-spacing:-.045em;margin-bottom:1.2rem;max-width:100%;padding:0}
+.channel,.board {display:flex;align-items:center;gap:.45rem .72rem;flex-wrap:wrap;font-weight:550;border-top:1px solid #aeb9d9;padding:1.05rem 0;cursor:pointer}
+.channel:hover,.board:hover {color:var(--blue)}
+small {font-size:.875em;font-weight:450;margin-left:auto}
+input {accent-color:var(--blue);inline-size:1.45rem;block-size:1.45rem;flex-shrink:0;cursor:pointer}
+select {width:100%;font-size:1rem;background:white;border:1px solid currentColor;padding:.75em .85em;min-height:48px;white-space:normal;line-height:1.35}
+.outcomes {color:var(--blue);font-weight:540}
+.outcome + .outcome {margin-top:1.6rem}
+.outcome > :first-child {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.15rem .5rem;font:560 clamp(1.28rem,2vw,2.35rem)/1.13 var(--display);letter-spacing:-.04em}
+.outcome b {white-space:nowrap;font-size:1.5em}
+.outcome b span {font-size:.67em}
+.seats {display:flex;gap:3%;margin-top:.75rem}
+.seat {position:relative;flex:1;aspect-ratio:1/1.26}
+.seat:nth-child(6),.seat:nth-child(8){margin-right:3%}
+.seat::before,.seat::after {content:"";position:absolute;border:1.6px solid currentColor}
+.seat::before {left:20%;width:60%;height:47%;border-radius:50%}
+.seat::after {bottom:0;left:0;width:100%;height:46%;border-radius:60% 60% 4% 4%/100% 100% 4% 4%}
+.seat.active::before,.seat.active::after {background:currentColor}
+.outcomes p {margin-top:1.35rem;color:var(--ink);font-weight:450;line-height:1.45;font-size:clamp(1.04rem,1.25vw,1.35rem);min-height:3em}
+.legend {display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;justify-content:space-between}
+.legend p,.credit {max-width:51em;color:var(--muted);font-size:1rem;line-height:1.56;margin-top:1.2rem}
+.reasoning {margin-top:clamp(1.9rem,3.5vw,4rem)}
+textarea {display:block;width:100%;min-height:7em;resize:vertical;border:1px solid var(--ink);padding:.8rem;background:white}
+.note {margin-top:.75rem}
+details {border-top:1px solid var(--ink);padding-bottom:.35rem}
+details:last-child {border-bottom:1px solid var(--ink)}
+summary {padding:.95em 0 .75em;font:570 clamp(1.2rem,1.82vw,2.25rem)/1.2 var(--display);letter-spacing:-.04em;color:var(--blue)}
+summary:hover {text-decoration:underline;text-underline-offset:.2em}
+details p,details li {font-size:clamp(1.065rem,1.24vw,1.32rem);margin-bottom:1rem;line-height:1.5}
+details ol {padding-left:1.45rem}
+h4 {margin:1em 0 .8em;letter-spacing:-.025em;line-height:1.2;font-size:1.2em}
+.credit {margin-top:2rem}
+@media (max-width:58rem) {
+  .plans,.reasoning {grid-template-columns:minmax(0,1fr);gap:1.7rem}
+  .outcomes {max-width:32rem}
+  .seats {max-width:26rem}
+}
+@media (max-width:28rem) {
+  .plans {padding:1.25rem 1rem}
+  .channel,.board {gap:.6rem;font-size:1rem}
+  legend {font-size:1.5rem}
+  select {padding-inline:.38rem;font-size:1rem}
+  .outcome > :first-child {font-size:1.17rem}
+  .outcome b {font-size:1.3em}
+  .seat::before,.seat::after {border-width:1.3px}
+}
+@media (forced-colors:active) {
+  .seat.active::before,.seat.active::after {forced-color-adjust:none;background:CanvasText;border-color:CanvasText}
+}
+</style>
