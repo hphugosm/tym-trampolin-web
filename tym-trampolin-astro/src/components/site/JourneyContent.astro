@@ -3,6 +3,7 @@ import { type Locale, pagePath, projectPath } from "../../i18n/routes";
 import { timelineYears } from "../../data/chronology";
 import { milestones, coverage } from "../../data/history";
 import { tr, sources } from "../../data/evidence";
+import { ongoing } from "../../data/portfolio";
 import ResultList from "./ResultList.astro";
 import Arrow from "./Arrow.astro";
 interface Props {locale:Locale}
@@ -24,7 +25,7 @@ const objects=[
 ---
 <div class="wrap">
   <header class="page-intro">
-    <p class="eyebrow">{cs?"Záznamy týmu · prosinec 2026":"Team records · December 2026"}</p>
+    <p class="eyebrow">{cs?"Záznamy týmu":"Team records"}</p>
     <h1>{cs?"Výsledky":"Results"} <em class="accent">{cs?"a cesta":"and milestones"}</em></h1>
     <div class="actions">
       {[[cs?"Soutěže":"Competitions","competitions"],[cs?"Časová osa":"Timeline","timeline"],[cs?"V médiích":"Coverage","media"],[cs?"Archiv":"Archive","archive"]].map(([label,id])=><a href={"#"+id} class="text-link">{label}<Arrow dir="down" size={16}/></a>)}
@@ -36,16 +37,18 @@ const objects=[
       <a class="text-link" download href={`/press/achievements-${l}.pdf`}>{cs?"Výsledky a doklady":"Achievements & Evidence"} · PDF <Arrow dir="down" size={17}/></a>
     </div>
     <ResultList locale={l}/>
-    <aside class="ongoing split">
-      <div>
-        <p class="eyebrow">{cs?"Probíhá · sdělení týmu":"In progress · team update"}</p>
-        <h3>Tour de App 2026/27</h3>
-      </div>
-      <div>
-        <p>{cs?"Hugo a Daniel se účastní nominačního kola vývojářské soutěže. K 29. prosinci 2026 práce pokračuje a celkové pořadí ještě není známé." : "Hugo and Daniel are taking part in the qualifying round of this software development competition. As of 29 December 2026, work is under way and no final ranking is available."}</p>
-        <a class="text-link" href={projectPath(l,"tour-de-app")}>{cs?"Průběh nominačního kola":"Qualifying round update"} <Arrow size={16}/></a>
-      </div>
-    </aside>
+    {ongoing.map(project=>(
+      <aside class="ongoing split">
+        <div>
+          <p class="eyebrow">{cs?"Zpráva týmu":"Team update"} · <time datetime={project.progress.asOf}>{new Date(project.progress.asOf).toLocaleDateString(cs?"cs-CZ":"en-GB",{dateStyle:"long",timeZone:"UTC"})}</time></p>
+          <h3>{project.title[l]} · {project.date[l]}</h3>
+        </div>
+        <div>
+          <p>{project.summary[l]} {project.limit[l]}</p>
+          <a class="text-link" href={projectPath(l,project.id)}>{project.progress.heading[l]} <Arrow size={16}/></a>
+        </div>
+      </aside>
+    ))}
   </section>
   <section id="timeline" class="section split" aria-labelledby="timeline-label">
     <div>

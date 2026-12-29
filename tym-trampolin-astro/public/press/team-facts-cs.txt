@@ -133,11 +133,11 @@ NAVAZUJÍCÍ ROZBOR · PROSINEC 2026
 Codex pro toto portfolio porovnal dvě jednoduché předpovědi migrace. Prosincový výpočet je oddělený od říjnové práce týmu.
 https://tymtrampolin.cz/cs/pro-instituce/migrace-2023-2025/
 
-PROBÍHAJÍCÍ SOUTĚŽ
+ZPRÁVA TÝMU · 2026-12-29
 Tour de App · Ročník 2026/27
 Hugo s Danielem připravují webovou aplikaci do nominačního kola vývojářské soutěže pro středoškolské týmy.
-Složení dvojice a dosavadní průběh potvrzuje tým. Veřejné odkazy níže dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola nezveřejňujeme.
-Výsledek našeho týmu zatím není známý.
+Složení dvojice a dosavadní průběh potvrzuje tým. Veřejné odkazy níže dokládají podobu a termíny soutěže. Rozpracované řešení a rozdělení práce během kola zůstávají neveřejné.
+Výsledek dvojice zatím není známý.
 https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
 https://www.hackmania.cz/hackathony/tour-de-app-2026-27
 

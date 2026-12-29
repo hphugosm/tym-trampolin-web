@@ -1,5 +1,15 @@
 import type { Localized } from "./site";
 
+// Set dates deliberately after editing each selection. Building the site never advances a credit.
+export const editionsAsOf = { profiles:"2026-12-29", press:"2026-12-29", cv:"2026-12-29" } as const;
+export function printDate(iso:string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || new Date(iso).toISOString().slice(0,10)!==iso) {
+    throw Error("Invalid document date");
+  }
+  const [year, month, day]=iso.split("-");
+  return `${Number(day)}. ${Number(month)}. ${year}`;
+}
+
 /** Public URLs only. Stable snapshots for analyses, live URLs for demos. */
 export const repo = "https://github.com/hphugosm/";
 export const pages = "https://hphugosm.github.io/";
@@ -82,8 +92,8 @@ export const members = [
     focus: tr("Web project · Competition finals", "Tvorba webu · Soutěžní finále"),
     bio: tr("Daniel and Hugo used AI to build the team’s first fundraising site, presented two films at the DemocraTICon final and entered Tour de App together.",
       "Daniel s Hugem vytvořil pomocí AI první web pro podporovatele. Společně představili dvě videa ve finále DemocraTIConu a přihlásili se do Tour de App."),
-    detail: tr("Daniel and Hugo also entered the Energy Olympiad as a pair. They are now working on a web app for the qualifying round of Tour de App. The two have not published their division of work.",
-      "S Hugem se Daniel přihlásil také do Energetické olympiády. V nominačním kole Tour de App teď připravují webovou aplikaci. Jak si rozdělili práci, zatím nezveřejnili."),
+    detail: tr("Daniel and Hugo also entered the Energy Olympiad as a pair. In December 2026 they were working on a web app for the qualifying round of Tour de App. Their individual responsibilities were not public.",
+      "S Hugem se Daniel přihlásil také do Energetické olympiády. V prosinci 2026 připravovali webovou aplikaci do nominačního kola Tour de App. Rozdělení práce v té době nezveřejnili."),
     work: ["democraticon", "tour-de-app"],
   },
   {

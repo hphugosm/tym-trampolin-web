@@ -12,7 +12,7 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
   for(const l of ["en","cs"]){
     const t=(en,cs)=>l==="cs"?cs:en;
     const lines=[
-      "TÝM TRAMPOLÍN   /   "+t("PRESS FACTS","PODKLADY PRO MÉDIA")+"   /   29. 12. 2026",
+      "TÝM TRAMPOLÍN   /   "+t("PRESS FACTS","PODKLADY PRO MÉDIA")+"   /   "+d.dates.press,
       "We take leaps.",
       t("Portfolio and later analyses prepared by OpenAI Codex.","Portfolio a navazující analýzy připravil OpenAI Codex."),
       "https://tymtrampolin.cz"+d.paths.journal[l],
@@ -39,15 +39,15 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
       t("Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.",
         "Codex pro toto portfolio porovnal dvě jednoduché předpovědi migrace. Prosincový výpočet je oddělený od říjnové práce týmu."),
       "https://tymtrampolin.cz"+d.paths.forecast[l],"",
-      t("IN PROGRESS","PROBÍHAJÍCÍ SOUTĚŽ"),
-      ...d.projects.filter(p=>p.id==="tour-de-app").map(p=>[
+      ...d.projects.filter(p=>p.progress).map(p=>[
+        t("TEAM UPDATE","ZPRÁVA TÝMU")+" · "+p.progress.asOf,
         p.title[l]+" · "+p.date[l],p.summary[l],p.role[l],p.limit[l],...p.links.map(a=>a.href)
       ].join("\n")+"\n"),
       t("For interviews or permission to reuse materials, contact ","O rozhovor nebo souhlas s použitím materiálů požádejte na ")+d.contact.email+".",
     ];
     await writeFile(join(press,"team-facts-"+l+".txt"),lines.join("\n")+"\n");
   }
-  const readme=`Tým Trampolín  /  Press kit  /  29. 12. 2026
+  const readme=`Tým Trampolín  /  Press kit  /  ${d.dates.press}
 https://tymtrampolin.cz/  •  team@tymtrampolin.cz
 
 ENGLISH

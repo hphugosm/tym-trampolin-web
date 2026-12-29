@@ -37,7 +37,7 @@ export function books(data,l) {
       </header>
       <main class="paper-content">${body}</main>
       <footer class="print-footer">
-        <div><small>${t("Prepared by","Připravil")} OpenAI Codex · 29. 12. 2026</small>${link("mailto:"+contact.email,contact.email)}</div>
+        <div><small>${t("Prepared by","Připravil")} OpenAI Codex · ${data.dates.press}</small>${link("mailto:"+contact.email,contact.email)}</div>
         <div class="ref"><small>${escape(action)}</small>${link(href,short)}</div>
         ${qr(href,action)}
       </footer>

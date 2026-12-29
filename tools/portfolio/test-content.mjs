@@ -11,6 +11,7 @@ const data=JSON.parse(execFileSync(process.execPath,[
   "--experimental-strip-types",fileURLToPath(new URL("../export-materials.mjs",import.meta.url)),
 ],{encoding:"utf8"}));
 
+for(const key of ["cv","press"]) assert.match(data.dates[key],/^\d{1,2}\. \d{1,2}\. \d{4}$/);
 for(const rows of [data.team,data.projects,data.results,...data.projects.map(p=>p.links)]) {
   for (const row of rows) {
     assert.ok(row.id);

@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import robot from "../../assets/images/robot.webp";
 import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
-import { members, sources, tr } from "../../data/evidence";
+import { members, sources, tr, editionsAsOf } from "../../data/evidence";
 import { contact } from "../../data/site";
 import { getStudy } from "../../data/portfolio";
 import MemberList from "./MemberList.astro";
@@ -44,7 +44,7 @@ const examples = [
       </div>
     </div>
     <section class="documents" id="downloads" aria-labelledby="d-heading">
-      <h2 class="eyebrow" id="d-heading">{cs?"Podklady k tisku":"Application materials"} · 12 / 2026</h2>
+      <h2 class="eyebrow" id="d-heading">{cs?"Podklady k tisku":"Application materials"} · <time datetime={editionsAsOf.press}>{editionsAsOf.press.slice(5,7)} / {editionsAsOf.press.slice(0,4)}</time></h2>
       <ul>
         {downloads.map((doc,i)=><li>
           <a class="doc" href={`/press/${doc.id}-${l}.pdf`} download data-track="academic_download" data-track-meta={JSON.stringify({document:doc.id,locale:l})}>

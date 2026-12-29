@@ -1273,11 +1273,20 @@ async function experiments(locale) {
   await p.locator('[data-jump="600"]').tap();
   assert.deepEqual(await stamp(),["600 ms","600 ms"]);
 
+  await goto(p,paths.journey[locale]);
+  const updates=await p.locator("#competitions aside.ongoing").evaluateAll(rows=>rows.map(row=>({
+    href:row.querySelector("a").getAttribute("href"),
+    asOf:row.querySelector("time").dateTime,
+  })));
+  for(const update of updates) {
+    await goto(p,update.href);
+    assert(await p.locator(".progress ol li").count()>0);
+    assert.equal(await p.locator('header time[datetime="'+update.asOf+'"]').count(),1);
+    assert(await p.locator(".references a").count()>=1);
+    await scan(p,"team-update-"+locale);
+  }
   await goto(p,study("tour-de-app"));
-  assert(await p.locator(".progress ol li").count()>=3);
-  assert.equal(await p.locator("time[datetime='2027-01-15']").count(),1);
   assert(await p.locator(".references a").count()>=2);
-  await scan(p,"tour-"+locale);
 }
 
 async function noJS(){

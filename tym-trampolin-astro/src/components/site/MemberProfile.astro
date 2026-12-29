@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
-import { members, tr } from "../../data/evidence";
+import { members, tr, editionsAsOf, printDate } from "../../data/evidence";
 import { workSamples } from "../../data/member-work";
 import { getStudy } from "../../data/portfolio";
 import { contact } from "../../data/site";
@@ -51,7 +51,7 @@ const entries=[
 ---
 <article class="wrap profile">
   <a class="back" href={pagePath(l,"about")+"#team-profiles"}><Arrow dir="left" size={18}/>{cs?"Všichni členové":"All members"}</a>
-  <div class="paper-label"><b><img src="/brand/tt-symbol.webp" width="36" height="27" alt=""/>Tým Trampolín</b><span>{cs?"Osobní profil":"Member profile"} · 2026</span></div>
+  <div class="paper-label"><b><img src="/brand/tt-symbol.webp" width="36" height="27" alt=""/>Tým Trampolín</b><span>{cs?"Osobní profil":"Member profile"} · {editionsAsOf.profiles.slice(0,4)}</span></div>
   <header id="mp-personal-title">
     <div>
       <p class="eyebrow">{m.focus[l]}</p>
@@ -90,7 +90,7 @@ const entries=[
       </div>
     </li>)}</ul>
     <p class="print-only">{cs?"Profil a zdroje":"Full profile and sources"} · <a href={url.href}>{url.host+url.pathname}</a> <br/>
-      Tým Trampolín · {cs?"Praha a Děčín, Česko":"Prague and Děčín, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · {cs?"Sestavil":"Compiled by"} OpenAI Codex · 29. 12. 2026</p>
+      Tým Trampolín · {cs?"Praha a Děčín, Česko":"Prague and Děčín, Czechia"} · <a href={"mailto:"+contact.email}>{contact.email}</a> · {cs?"Sestavil":"Compiled by"} OpenAI Codex · <time datetime={editionsAsOf.profiles}>{printDate(editionsAsOf.profiles)}</time></p>
   </section>
   <section class="section split" id="member-contribution" aria-labelledby="mp-contribution-title">
     <div id="mp-achievements-title">

@@ -30,7 +30,7 @@ export function academicCVs(data,l){
       body:`<section class="paper cv">
       <header class="print-header">
         <div class="brand"><img src="/brand/tt-symbol.webp" alt="">Tým Trampolín</div>
-        <div class="stamp">${t("Draft for review","Návrh ke kontrole")} <span>29. 12. 2026</span></div>
+        <div class="stamp">${t("Draft for review","Návrh ke kontrole")} <span>${data.dates.cv}</span></div>
       </header>
       <main class="paper-content">
         <div class="kicker">${label}</div><h1>${escape(person)}</h1>
