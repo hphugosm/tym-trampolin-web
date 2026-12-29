@@ -9,6 +9,9 @@ const tools=fileURLToPath(new URL("../",import.meta.url));
 const app=join(tools,"..","tym-trampolin-astro");
 const root=join(app,"public");
 const press=join(root,"press");
+const draft=process.argv.includes("--cv-only");
+// Deliberately separate private drafts from the public tree and the press ZIP.
+const target=draft ? join(tools,"..","review-cv") : press;
 const css=await readFile(join(app,"src/styles/fonts.css"),"utf8");
 // Static faces produce embedded, searchable TrueType subsets in printed PDFs.
 // Chromium can otherwise turn variable faces into Type 3 glyphs, which some
@@ -33,10 +36,12 @@ async function printFaces(){
   if(rules.length!==16) throw Error("Missing print fonts");
   return rules.join("\n");
 }
-const printCSS=await readFile(new URL("print.css",import.meta.url),"utf8");
+const printCSS=await readFile(new URL("print.css",import.meta.url),"utf8")+
+  (draft ? await readFile(new URL("cv.css",import.meta.url),"utf8") : "");
+const documents=draft ? (await import("./cv.mjs")).academicCVs : books;
 const printFonts=await printFaces();
 const catalogue=JSON.parse(execFileSync(process.execPath,["--experimental-strip-types",join(tools,"export-materials.mjs")],{encoding:"utf8"}));
-await mkdir(press,{recursive:true});
+await mkdir(target,{recursive:true});
 const browser=await chromium.launch(process.env.PW_CHROMIUM ? {} : {channel:"chrome"});
 const tab=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1,serviceWorkers:"block"});
 const origin="https://portfolio.invalid";
@@ -95,7 +100,7 @@ try{
    await tab.emulateMedia({media:"print"});
    const bad=[];
    for(const l of ["en","cs"]){
-    for(const doc of books(catalogue,l)){
+    for(const doc of documents(catalogue,l)){
       const filename=doc.file+"-"+l+".pdf";
       await render(doc.body,printCSS,doc.title,l);
       const gaps=await tab.evaluate(()=>[...document.querySelectorAll(".paper")].map(sheet=>{
@@ -108,19 +113,19 @@ try{
       if(Math.min(...gaps)<3) bad.push(filename);
       if(Math.min(...gaps)>=3 || process.env.DRAFT){
         const pdf=await tab.pdf({format:"A4",preferCSSPageSize:true,printBackground:true,tagged:true,outline:true});
-        await savePDF(join(press,filename),pdf);
+        await savePDF(join(target,filename),pdf);
       }
     }
    }
    if(bad.length&&!process.env.DRAFT)throw Error("Print layout overflow: "+bad.join(", "));
-   await copyFile(join(press,"team-profile-cs.pdf"),join(press,"partner-onepager.pdf"));
-   if(!process.argv.includes("--pdf-only")){
+   if(!draft) await copyFile(join(press,"team-profile-cs.pdf"),join(press,"partner-onepager.pdf"));
+   if(!draft && !process.argv.includes("--pdf-only")){
      const {pressFiles}=await import("./press.mjs");
      await pressFiles({catalogue,tools,root,press});
      execFileSync("python3",[join(tools,"generate-materials.py"),"--pack-only"],{stdio:"inherit"});
    }
  }
- if(!process.argv.includes("--pdf-only")){
+ if(!draft && !process.argv.includes("--pdf-only")){
    await tab.emulateMedia({media:"screen"});
    const {renderCards}=await import("./social.mjs");
    await renderCards({catalogue,render,tab,root});

@@ -8,6 +8,7 @@
   "scripts": {
     "covers": "node covers.mjs",
     "materials": "node --experimental-strip-types render.mjs",
+    "cv": "node --experimental-strip-types render.mjs --cv-only",
     "test:content": "node --experimental-strip-types test-content.mjs",
     "test": "npm run test:content && node verify-browser.mjs"
   },

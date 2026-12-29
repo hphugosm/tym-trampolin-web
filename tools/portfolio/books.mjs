@@ -7,7 +7,7 @@ import {worksheet} from "./worksheet.mjs";
 export const escape = text=>String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 export const link = (href,label)=>`<a href="${escape(href)}">${escape(label)}</a>`;
 const num = n=>String(n).padStart(2,"0");
-function qr(url,label) {
+export function qr(url,label) {
   const {size,data}=QRCode.create(url,{errorCorrectionLevel:"M"}).modules;
   const cells=[];
   for(let y=0;y<size;y++) for(let x=0;x<size;x++) {

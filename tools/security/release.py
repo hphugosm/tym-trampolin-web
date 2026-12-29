@@ -191,6 +191,8 @@ def check_release(dist):
                            (member.external_attr >> 28) != 10 and n.casefold() not in seen, name, 'unsafe archive path')
                     seen.add(n.casefold())
                     ensure(not n.lower().endswith('.zip') and member.file_size < 50_000_000, name, 'archive member')
+                    if n.lower().endswith('.pdf'):
+                        ensure(name == 'press/press-kit.zip', name, 'unapproved PDF in archive')
                     inspect_content(name + '/' + n, z.read(member))
                     archives += 1
     admin = set().union(*(p.inline for p in pages if p.path.startswith('admin/')))

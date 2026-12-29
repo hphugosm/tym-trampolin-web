@@ -284,6 +284,9 @@ def check_media():
             for doc in ('team-profile', 'selected-projects', 'achievements', 'solar-method', 'forecast-note'):
                 expected.add(doc + '-' + lang + '.pdf')
         assert set(archive.namelist()) == expected, 'Unexpected or missing material in press kit'
+        approved = {press / name for name in expected if name.endswith('.pdf')}
+        assert {file for file in DIST.rglob('*') if file.suffix.lower() == '.pdf'} == approved, \
+            'Review new public documents. Personal CV drafts must remain outside the site.'
         for file in expected:
             data = archive.read(file)
             assert data and data == (press / file).read_bytes(), f'Media kit is out of sync: {file}'

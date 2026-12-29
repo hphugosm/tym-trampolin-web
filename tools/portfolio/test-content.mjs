@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {books} from "./books.mjs";
+import {academicCVs} from "./cv.mjs";
 import {byId} from "./selection.mjs";
 import {timelineYears} from "../../tym-trampolin-astro/src/data/chronology.ts";
 
@@ -30,6 +31,12 @@ for(const p of update.projects.filter(p=>p.id!=="fixture")) {
   p.method.unshift({en:"New",cs:"Nové"});
 }
 for(const l of ["en","cs"]) {
+  const records=academicCVs(data,l);
+  assert.deepEqual(records.map(r=>r.file).sort(),data.team.map(m=>m.id).sort());
+  assert.ok(JSON.stringify(records)===JSON.stringify(academicCVs(update,l)),"CV credits changed");
+  for (const draft of records) {
+    assert.ok(!draft.body.includes("undefined") && draft.body.includes("OpenAI Codex"), draft.file);
+  }
   const prior=books(data,l);
   const next=books(update,l);
   assert.deepEqual(next.map(x=>x.file),prior.map(x=>x.file));
