@@ -3,6 +3,7 @@ title: "AI, která pomáhá tím, že neporadí"
 description: "Co říká výzkum o pomoci AI při učení. Vyzkoušejte 30sekundový minipokus, porovnejte dva způsoby doučování a zkopírujte si studijní prompt."
 author: "Hugo Kubíček"
 publishedAt: "2026-10-20"
+updatedAt: "2026-12-29"
 draft: false
 presentation: "shake-study"
 readingMinutes: 5
@@ -15,7 +16,7 @@ magazine:
 
 Umělá inteligence se stala běžnou součástí studia. Studentům umožňuje řešit obtížné úlohy, porozumět složitým tématům a dokončovat zadání rychleji než kdy dřív. Když se zasekneme, odpověď bývá jen pár kliknutí daleko. Přestože AI studium usnadňuje, nedávný výzkum naznačuje, že toto pohodlí může mít nečekanou cenu. Co když nám příliš rychlá pomoc ve skutečnosti brání v učení?
 
-Ve výzkumu publikovaném v roce 2026 Stefanos Poulidis, Hamsa Bastani a Osbert Bastani zkoumali, jak přístup k umělé inteligenci ovlivňuje učení. Po dobu 12 týdnů sledovali více než 200 studentů šachových klubů, kteří se učili s pomocí AI. Obě skupiny dostávaly od AI vedení, ale jedna navíc mohla požádat o pomoc, kdykoli chtěla. Překvapivě se studenti, kteří mohli žádat o dodatečnou pomoc, zlepšili v šachu přibližně **o 30 %, zatímco ti s omezenějším přístupem se zlepšili o 64 %.**
+V pracovní verzi studie Stefanos Poulidis, Hamsa Bastani a Osbert Bastani zkoumali, jak přístup k umělé inteligenci ovlivňuje učení. Po dobu 12 týdnů sledovali více než 200 studentů šachových klubů, kteří se učili s pomocí AI. Obě skupiny dostávaly od AI vedení, ale jedna navíc mohla požádat o pomoc, kdykoli chtěla. Překvapivě se studenti, kteří mohli žádat o dodatečnou pomoc, zlepšili v šachu přibližně **o 30 %, zatímco ti s omezenějším přístupem se zlepšili o 64 %.**
 
 <!-- shake:results -->
 

@@ -1,4 +1,4 @@
-export const studyPrompt = `You are my personal AI tutor, and we are using 30-Second Study Mode.
+const promptEn = `You are my personal AI tutor, and we are using 30-Second Study Mode.
 
 Your goal is to help me genuinely understand what I'm studying rather than simply finish assignments quickly.
 
@@ -22,11 +22,40 @@ Your job is not to think for me. Your job is to make me think.
 
 Start by asking which subject or problem I want to work on.`;
 
+const studyPage = "https://stefanospoulidis.github.io/aichesstraining/";
+const label = (en: string, cs = en) => ({ en, cs });
 export const researchSources = [
-  { kind: "Working paper", title: "Self-Regulated AI Use Hinders Long-Term Learning", href: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5604932", note: "Stefanos Poulidis, Hamsa Bastani and Osbert Bastani. Working-paper version, revised in 2026." },
-  { kind: "Published proceedings", title: "Academy of Management Proceedings · 2026", href: "https://doi.org/10.5465/AMPROC.2026.383bp", note: "Conference proceedings version. DOI: 10.5465/AMPROC.2026.383bp." },
-  { kind: "Knowledge at Wharton", title: "When Does AI Assistance Undermine Learning?", href: "https://knowledge.wharton.upenn.edu/article/when-does-ai-assistance-undermine-learning/", note: "An explanation of the study and its implications for AI-assisted learning." },
-  { kind: "INSEAD Knowledge", title: "How On-Demand AI Assistance Undermines Learning", href: "https://knowledge.insead.edu/responsibility/how-demand-ai-assistance-undermines-learning", note: "The researchers explain the experiment, productive struggle and on-demand help." },
+  {
+    kind: label("Study website", "Web studie"), title: "AI-Enabled Chess Training", href: studyPage,
+    note: label("See the training platform, the two types of assistance and the results.",
+      "Tréninková aplikace, oba druhy pomoci a výsledky studie."),
+  },
+  {
+    kind: label("Working paper · 2025", "Pracovní verze · 2025"),
+    title: "Self-Regulated AI Use Hinders Long-Term Learning",
+    href: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5604932",
+    note: label("Stefanos Poulidis, Hamsa Bastani and Osbert Bastani. DOI 10.2139/ssrn.5604932.",
+      "Stefanos Poulidis, Hamsa Bastani a Osbert Bastani. DOI 10.2139/ssrn.5604932."),
+  },
+  {
+    kind: label("Proceedings record · Crossref", "Záznam ze sborníku · Crossref"),
+    title: "Academy of Management Proceedings · 2026",
+    href: "https://api.crossref.org/works/10.5465/AMPROC.2026.383bp",
+    note: label("Stefanos Poulidis and Osbert Bastani. DOI 10.5465/AMPROC.2026.383bp.",
+      "Stefanos Poulidis a Osbert Bastani. DOI 10.5465/AMPROC.2026.383bp."),
+  },
+  {
+    kind: label("Knowledge at Wharton"), title: "When Does AI Assistance Undermine Learning?",
+    href: "https://knowledge.wharton.upenn.edu/article/when-does-ai-assistance-undermine-learning/",
+    note: label("What the findings suggest for students using AI to practise a skill.",
+      "Co výsledky naznačují pro studenty, kteří si s pomocí AI procvičují nové dovednosti."),
+  },
+  {
+    kind: label("INSEAD Knowledge"), title: "How On-Demand AI Assistance Undermines Learning",
+    href: "https://knowledge.insead.edu/responsibility/how-demand-ai-assistance-undermines-learning",
+    note: label("The researchers explain why the effort of trying a move matters.",
+      "Výzkumníci vysvětlují, proč má smysl pokusit se o vlastní tah."),
+  },
 ];
 
 // Translation and interactive fragments migrated into the authoritative Astro source.
@@ -42,7 +71,7 @@ const featureCopyCs: Record<string, string> = {
  'Both groups received automatically timed AI guidance.':'Obě skupiny dostávaly automaticky načasované vedení od AI.',
  'Only the on-demand group could request extra assistance whenever they wanted.':'Jen skupina s pomocí na vyžádání mohla kdykoli požádat o další pomoc.',
  'Results from a 12-week chess-training study. The 30-second technique presented here is a practical experiment inspired by the findings, not a directly tested intervention.':'Výsledky dvanáctitýdenní studie šachového tréninku. Zde uvedená 30sekundová technika je praktický minipokus inspirovaný zjištěními, nikoli přímo testovaná intervence.',
- 'Read the research':'Přečíst výzkum',
+ 'Explore the study':'Prohlédnout přehled studie',
  'TRY IT YOURSELF':'VYZKOUŠEJTE SI TO',
  '30 SECONDS':'30 SEKUND',
  'Can You Think for 30 Seconds Without AI?':'Dokážete 30 sekund přemýšlet bez AI?',
@@ -94,52 +123,8 @@ const featureCopyCs: Record<string, string> = {
  'Exactly. What is the new price, and which amount should the next 20% be calculated from?':'Přesně tak. Jaká je nová cena a z které částky se bude počítat dalších 20 %?',
  'The AI encourages an independent attempt before providing targeted support.':'AI nejdřív vede k samostatnému pokusu a potom nabízí cílenou pomoc.',
  'The Guided Learning example is also included below for readers without JavaScript.':'Pro čtenáře bez JavaScriptu je příklad učení s vedením uveden i níže.',
- 'YOUR TURN':'TEĎ VY',
- 'Make ChatGPT Refuse to Help You':'Nechte ChatGPT odmítnout okamžitou odpověď',
- "We've prepared a special study prompt inspired by the research. Copy it into ChatGPT and turn your AI assistant into a tutor that encourages you to think before giving you the answer.":'Připravili jsme studijní prompt inspirovaný výzkumem. Zkopírujte ho do ChatGPT a proměňte AI asistenta v tutora, který vás před poskytnutím odpovědi vede k vlastnímu přemýšlení.',
- '30-SECOND STUDY MODE':'STUDIJNÍ REŽIM 30 SEKUND',
- '“Your job is not to think for me.<br /><strong>Your job is to make me think.</strong>”':'„Tvým úkolem není přemýšlet za mě.<br /><strong>Tvým úkolem je přimět mě přemýšlet.</strong>“',
- 'Read the complete study prompt':'Přečíst celý studijní prompt',
- 'Complete study mode prompt — select and copy':'Celý prompt studijního režimu - vyberte a zkopírujte',
- 'Copy Study Mode Prompt':'Zkopírovat studijní prompt',
- 'Open ChatGPT':'Otevřít ChatGPT',
- 'Expand the complete prompt above, select its text and copy it manually.':'Rozbalte celý prompt výše, vyberte jeho text a ručně jej zkopírujte.',
- 'Copy the prompt, then paste it into a new ChatGPT conversation.':'Zkopírujte prompt a vložte jej do nového rozhovoru v ChatGPT.',
- 'ChatGPT cannot reliably enforce a real-time waiting period through prompt instructions alone. Use your own timer and share your attempt after 30 seconds.':'Samotné pokyny v promptu nedokážou v ChatGPT spolehlivě vynutit skutečné čekání. Použijte vlastní časovač a svůj pokus odešlete po 30 sekundách.',
- 'FURTHER READING':'DALŠÍ ČTENÍ',
- 'Research &amp; Sources':'Výzkum a zdroje',
- 'The study concerns chess performance. The 30-second activity is an educational adaptation, not an intervention tested in the experiment.':'Studie se týká šachového výkonu. Aktivita na 30 sekund je vzdělávací adaptace, nikoli intervence testovaná v experimentu.',
- 'Working paper':'Pracovní verze studie',
- 'Stefanos Poulidis, Hamsa Bastani and Osbert Bastani. Working-paper version, revised in 2026.':'Stefanos Poulidis, Hamsa Bastani a Osbert Bastani. Pracovní verze studie, revidovaná v roce 2026.',
- 'Published proceedings':'Publikovaný konferenční sborník',
- 'Conference proceedings version. DOI: 10.5465/AMPROC.2026.383bp.':'Verze v konferenčním sborníku. DOI: 10.5465/AMPROC.2026.383bp.',
- 'An explanation of the study and its implications for AI-assisted learning.':'Vysvětlení studie a jejích důsledků pro učení s pomocí AI.',
- 'The researchers explain the experiment, productive struggle and on-demand help.':'Výzkumníci vysvětlují experiment, produktivní zápas s úlohou a pomoc na vyžádání.'
 };
-const promptEn = `You are my personal AI tutor, and we are using 30-Second Study Mode.
-
-Your goal is to help me genuinely understand what I'm studying rather than simply finish assignments quickly.
-
-Whenever I ask a question or give you a problem, follow these rules:
-
-1. Before giving me an answer, ask me to spend 30 seconds thinking independently. Tell me to start a timer and wait until I send you my attempt.
-
-2. Ask me what I tried, even if I think my answer is wrong.
-
-3. Give me one small hint at a time instead of immediately revealing the complete solution.
-
-4. Help me identify mistakes by asking questions that guide my reasoning.
-
-5. If I remain stuck after making a serious attempt, or explicitly request a complete explanation, explain the solution clearly and step by step.
-
-6. At the end, ask one brief follow-up question to check whether I understand the concept.
-
-Keep your responses natural, concise and supportive. Adapt your explanations to my level.
-
-Your job is not to think for me. Your job is to make me think.
-
-Start by asking which subject or problem I want to work on.`;
-featureCopyCs[promptEn] = `Jsi můj osobní AI tutor a používáme studijní režim 30 sekund.
+const promptCs = `Jsi můj osobní AI tutor a používáme studijní režim 30 sekund.
 
 Tvým cílem je pomoci mi skutečně porozumět tomu, co se učím, ne jen rychle dokončit úkoly.
 
@@ -162,6 +147,7 @@ Odpovídej přirozeně, stručně a povzbudivě. Přizpůsob vysvětlení mé ú
 Tvým úkolem není přemýšlet za mě. Tvým úkolem je přimět mě přemýšlet.
 
 Začni otázkou, kterému předmětu nebo problému se chci věnovat.`;
+export const studyPrompt = { en: promptEn, cs: promptCs };
 const escapePattern = (value: string) => [...value].map(char => '\\^$.*+?()[]{}|'.includes(char) ? '\\'+char : char).join('');
 const featurePattern = new RegExp(Object.keys(featureCopyCs).sort((a,b)=>b.length-a.length).map(escapePattern).join('|'),'g');
 export const localizeArticleFeature = (html: string,l='en') => l==='cs' ? html.replace(featurePattern,match=>featureCopyCs[match]) : html;
@@ -176,7 +162,7 @@ export const articleResults = (locale: string = "en") => localizeArticleFeature(
             <div class="shake-chart-axis" aria-hidden="true"><span>0%</span><span>Chess performance improvement</span><span>100%</span></div>
           </div>
           <p class="shake-chart-context"><strong>Both groups received automatically timed AI guidance.</strong> Only the on-demand group could request extra assistance whenever they wanted.</p>
-          <figcaption>Results from a 12-week chess-training study. The 30-second technique presented here is a practical experiment inspired by the findings, not a directly tested intervention. <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5604932">Read the research <span aria-hidden="true">↗</span></a></figcaption>
+          <figcaption>Results from a 12-week chess-training study. The 30-second technique presented here is a practical experiment inspired by the findings, not a directly tested intervention. <a href="${studyPage}">Explore the study <span aria-hidden="true">↗</span></a></figcaption>
         </figure>`, locale);
 export const articleChallenge = (locale: string = "en") => localizeArticleFeature(`<section class="shake-challenge shake-feature" id="study-challenge" aria-labelledby="challenge-heading" data-study-challenge>
           <div class="shake-section-heading"><span class="shake-kicker">TRY IT YOURSELF <span aria-hidden="true">/</span> 30 SECONDS</span><h2 id="challenge-heading">Can You Think for 30 Seconds Without AI?</h2><p>Before asking for help, give your brain a chance to solve the problem.</p></div>
@@ -229,36 +215,3 @@ export const articleChallenge = (locale: string = "en") => localizeArticleFeatur
           </div>
           <noscript><p>The Guided Learning example is also included below for readers without JavaScript.</p><p>AI: Before I explain, take 30 seconds to try it yourself. What would you calculate first?</p><p>Student: Maybe I should increase €100 by 20%?</p><p>AI: Exactly. What is the new price, and which amount should the next 20% be calculated from?</p></noscript>
         </section>`, locale);
-export const articleSources = (locale: string = "en") => localizeArticleFeature(`<section class="shake-prompt shake-feature" aria-labelledby="prompt-heading">
-          <div class="shake-section-heading"><span class="shake-kicker">YOUR TURN</span><h2 id="prompt-heading">Make ChatGPT Refuse to Help You</h2><p>We've prepared a special study prompt inspired by the research. Copy it into ChatGPT and turn your AI assistant into a tutor that encourages you to think before giving you the answer.</p></div>
-          <div class="shake-prompt-preview"><span class="shake-kicker">30-SECOND STUDY MODE</span><p>“Your job is not to think for me.<br /><strong>Your job is to make me think.</strong>”</p></div>
-          <details class="shake-full-prompt" data-prompt-details><summary>Read the complete study prompt <span aria-hidden="true">+</span></summary><label for="study-prompt" class="shake-sr-only">Complete study mode prompt — select and copy</label><textarea id="study-prompt" readonly rows="19" spellcheck="false">You are my personal AI tutor, and we are using 30-Second Study Mode.
-
-Your goal is to help me genuinely understand what I'm studying rather than simply finish assignments quickly.
-
-Whenever I ask a question or give you a problem, follow these rules:
-
-1. Before giving me an answer, ask me to spend 30 seconds thinking independently. Tell me to start a timer and wait until I send you my attempt.
-
-2. Ask me what I tried, even if I think my answer is wrong.
-
-3. Give me one small hint at a time instead of immediately revealing the complete solution.
-
-4. Help me identify mistakes by asking questions that guide my reasoning.
-
-5. If I remain stuck after making a serious attempt, or explicitly request a complete explanation, explain the solution clearly and step by step.
-
-6. At the end, ask one brief follow-up question to check whether I understand the concept.
-
-Keep your responses natural, concise and supportive. Adapt your explanations to my level.
-
-Your job is not to think for me. Your job is to make me think.
-
-Start by asking which subject or problem I want to work on.</textarea></details>
-          <div class="shake-prompt-actions"><button class="shake-button" type="button" data-copy-prompt hidden>Copy Study Mode Prompt <span aria-hidden="true">↗</span></button><a class="shake-text-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT <span aria-hidden="true">↗</span></a></div>
-          <noscript><p class="shake-noscript">Expand the complete prompt above, select its text and copy it manually.</p></noscript>
-          <p class="shake-copy-status" role="status" aria-live="polite" data-copy-status>Copy the prompt, then paste it into a new ChatGPT conversation.</p>
-          <p class="shake-prompt-note">ChatGPT cannot reliably enforce a real-time waiting period through prompt instructions alone. Use your own timer and share your attempt after 30 seconds.</p>
-        </section>
-
-        <section class="shake-sources shake-column" aria-labelledby="sources-heading"><p class="shake-kicker">FURTHER READING</p><h2 id="sources-heading">Research &amp; Sources</h2><p class="shake-sources-intro">The study concerns chess performance. The 30-second activity is an educational adaptation, not an intervention tested in the experiment.</p><ol><li><span class="shake-source-kind">Working paper</span><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5604932">Self-Regulated AI Use Hinders Long-Term Learning <span aria-hidden="true">↗</span></a><p>Stefanos Poulidis, Hamsa Bastani and Osbert Bastani. Working-paper version, revised in 2026.</p></li><li><span class="shake-source-kind">Published proceedings</span><a href="https://doi.org/10.5465/AMPROC.2026.383bp">Academy of Management Proceedings · 2026 <span aria-hidden="true">↗</span></a><p>Conference proceedings version. DOI: 10.5465/AMPROC.2026.383bp.</p></li><li><span class="shake-source-kind">Knowledge at Wharton</span><a href="https://knowledge.wharton.upenn.edu/article/when-does-ai-assistance-undermine-learning/">When Does AI Assistance Undermine Learning? <span aria-hidden="true">↗</span></a><p>An explanation of the study and its implications for AI-assisted learning.</p></li><li><span class="shake-source-kind">INSEAD Knowledge</span><a href="https://knowledge.insead.edu/responsibility/how-demand-ai-assistance-undermines-learning">How On-Demand AI Assistance Undermines Learning <span aria-hidden="true">↗</span></a><p>The researchers explain the experiment, productive struggle and on-demand help.</p></li></ol></section>`, locale);

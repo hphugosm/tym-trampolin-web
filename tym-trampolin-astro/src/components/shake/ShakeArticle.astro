@@ -1,6 +1,6 @@
 ---
 import '../../styles/shake-article.css';
-import { articleResults, articleChallenge, articleSources } from '../../data/shake-study';
+import { articleResults, articleChallenge, researchSources, studyPrompt } from '../../data/shake-study';
 import { blogDate, type BlogEntry } from '../../data/blog';
 import { pagePath, type Locale } from '../../i18n/routes';
 interface Props { entry: BlogEntry; locale: Locale }
@@ -26,7 +26,41 @@ if(!fragments || fragments.length!==4) throw Error(`SHAKE article ${entry.id} ne
   <noscript><div class="shake-column shake-noscript-solution"><p>{cs?"Bunda stojí 100 €. Cena vzroste o 20 % a potom klesne o 20 %. Kolik stojí nakonec?":"A jacket costs €100. Its price rises by 20% and then falls by 20%. What is its final price?"}</p><details><summary>{cs?"Zobrazit vysvětlení":"Show the explanation"}</summary><h3>{cs?'Řešení minipokusu':'Challenge solution'}</h3><p>{cs?'100 € × 1,20 × 0,80 = 96 €. Sleva se počítá z již zvýšené ceny.':'€100 × 1.20 × 0.80 = €96. The discount is applied to the increased price.'}</p></details></div></noscript>
   <div class="shake-prose shake-column" id="continue-reading" set:html={fragments[2]} />
   <div class="shake-closing shake-column" set:html={fragments[3]} />
-  <Fragment set:html={articleSources(locale)} />
+  <section class="shake-prompt shake-feature" aria-labelledby="prompt-heading">
+    <div class="shake-section-heading">
+      <span class="shake-kicker">{cs?"TEĎ VY":"YOUR TURN"}</span>
+      <h2 id="prompt-heading">{cs?"Nechte ChatGPT odmítnout okamžitou odpověď":"Make ChatGPT Refuse to Help You"}</h2>
+      <p>{cs?"Zkopírujte do ChatGPT tento studijní prompt. Požádá asistenta, aby vám před nápovědou dal čas na vlastní pokus.":"Copy this study prompt into ChatGPT. It asks the assistant to give you time to try the problem before offering a hint."}</p>
+    </div>
+    <div class="shake-prompt-preview">
+      <span class="shake-kicker">{cs?"STUDIJNÍ REŽIM 30 SEKUND":"30-SECOND STUDY MODE"}</span>
+      <p>{cs?"„Tvým úkolem není přemýšlet za mě.":"“Your job is not to think for me."}<br /><strong>{cs?"Tvým úkolem je přimět mě přemýšlet.“":"Your job is to make me think.”"}</strong></p>
+    </div>
+    <details class="shake-full-prompt" data-prompt-details>
+      <summary>{cs?"Přečíst celý studijní prompt":"Read the complete study prompt"} <span aria-hidden="true">+</span></summary>
+      <label for="study-prompt" class="shake-sr-only">{cs?"Celý studijní prompt ke zkopírování":"Complete study mode prompt — select and copy"}</label>
+      <textarea id="study-prompt" readonly rows="19" spellcheck="false">{studyPrompt[locale]}</textarea>
+    </details>
+    <div class="shake-prompt-actions">
+      <button class="shake-button" type="button" data-copy-prompt hidden>{cs?"Zkopírovat studijní prompt":"Copy Study Mode Prompt"} <span aria-hidden="true">↗</span></button>
+      <a class="shake-text-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">{cs?"Otevřít ChatGPT":"Open ChatGPT"} <span aria-hidden="true">↗</span></a>
+    </div>
+    <noscript><p class="shake-noscript">{cs?"Rozbalte celý prompt výše, vyberte jeho text a ručně jej zkopírujte.":"Expand the complete prompt above, select its text and copy it manually."}</p></noscript>
+    <p class="shake-copy-status" role="status" aria-live="polite" data-copy-status>{cs?"Zkopírujte prompt a vložte jej do nového rozhovoru v ChatGPT.":"Copy the prompt, then paste it into a new ChatGPT conversation."}</p>
+    <p class="shake-prompt-note">{cs?"Samotné pokyny v promptu nedokážou v ChatGPT spolehlivě vynutit skutečné čekání. Použijte vlastní časovač a svůj pokus odešlete po 30 sekundách.":"ChatGPT cannot reliably enforce a real-time waiting period through prompt instructions alone. Use your own timer and share your attempt after 30 seconds."}</p>
+  </section>
+  <section class="shake-sources shake-column" aria-labelledby="sources-heading">
+    <p class="shake-kicker">{cs?"DALŠÍ ČTENÍ":"FURTHER READING"}</p>
+    <h2 id="sources-heading">{cs?"Výzkum a zdroje":"Research & Sources"}</h2>
+    <p class="shake-sources-intro">{cs?"Výzkumníci měřili zlepšení v šachu. Třicetisekundovou aktivitu z tohoto článku ve studii netestovali.":"The researchers measured gains in chess performance. They did not test the 30-second activity in this article."}</p>
+    <ol>{researchSources.map(source => (
+      <li><span class="shake-source-kind">{source.kind[locale]}</span>
+        <a href={source.href}>{source.title} <span aria-hidden="true">↗</span></a>
+        <p>{source.note[locale]}</p>
+      </li>
+    ))}</ol>
+    {entry.data.updatedAt && <p class="shake-sources-intro">{cs?"Aktualizace zdrojů":"Sources updated"} <time datetime={entry.data.updatedAt}>{blogDate(entry.data.updatedAt,locale)}</time></p>}
+  </section>
   <footer class="shake-article-end wrap"><span>SHAKE / {cs?'ČLÁNKY A POKUSY':'WRITING & EXPERIMENTS'}</span><p>{cs?'Další otázka? Postavte něco, co ji pomůže zodpovědět.':'Another question? Build something that helps answer it.'}</p><a class="text-link" href={cs?'/cs/projekty/':'/projects/'}>{cs?'Prozkoumat projekty':'Explore the projects'} ↗</a><a class="text-link" href="#top">{cs?'Zpět nahoru':'Back to top'} ↑</a></footer>
 </article>
 <script>import '../../scripts/shake-study';</script>

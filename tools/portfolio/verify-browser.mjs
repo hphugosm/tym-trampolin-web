@@ -418,6 +418,14 @@ async function magazine(locale){
   await p.clock.install();
   const article=paths.blog[locale]+Object.values(slugs)[0][locale]+"/";
   await goto(p,article);
+  const sources=p.locator(".shake-sources li");
+  assert.equal(await sources.count(),5);
+  const working=await sources.filter({hasText:"10.2139/ssrn.5604932"}).innerText();
+  assert.match(working,/2025[\s\S]+Poulidis, Hamsa Bastani[\s\S]+Osbert Bastani/);
+  const proceedings=await sources.filter({hasText:"10.5465/AMPROC.2026.383bp"}).innerText();
+  assert.match(proceedings,/2026[\s\S]+Poulidis[\s\S]+Osbert Bastani/);
+  assert(!proceedings.includes("Hamsa"));
+  assert.equal(await p.locator(".shake-research figcaption a").getAttribute("href"),await sources.first().locator("a").getAttribute("href"));
   const state=()=>p.locator("[data-study-challenge]").getAttribute("data-state");
   const control=n=>p.locator("[data-"+n+"]");
   assert.equal(await state(),"idle");
