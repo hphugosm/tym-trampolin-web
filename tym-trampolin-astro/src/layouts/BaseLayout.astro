@@ -1,12 +1,8 @@
 ---
-import { ClientRouter } from "astro:transitions";
-import "@fontsource-variable/archivo/index.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
-import "../styles/global.css";
-import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url";
-import archivoLatinExt from "@fontsource-variable/archivo/files/archivo-latin-ext-wght-normal.woff2?url";
+import "../styles/portfolio.css";
 import { alternatePath, localeForPath, type Locale } from "../i18n/routes";
-import { brand, contact, pageCopy } from "../data/site";
+import { contact, pageCopy } from "../data/site";
+import { members } from "../data/evidence";
 interface Props {
   title: string;
   description?: string;
@@ -14,138 +10,85 @@ interface Props {
   ogType?: string;
   locale?: Locale;
   noindex?: boolean;
-  cyber?: boolean;
   languagePaths?: Partial<Record<Locale, string>>;
 }
-const {
-  title,
-  ogImage,
-  ogType = "website",
-  locale = localeForPath(Astro.url.pathname),
-  noindex = Astro.url.pathname.startsWith("/admin/"),
-  cyber = false,
-} = Astro.props;
-const description =
-  Astro.props.description ?? pageCopy[locale].home.description;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageFull = new URL(ogImage ?? `/media/og/default-${locale}.png`, Astro.site)
-  .href;
+const { title, ogImage, ogType = "website", locale = localeForPath(Astro.url.pathname), noindex = false } = Astro.props;
+const description = Astro.props.description ?? pageCopy[locale].home.description;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(ogImage ?? `/media/og/default-${locale}.png`, Astro.site);
 const languagePaths = Astro.props.languagePaths ?? {
   en: alternatePath(Astro.url.pathname, "en"),
   cs: alternatePath(Astro.url.pathname, "cs"),
 };
-const alternates = Object.entries(languagePaths).map(([lang, path]) => ({
-  lang, url: new URL(path, Astro.site),
-}));
-const defaultAlternate = new URL(languagePaths.en ?? languagePaths.cs ?? Astro.url.pathname, Astro.site);
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: brand[locale],
-  alternateName: brand[locale === "en" ? "cs" : "en"],
-  url: Astro.site?.href,
-  logo: new URL("/favicon.svg", Astro.site).href,
-  description: pageCopy[locale].home.description,
-  email: contact.email,
-  foundingDate: "2026-01",
-  member: [
-    { "@type": "Person", name: "Hugo Kubíček" },
-    { "@type": "Person", name: "Daniel Voženílek" },
-    { "@type": "Person", name: "Vojtěch Čakrt" },
-  ],
+const other = locale === "en" ? "cs" : "en";
+const org = {
+  "@context": "https://schema.org", "@type": "Organization", "@id": new URL("/#team", Astro.site).href,
+  name: "Tým Trampolín", alternateName: "Team Trampolin",
+  url: Astro.site?.href, logo: new URL("/brand/tt-symbol.webp", Astro.site).href,
+  description: pageCopy[locale].home.description, email: contact.email,
+  member: members.map(({ name }) => ({ "@type": "Person", name })),
   sameAs: [contact.instagram, contact.twitch],
-  award: ["2nd place · EVOHACKS 2026", "3rd place · DemocraTICon 2026"],
 };
 ---
-
 <!doctype html>
 <html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#030814" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="format-detection" content="telephone=no" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
-    {!noindex && (
-      <>
-        {alternates.map(({ lang, url }) => <link rel="alternate" hreflang={lang} href={url} />)}
-        <link rel="alternate" hreflang="x-default" href={defaultAlternate} />
-      </>
-    )}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link
-      rel="preload"
-      href={archivoLatin}
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
-    {locale === "cs" && <link
-      rel="preload"
-      href={archivoLatinExt}
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#f8f8f4" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta property="og:site_name" content={brand[locale]} />
+    <link rel="canonical" href={canonical} />
+    {!noindex && <>
+      {Object.entries(languagePaths).map(([lang, path]) => <link rel="alternate" hreflang={lang} href={new URL(path, Astro.site)} />)}
+      <link rel="alternate" hreflang="x-default" href={new URL(languagePaths.en ?? languagePaths.cs ?? "/", Astro.site)} />
+    </>}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content="Tým Trampolín" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={ogImageFull} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={locale === "en" ? "en_GB" : "cs_CZ"} />
-    {languagePaths[locale === "en" ? "cs" : "en"] && <meta
-      property="og:locale:alternate"
-      content={locale === "en" ? "cs_CZ" : "en_GB"}
-    />}
+    {languagePaths[other] && <meta property="og:locale:alternate" content={locale === "en" ? "cs_CZ" : "en_GB"} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageFull} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <meta name="twitter:image" content={image} />
+    <script type="application/ld+json" set:html={JSON.stringify(org).replace(/</g,"\\u003c")} />
     <slot name="head" />
+    {noindex && locale === "en" && <script is:inline>
+      if (location.pathname.startsWith("/cs/") && location.pathname !== "/cs/404/") location.replace("/cs/404/");
+    </script>}
     <script is:inline>
-      try { document.documentElement.dataset.effects = localStorage.getItem("trampolin-effects") === "reduced" ? "reduced" : "system"; } catch {}
+      document.documentElement.classList.add("js");
+      try {
+        if (localStorage.getItem("trampolin-effects") === "reduced") document.documentElement.dataset.effects = "reduced";
+      } catch {}
     </script>
-    <ClientRouter />
   </head>
-  <body class:list={["min-h-screen overflow-x-hidden", cyber && "site-cyber"]}>
-    <a href="#content" class="skip-link">
-      {locale === "en" ? "Skip to content" : "Přejít na obsah"}
-    </a>
+  <body>
+    <a href="#main" class="skip-link">{locale === "en" ? "Skip to content" : "Přejít na obsah"}</a>
     <slot name="navigation" />
-    <main id="content" tabindex="-1">
+    <main id="main" tabindex="-1">
+      <span id="content"></span>
       <slot />
     </main>
     <slot name="footer" />
     <script>
-      import "../scripts/motion";
       import "../scripts/track";
+      import "../scripts/effects";
     </script>
   </body>
 </html>
-<style>
-  .skip-link {
-    position: fixed;
-    z-index: 100;
-    top: 0.5rem;
-    left: 1rem;
-    transform: translateY(-180%);
-    padding: 0.7rem 1rem;
-    background: var(--color-brand);
-    color: var(--color-ink);
-  }
-  .skip-link:focus {
-    transform: translateY(0);
-  }
-</style>

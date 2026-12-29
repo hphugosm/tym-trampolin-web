@@ -46,5 +46,13 @@
   "missing": {
     "en": "/404.html",
     "cs": "/cs/404/"
+  },
+  "academics": {
+    "en": "/academics/",
+    "cs": "/cs/pro-instituce/"
+  },
+  "olympiad": {
+    "en": "/results/energy-olympiad-2026/",
+    "cs": "/cs/vysledky/energeticka-olympiada-2026/"
   }
 }

@@ -1,0 +1,109 @@
+---
+import { tr, decinSource, kitchenSource, messageSource } from "../../data/evidence";
+import type { Locale } from "../../i18n/routes";
+interface Props {locale: Locale; id:string }
+const {locale:l, id} = Astro.props;
+const cs = l === "cs";
+const isKitchen = id === "nokitchen";
+const isMessage = id === "clearmessage";
+const format = (n: number) => new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:2}).format(n);
+const scenarios = isKitchen ? [
+  { title:tr("No donation","Bez daru"), first:297, second:297, max:378,
+    note:tr("The starting plan covers 297 servings. A simple first-fit reference covered 286 on the same inputs.",
+      "Původní plán pokryl 297 porcí. Jednoduchá metoda prvního vhodného přidělení pokryla se stejnými vstupy 286 porcí.") },
+  { title:tr("8 packs","8 balení"), first:305, second:305, max:378,
+    note:tr("With eight packs received, both strategies reach 305 servings. Replanning brings no additional portion.",
+      "Po přijetí osmi balení obě varianty nabídnou 305 porcí. Nové rozdělení nepřinese žádnou porci navíc.") },
+  { title:tr("12 packs","12 balení"), first:309, second:310, max:378,
+    note:tr("For one extra serving, replanning drops two existing meals and changes 28 other assignments. Keeping commitments covers 309 servings.",
+      "Kvůli jediné porci navíc nový rozpis odebere dvě původní jídla a změní dalších 28 přidělení. Při dodržení závazků pokryje plán 309 porcí.") },
+] : [
+  { title:tr("Regional balance","Saldo kraje"), first:925.38, second:1087.62, max:1200,
+    note:tr("At the regional level, the moving average had lower mean absolute error. These flows cross the regional boundary.",
+      "Na úrovni kraje vyšla nižší průměrná absolutní chyba u klouzavého průměru. Toky zde vedou přes hranici kraje.") },
+  { title:tr("Local balance","Saldo obcí"), first:14.33, second:14.25, max:16,
+    note:tr("Giving each municipality equal weight, the selector’s advantage was only 0.08 people in mean absolute error. The ranking depends on the geographic scale.",
+      "Při stejné váze každé obce dosáhl výběrový postup chyby nižší jen o 0,08 osoby. Pořadí metod závisí na územním měřítku.") },
+  { title:tr("Local arrivals","Příchody do obcí"), first:11.62, second:11.18, max:13,
+    note:tr("For arrivals into municipalities, the selector reduced the error by 0.44 people on average over seven test years.",
+      "U přistěhovalých do obcí snížil výběrový postup za sedm testovaných let chybu v průměru o 0,44 osoby.") },
+];
+const labels = isKitchen ? [tr("Keep commitments", "Zachovat závazky"),tr("Replan", "Přeplánovat")] :
+  [tr("Moving average (B2)", "Klouzavý průměr (B2)"), tr("Model selector", "Výběr modelu")];
+const initial = isKitchen ? 2 : 0;
+const title = isMessage ? tr("What the classifier missed", "Co klasifikátoru uniklo") :
+  isKitchen ? tr("Change the donation", "Změňte velikost daru") : tr("Test the baseline", "Srovnání s jednoduchým modelem");
+const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? kitchenSource+"docs/results-1.3.1.md" : decinSource+"reports/migration_2022/RESULTS.md";
+---
+<section class="study-lab" id="explore" aria-labelledby="lab-heading">
+  <p class="eyebrow">{isMessage ? "EVOHACKS · 2026" : isKitchen ? (cs?"Modelový týden · 378 porcí":"Simulated week · 378 servings") : (cs?"Historický test · 2015–2021":"Historical test · 2015–2021")}</p>
+  <h2 id="lab-heading">{title[l]}</h2>
+  {isMessage ? <>
+    <p>{cs?"Každý čtvereček představuje jednu z 88 zpráv označených v testovací sadě jako SMS phishing.":"Each square represents one of 88 test messages labelled as SMS phishing."}</p>
+    <div class="matrix" aria-hidden="true">
+      {Array.from({ length:88 }, (_,i)=><i class:list={{missed:i>=74}}></i>)}
+    </div>
+    <div class="key">
+      <b>74 {cs?"zachyceno":"detected"}</b><b>14 {cs?"přehlédnuto":"missed"}</b>
+    </div>
+    <p class="note">{cs?"Obrázek ukazuje záchyt jedné třídy. K výpočtu macro-F1 se používají výsledky všech tříd.":"This view shows recall for one class. Macro-F1 uses the results for every class."}</p>
+  </> : <>
+    <p>{isKitchen ? (cs ? "Zvolte počet balení cizrny po 200 g. Porovnejte dva způsoby rozdělení zásob při stejné poptávce." :
+      "Choose the number of 200 g chickpea packs. Compare two allocation strategies against the same demand.") :
+      (cs ? "Zvolte měřítko. Sloupce ukazují průměrnou absolutní chybu v počtu osob. Nižší hodnota je lepší." :
+      "Choose a scale. Bars show mean absolute error in people. A lower number is better.")}</p>
+    <div class="choices" role="group" aria-label={title[l]} hidden>
+      {scenarios.map((option,i)=><button type="button" aria-pressed={i===initial}>{option.title[l]}</button>)}
+    </div>
+    <div aria-live="polite" aria-atomic="true" class="panels">
+      {scenarios.map((option,i)=><section class="scenario" data-current={String(i===initial)}>
+        <h3>{option.title[l]}</h3>
+        {[option.first,option.second].map((n,j)=><div class="bar" style={`--value:${n/option.max*100}%`}>
+          <div><span>{labels[j][l]}</span><b>{isKitchen ? `${n} / 378` : format(n)}</b></div>
+          <div aria-hidden="true"><i></i></div>
+        </div>)}
+        <p>{option.note[l]}</p>
+      </section>)}
+    </div>
+  </>}
+  <p class="note">{cs ? "Přepočet a grafika podle " : "Figures redrawn from the "}<a href={citation}>{cs?"projektové dokumentace":"project report"}</a>.</p>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>(".study-lab").forEach(lab => {
+    const group=lab.querySelector<HTMLElement>(".choices");
+    if (!group) return;
+    const buttons=group.querySelectorAll("button");
+    const panels=lab.querySelectorAll<HTMLElement>(".scenario");
+    function choose(index: number) {
+      buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i === index)));
+      panels.forEach((panel,i)=>{panel.hidden=i !== index;});
+    }
+    choose([...panels].findIndex(panel => panel.dataset.current === "true"));
+    buttons.forEach((b,i)=>b.addEventListener("click",()=>choose(i)));
+    group.hidden=false;
+  });
+</script>
+<style>
+.study-lab{padding:clamp(1.3rem,4vw,4.3rem);background:#eff2fa;display:grid;grid-template-columns:1fr;gap:1.25rem}
+.study-lab > p {max-width:48rem}
+.study-lab h2 {font-size:clamp(2rem,4.1vw,4.5rem)}
+.matrix {display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:clamp(.19rem,.58vw,.62rem);max-width:55rem}
+.matrix i,.key b::before{display:block;aspect-ratio:1;background:var(--blue)}
+.matrix i.missed,.key b+b::before {background:repeating-linear-gradient(45deg,#ff4b1b,#ff4b1b 3px,#fff 3px,#fff 6px);border:1px solid #ae3714}
+.key {display:flex;gap:1.5rem;flex-wrap:wrap}
+.key b{display:flex;gap:.45rem;align-items:center}
+.key b::before{content:"";width:1rem}
+.choices {display:flex;gap:.5rem;flex-wrap:wrap}
+.choices button {border:1px solid #868b9c;min-height:44px;padding:.56rem 1rem;border-radius:4rem;font-size:.95rem;font-weight:530}
+.choices button[aria-pressed=true],.choices button:hover {background:var(--blue);color:white;border-color:var(--blue)}
+.choices:not([hidden]) + .panels h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.scenario {padding:1.6rem 0 0;border-top:1px solid #b5c1de;display:grid;gap:1.2rem}
+.scenario p {max-width:47rem;color:#313342}
+.bar {max-width:54rem}
+.bar > div:first-child {display:flex;align-items:center;justify-content:space-between;font-size:1rem;gap:.6rem;line-height:1.2}
+.bar b{font:600 clamp(1.3rem,2.4vw,2.2rem)/1.1 var(--display);letter-spacing:-.05em;white-space:nowrap}
+.bar > div + div{margin-top:.65rem;background:#d6def3}
+.bar i{display:block;width:var(--value);background:var(--blue);height:1.25rem}
+.bar+.bar i{background:#242635}
+@media(max-width:40rem){.matrix{grid-template-columns:repeat(11,1fr)}.bar > div:first-child{font-size:.88rem}}
+</style>

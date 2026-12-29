@@ -1,0 +1,65 @@
+---
+import type { Locale } from "../../i18n/routes";
+interface Props {locale:Locale}
+const cs=Astro.props.locale==="cs";
+// An original contour drawing. The contours describe an imaginary island,
+// independent of the team's numerical model or any measured terrain.
+function contour(scale:number, dx:number, dy:number) {
+  const shape = Array.from({length:220},(_,i) => {
+    const t=i*Math.PI/110;
+    const r=scale*(1+.11*Math.sin(3*t+0.7)+.035*Math.sin(t*7)+.03*Math.cos(t*9+1.25));
+    return [dx+242*Math.cos(t)*r+55*r*Math.sin(t),dy+132*Math.sin(t)*r-22*r*Math.cos(t)];
+  });
+  return "M"+shape.map(([x,y])=>x.toFixed(1)+" "+y.toFixed(1)).join("L")+"Z";
+}
+const cells = Array.from({length:12},(_,i)=>i);
+---
+<figure>
+  <div class="plate">
+    <svg viewBox="0 0 760 545" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <pattern id="sea" width="38" height="24" patternUnits="userSpaceOnUse"><path d="M1 12q5-4 10 0t10 0" stroke="#90b0ff" stroke-width="1.1"/></pattern>
+        <g id="rotor" stroke="#11264a" fill="#faf9ef" stroke-linejoin="round" stroke-width="2.3">
+          <path d="M-5 0L-10 135Q0 141 10 135L5 0Z"/>
+          {[-15,105,225].map(angle=><path transform={`rotate(${angle})`} d="M-4 -6L-7 -29L-2 -86Q0 -96 3 -84L7 -31L4 -6Z" />)}
+          <circle r="9" fill="#ff5726"/>
+        </g>
+        <g id="panel" stroke="#11264a" stroke-linejoin="round" stroke-width="2">
+          <path d="M20 14l-2 57m78-61v46M0 64l114-25 19-51-115 25z" fill="#173da5"/>
+          <path d="M16 28l110-24M10 44l111-24M40 11L24 56M68 5L52 50M96 -1L79 44" stroke="#daebff"/>
+        </g>
+      </defs>
+      <circle cx="581" cy="142" r="77" fill="#ff5626"/>
+      <path d="M0 195H760V545H0Z" fill="#2144b9"/>
+      <path d="M0 195H760V545H0Z" fill="url(#sea)"/>
+      {[1.24,1.14,1.07].map(r=><path d={contour(r,367,333)} stroke="#d4e5ff" stroke-width="2" fill="#2144b9"/>)}
+      <path d={contour(1,367,333)} fill="#f3f5ec" stroke="#142342" stroke-width="2.2"/>
+      <g fill="#f3f5ec" stroke="#3454a7" stroke-width="1.12">
+        {cells.map(i=><path d={contour(.93-i*.049,367-i*6,331-i*4)}/>)}
+        {cells.slice(0,7).map(i=><path d={contour(.28-i*.035,284-i*3,286-i*3)}/>)}
+      </g>
+      <path d="M241 300L292 354L437 379L559 315M310 222L292 354M366 285L437 379" stroke="#111215" stroke-width="3" stroke-dasharray="6 5"/>
+      <g fill="#ff5626" stroke="#111215" stroke-width="2"><circle cx="292" cy="354" r="6"/><circle cx="437" cy="379" r="6"/></g>
+      <use href="#rotor" transform="translate(311 128) scale(.71)"/>
+      <use href="#rotor" transform="translate(367 172) scale(.82)"/>
+      <use href="#rotor" transform="translate(241 165)"/>
+      <use href="#panel" transform="translate(433 226) scale(.74)"/>
+      <use href="#panel" transform="translate(408 275) scale(.93)"/>
+      <g stroke="#11264a" stroke-width="2.25" stroke-linejoin="round">
+        <path d="M300 393v-37l51-11 38 14v34l-51 14z" fill="#f3f5ec"/>
+        <path d="M300 356l38 14 51-11m-51 11v37m-30-45v27m9-23v27m9-24v27" />
+        <path d="M367 364l-12 20 9-2-2 14 13-22-10 4z" fill="#ff5626"/>
+        <path d="M525 361V317C525 295 558 295 558 317V361Q542 375 525 361Z" fill="#f8f8ed"/>
+        <path d="M553 357V306C553 284 585 284 585 306V357Q570 371 553 357Z" fill="#f8f8ed"/>
+        <path d="M525 337q14 11 28 1m0-14q15 11 32 0m-32 11q15 11 32 0" stroke="#ff5626" stroke-width="5"/>
+      </g>
+      <g stroke="#111215" stroke-width="2"><path d="M28 34h25M40 22v25m661 452h26m-13-13v26"/></g>
+    </svg>
+  </div>
+  <figcaption class="note">{cs?"Ilustrace návrhu pro modelový ostrov. Vítr a slunce doplňovala baterie, vodík a přenosová síť.":"An illustration of the island brief. Wind and solar generation were paired with a battery, hydrogen storage and a power network."}</figcaption>
+</figure>
+<style>
+.plate {background:#dce7ff}
+svg {width:100%;height:auto}
+figcaption {margin-top:.85rem;font-size:.84rem;max-width:44rem}
+</style>

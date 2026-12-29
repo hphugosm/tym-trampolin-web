@@ -1,73 +1,46 @@
 ---
 title: DemocraTICon 2026
-tagline: 3. místo v národní soutěži o demokracii
-year: 2025–2026
+tagline: První místo v Praze a třetí místo v celostátním finále v Olomouci
+year: 2026
 order: 1
 featured: true
-tags: [Soutěž, Demokracie, 3. místo]
+tags: [Soutěž, Vzdělávání, Pluralismus]
 accent: var(--color-gold)
 thumb: banners/democraticon-card.jpg
 banner: banners/democraticon-og.jpg
-demo: ig
 media:
   - type: image
-    src: media/finale-stage-1.webp
-    alt: Tým Trampolín na pódiu finále DemocraTICon 2026
-  - type: image
-    src: media/historical-costumes.webp
-    alt: Historické kostýmy z finálového vystoupení
+    src: media/team-trio.webp
+    alt: Předávání cen v Olomouci
   - type: image
     src: media/team-consultation.webp
-    alt: Konzultace týmu během soutěže
-challenge: 'Národní soutěž o demokracii se 318 týmy z celé ČR. Většina týmů odevzdá prezentaci — jak se odlišit a přesvědčit porotu, že studenti umí víc než slajdy?'
-solution: 'Postavili jsme kolem soutěže celý ekosystém: web, dvě hry s vlastním enginem, digitální album, e-shop i fyzické artefakty. Finálové téma (mezinárodní právo a pluralita) jsme zpracovali s vlastním výzkumem a vystoupením v historických kostýmech.'
-role: Kompletní tvorba — výzkum, argumentace, vývoj, produkce i prezentace
-teamMembers: [Hugo, Dan, Vojta]
-updatedAt: červen 2026
+    alt: Konzultace během soutěže
+challenge: Jak přiblížit pluralismus a toleranci veřejnosti v krátkém kurzu?
+solution: Spor v květinovém klubu představuje různé pohledy na jednu situaci. Sedm lekcí na platformě ELBOT doplňují krátká cvičení.
+role: V prvním kole soutěžili Hugo, Daniel a Vojtěch. V Olomouci tým reprezentovali Hugo a Daniel.
+teamMembers: [Hugo, Daniel, Vojtěch]
+updatedAt: prosinec 2026
 outcomeMetrics:
   - value: '3.'
     label: místo v ČR
-    context: finále, duben 2026, Praha
+    context: finále 9.–10. dubna 2026 v Olomouci
   - value: '318'
-    label: týmů na startu
-  - value: '14'
-    label: finalistů
-  - value: '3'
+    label: týmů v prvním kole
+  - value: '11'
+    label: týmů ve finále
+  - value: '2'
     label: soutěžní kola
 proofLinks:
-  - href: https://www.democraticon.cz
-    label: Oficiální web soutěže
-  - href: galerie/
-    label: Fotky z finále
+  - href: https://www.democraticon.org/minule-rocniky/2026
+    label: Výsledky pořadatele
+  - href: https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
+    label: Pořadí online kola v Praze
+  - href: https://elbot.cz/course/view.php?id=156
+    label: Zveřejněný kurz
 awards:
-  - 3. místo DemocraTICon 2026
-sponsorFit:
-  - Prokázaný výsledek v národní konkurenci — bronz z 318 týmů
-  - Mediálně uchopitelný příběh (studenti + AI + demokracie)
-  - Pořadatelé Člověk v tísni & JSNS dodávají kredibilitu kontextu
-ctaLabel: Celý příběh soutěže
-ctaUrl: uspechy/
-howItWorks: |
-  Kolem soutěže jsme postavili celý ekosystém — web, hry, album, e-shop, kurz i AI epizody — místo jedné prezentace. ELBOT běží na hotové microlearning platformě (dodali jsme obsah a scénář), AI epizody vznikají poloautomaticky: záznam → střih → titulky → publikace na Instagram.
-
-  **Co si odnést:** když chceš vyniknout v konkurenci, nejde o víc slajdů, ale o funkční důkazy. Každý dílčí projekt je zároveň argument „umíme to doopravdy".
-polozky:
-  - nazev: ELBOT — mikrokurz
-    popis: Interaktivní mikrokurz o občanství a demokracii na platformě Elbot, veřejně a zdarma.
-    detailSlug: elbot-microlearning
-    liveUrl: https://www.elbot.cz/v2/course/67e98bfb-52ca-424f-a8fd-e8ab59bebc39
-    liveLabel: Otevřít kurz
-    stack: [Elbot, Microlearning]
-    jakFunguje: Krátké lekce střídají výklad a otázky; postup si drží platforma, my dodali scénář a obsah tak, aby složité téma šlo po malých krocích.
-    demo: chat
-  - nazev: AI vzdělávací epizody
-    popis: Záznamy ze soutěže sestříhané a otitulkované AI, publikované na Instagramu týmu.
-    repoUrl: https://github.com/hphugosm/democraticon-showcase
-    stack: [AI video, Titulky, Instagram]
-    jakFunguje: Ze surových záznamů vzniknou krátké epizody — AI přidá titulky a rytmický střih uzpůsobený pro sociální sítě.
-    demo: ig
+  - 3. místo ve finále DemocraTIConu 2026
+ctaLabel: Případová studie
+ctaUrl: cs/projekty/democraticon/
 ---
 
-Národní soutěž o demokracii a občanství pořádaná organizací **Člověk v tísni** a **JSNS**. Z 318 přihlášených týmů jsme se přes tři kola probojovali mezi 14 finalistů a ve finále v Praze vybojovali **3. místo v ČR**.
-
-Porota ocenila právě to, že jsme vše tvořili od nuly — místo jedné prezentace celý funkční ekosystém projektů.
+V pražském kole jsme získali 65 bodů za 30 minut. Soutěž pořádá DemocraTIC, z. s. Školní časopis SHAKE dokládá postup tříčlenného týmu a následnou účast Huga a Daniela ve finále. Další projekty z týmového archivu vznikaly i po soutěži.

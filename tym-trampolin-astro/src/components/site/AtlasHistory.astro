@@ -1,0 +1,56 @@
+---
+import { tr, repo, energySource, energyVersion } from "../../data/evidence";
+import type { Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+interface Props {locale: Locale}
+const cs = Astro.props.locale === "cs";
+const releases = [
+  ["MVP","571633558f710ada79077d7395dd5da1a093ee63", tr(
+    "The first catalogue listed 13 indicators. One was verified, three used demonstration data and nine were unavailable.",
+    "První katalog obsahoval 13 ukazatelů. Jeden měl ověřená data, tři ukázková a u devíti data chyběla.")],
+  ["0.4.0","86c0c220e49e52f538b1817c3f91537386c2b266",tr(
+    "The first 22 verified map indicators. A separate entry for stored energy in MWh remained unavailable. All demonstration layers were retired.",
+    "Poprvé je dostupných 22 ověřených mapových metrik. U samostatné položky pro akumulaci v MWh zůstala data nedostupná. Ukázkové vrstvy zmizely.")],
+  ["0.5.0","54f1da267cfb5882137571de341a18cde4de2c96",tr(
+    "Readers gained comparisons, weighted scores and travel-time areas. These tools still used the same 22 indicators.",
+    "Přibylo porovnání, vážené skóre a oblasti podle doby dojezdu. Nástroje nadále využívají stejných 22 ukazatelů.")],
+  ["0.6.1",energyVersion,tr(
+    "A separate data library contains 43 datasets and 71,005 rows. It excludes OTE data. The map still offers 22 indicators.",
+    "V samostatné databance je 43 sad a 71 005 řádků. Data OTE jsou vynechána. V mapě je nadále dostupných 22 ukazatelů.")],
+] as const;
+---
+<section id="versions" class="history split">
+  <div>
+    <p class="eyebrow">{cs?"Vývoj atlasu":"Release history"}</p>
+    <h2>{cs?"Co se měnilo":"What changed"}</h2>
+  </div>
+  <div>
+    <p class="lede">{cs?"Atlas pokrývá 6 258 území. Z toho je 6 254 obcí a čtyři vojenské újezdy – Boletice, Březina, Hradiště a Libavá.":"The atlas covers 6,258 areas. These are 6,254 municipalities and four military districts – Boletice, Březina, Hradiště and Libavá."}</p>
+    <ol>
+      {releases.map(([version,hash,description],i) => <li>
+        <div>
+          <a class="text-link" href={repo+"energomapa-cr/commit/"+hash}>{version}<Arrow size={16}/></a>
+          <time class="mono" datetime={i===3?"2026-11-07":"2026-10-27"}>{i===3?(cs?"7. 11. 2026":"7 Nov 2026"):(cs?"27. 10. 2026":"27 Oct 2026")}</time>
+        </div>
+        <p>{description[Astro.props.locale]}</p>
+      </li>)}
+    </ol>
+    <p class="note">{cs?"Starší přehled pro ":"The earlier report for "}<a href={energySource+"docs/report-0.6.0.md"}>0.6.0</a>{cs?" popisuje 47 sad se 75 605 řádky před úpravou veřejného vydání. Počty metrik a datových sad označují různé věci.":" describes 47 datasets with 75,605 rows before the public release was revised. The map and the data library count different things."}</p>
+    <a class="text-link" href={energySource+"public/data/territories.json"}>{cs?"Zkontrolovat seznam území":"Check the list of areas"} <Arrow size={16}/></a>
+  </div>
+</section>
+<style>
+.history {padding-top:2.5rem;border-top:1px solid var(--ink);margin-block:var(--space)}
+h2 {margin-top:.4em;font-size:clamp(2rem,3.8vw,4rem)}
+ol {list-style:none;padding:0;margin:1.75rem 0 1.25rem}
+li {display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1.5rem;border-top:1px solid var(--line);padding-block:1.2rem}
+li:last-child{border-bottom:1px solid var(--line)}
+li .text-link{color:var(--blue);font-size:1.15rem;min-height:40px}
+li time {display:block;color:var(--muted);font-size:.72rem}
+li p {line-height:1.55;max-width:39em;margin-block:.32rem;font-size:1.05rem}
+.note + a {margin-top:.6rem}
+@media (max-width:54rem) {
+  li {grid-template-columns:minmax(0,1fr);gap:.35rem}
+  li > div {display:flex;align-items:center;justify-content:space-between}
+}
+</style>

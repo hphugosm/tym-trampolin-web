@@ -7,7 +7,7 @@ function initAlbum() {
   const controller = new AbortController(), { signal } = controller;
   const cs = document.documentElement.lang === "cs";
   const audio = new Audio();
-  audio.preload = "metadata";
+  audio.preload = "none";
   let currentIndex = -1, frame = 0, inView = true, playRequest = 0;
   let audioCtx: AudioContext | undefined, analyser: AnalyserNode | undefined;
   let data: Uint8Array<ArrayBuffer> | undefined;
@@ -58,6 +58,11 @@ function initAlbum() {
   }
   function sync() {
     const playing = !audio.paused && !audio.ended;
+    tracks.forEach((item, i) => {
+      const active = playing && currentIndex === i;
+      item.classList.toggle("playing", active);
+      item.setAttribute("aria-label", item.dataset.subtitle + " · " + (active ? (cs?"Pozastavit":"Pause") : (cs?"Přehrát":"Play")));
+    });
     playIcon.classList.toggle("hidden", playing);
     pauseIcon.classList.toggle("hidden", !playing);
     playButton.setAttribute("aria-label", playing ? (cs ? "Pozastavit" : "Pause") : (cs ? "Přehrát" : "Play"));
@@ -76,6 +81,7 @@ function initAlbum() {
     document.getElementById("now-title")!.textContent = item.dataset.title!;
     document.getElementById("now-subtitle")!.textContent = item.dataset.subtitle!;
     document.getElementById("now-genre")!.textContent = item.dataset.genre!;
+    status.classList.remove("error");
     status.textContent = `${item.dataset.title} · ${item.dataset.subtitle}`;
     tracks.forEach((track, i) => {
       track.classList.toggle("active", i === index);
@@ -86,6 +92,7 @@ function initAlbum() {
   async function play() {
     if (currentIndex < 0) load(0);
     const request = ++playRequest;
+    status.classList.remove("error");
     // Failure to initialize decorative audio analysis must not prevent playback.
     if (!audioCtx && window.AudioContext) {
       try {
@@ -99,7 +106,10 @@ function initAlbum() {
     if (audioCtx?.state === "suspended") void audioCtx.resume().catch(() => {});
     try { await audio.play(); }
     catch {
-      if (request === playRequest && !signal.aborted) status.textContent = cs ? "Přehrávání se nepovedlo. Zkuste to znovu." : "Playback failed. Please try again.";
+      if (request === playRequest && !signal.aborted) {
+        status.classList.add("error");
+        status.textContent = cs ? "Přehrávání se nepovedlo. Zkuste to znovu." : "Playback failed. Please try again.";
+      }
     }
   }
   function pause() { playRequest++; audio.pause(); sync(); }
@@ -120,7 +130,7 @@ function initAlbum() {
   for (const event of ["timeupdate", "loadedmetadata", "durationchange", "emptied"]) audio.addEventListener(event, progress, { signal });
   for (const event of ["play", "pause", "ended"]) audio.addEventListener(event, sync, { signal });
   audio.addEventListener("ended", () => next(true), { signal });
-  audio.addEventListener("error", () => { status.textContent = cs ? "Skladbu se nepodařilo načíst. Zkuste jinou nebo stáhněte album." : "Could not load the track. Try another or download the album."; sync(); }, { signal });
+  audio.addEventListener("error", () => { status.classList.add("error"); status.textContent = cs ? "Skladbu se nepodařilo načíst. Zkuste jinou nebo stáhněte album." : "Could not load the track. Try another or download the album."; sync(); }, { signal });
   reduced.addEventListener("change", sync, { signal });
   document.addEventListener("trampolin:effects-change", sync, { signal });
   document.addEventListener("visibilitychange", sync, { signal });
@@ -130,7 +140,9 @@ function initAlbum() {
     playRequest++; controller.abort(); observer.disconnect(); audio.pause(); audio.removeAttribute("src"); audio.load(); stopViz();
     if (audioCtx) void audioCtx.close().catch(() => {});
   }, { once: true, signal });
-  progress(); sync();
+  tracks.forEach(t=>{ t.hidden=false; });
+  card.hidden=false;
+  load(0);
 }
 initAlbum();
 document.addEventListener("astro:page-load", initAlbum);

@@ -1,0 +1,95 @@
+import type { Localized } from "./site";
+
+/** Public URLs only. Stable snapshots for analyses, live URLs for demos. */
+export const repo = "https://github.com/hphugosm/";
+export const pages = "https://hphugosm.github.io/";
+export const energyVersion = "94d30a807f307c67afd1c1bcc3a3c5a56ea59545";
+export const energySource = repo + "energomapa-cr/blob/" + energyVersion + "/";
+export const decinSource = repo + "TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/";
+export const kitchenSource = repo + "nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/";
+export const messageSource = repo + "clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/";
+export const sources = {
+  energy: "https://www.energeticka-gramotnost.cz/olympiada",
+  school: "https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1",
+  final: "https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2",
+  island: "https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě",
+  democracy: "https://www.democraticon.org/minule-rocniky/2026",
+  prague: "https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1",
+  course: "https://elbot.cz/course/view.php?id=156",
+  teamRoster: "https://www.gymnazium-amazon.cz/files/casopis-shake-3-cislo-2025-2026.pdf#page=3",
+  ceremony: "https://www.gymnazium-amazon.cz/files/casopis-shake-4-cislo-2025-2026.pdf#page=3",
+  evo: "https://devpost.com/software/clearmessage-ai-phishing-detection",
+  ml: "https://ksi.fjfi.cvut.cz/udalosti/hackathon-mlai-2026",
+  atlas: pages + "energomapa-cr/",
+  migration: pages + "TT-Decin/mapa/",
+  clear: pages + "clearmessage-evohacks/",
+  kitchen: pages + "nokitchen/",
+  silent: "https://santa.tymtrampolin.cz/",
+};
+export const tr = (en: string, cs: string): Localized<string> => ({ en, cs });
+export const members = [
+  {
+    id: "hugo-kubicek", name: "Hugo Kubíček", role: tr("Team lead", "Vedoucí týmu"),
+    bio: tr("Hugo published the code for EnergoMapa and the Děčín migration atlas. His own research prototype, ClearMessage, placed second at EVOHACKS.",
+      "Hugo zveřejnil kód EnergoMapy a migračního atlasu z Děčína. S vlastním prototypem ClearMessage získal druhé místo na EVOHACKS."),
+    detail: tr("He represented the team with Daniel in Olomouc and wrote the team’s account of the island model at the Energy Olympiad. His writing for SHAKE includes a practical exercise about learning with AI.",
+      "S Danielem reprezentoval tým v Olomouci a do časopisu SHAKE napsal, jak ve finále Energetické olympiády vznikal model ostrova. Jeho článek o učení s AI doprovází praktické cvičení."),
+    work: ["energomapa", "clearmessage", "tt-decin", "democraticon", "silent-night", "nokitchen", "education-tools", "website-studies", "real-estate-video", "doom-bounce", "ai-radio"],
+    source: sources.island, sourceLabel: tr("Hugo’s report for SHAKE", "Hugova reportáž v časopise SHAKE"),
+  },
+  {
+    id: "daniel-vozenilek", name: "Daniel Voženílek", role: tr("Team member", "Člen týmu"),
+    bio: tr("Daniel worked on the DemocraTICon entry with Hugo and Vojtěch. He represented the team with Hugo at the national final in Olomouc.",
+      "Daniel pracoval s Hugem a Vojtěchem na soutěži DemocraTICon. S Hugem reprezentoval tým v celostátním finále v Olomouci."),
+    detail: tr("Daniel and Hugo also registered together for the Energy Olympiad. The organisers list a single score for their team in each round.",
+      "S Hugem se Daniel přihlásil také do Energetické olympiády. Pořadatel zveřejnil v každém kole společné skóre týmu."),
+    work: ["democraticon"], source: sources.ceremony, sourceLabel: tr("School report on the final", "Školní zpráva z finále"),
+  },
+  {
+    id: "vojtech-cakrt", name: "Vojtěch Čakrt", role: tr("Team member", "Člen týmu"),
+    bio: tr("Vojtěch joined Hugo and Daniel for the qualifying round of DemocraTICon. Their entry placed first in Prague.",
+      "Vojtěch se spolu s Hugem a Danielem zapojil do prvního kola DemocraTIConu. V Praze společně obsadili první místo."),
+    detail: tr("The school magazine names all three students in the team that qualified. Hugo and Daniel went on to present the work in Olomouc.",
+      "Školní časopis jmenuje všechny tři studenty, kteří se podíleli na postupu. Do Olomouce následně odjeli tým reprezentovat Hugo a Daniel."),
+    work: ["democraticon"], source: sources.teamRoster, sourceLabel: tr("The qualifying team in SHAKE", "Postupující tým v časopise SHAKE"),
+  },
+  {
+    id: "honza-smrz", name: "Honza Smrz", role: tr("Team member", "Člen týmu"),
+    bio: tr("Honza is the fourth member of Tým Trampolín.", "Honza je čtvrtým členem Týmu Trampolín."),
+    detail: tr("For questions about Honza’s current work or availability, contact the team.", "S dotazy na Honzovy současné aktivity nebo možnosti spolupráce se obraťte na tým."),
+    work: [], source: "", sourceLabel: tr("Contact the team", "Kontaktovat tým"),
+  },
+];
+
+export const results = [
+  {
+    id: "final", date: "2026-11-13", event: tr("Energy Olympiad", "Energetická olympiáda"),
+    round: tr("National final · CTU Prague", "Celostátní finále · FEL ČVUT"),
+    value: tr("19th", "19."), scope: tr("26 finalists", "26 finalistů"), href: sources.final,
+    kind: tr("Team", "Tým"), proof: tr("Final standings, p. 2", "Pořadí finále, s. 2"),
+  },
+  {
+    id: "online", date: "2026-10-16", event: tr("Energy Olympiad", "Energetická olympiáda"),
+    round: tr("National online round", "Celostátní online kolo"),
+    value: tr("1st", "1."), scope: tr("22 points · 59 min 8 s", "22 bodů · 59 min 8 s"), href: sources.school,
+    kind: tr("Team", "Tým"), proof: tr("Online results, p. 1", "Školní kolo, s. 1"),
+  },
+  {
+    id: "evo", date: "2026-10-11", event: tr("EVOHACKS", "EVOHACKS"),
+    round: tr("AI for Automation", "AI pro automatizaci"),
+    value: tr("2nd", "2."), scope: tr("ClearMessage", "ClearMessage"), href: sources.evo,
+    kind: tr("Hugo Kubíček", "Hugo Kubíček"), proof: tr("Award on Devpost", "Ocenění na Devpostu"),
+  },
+  {
+    id: "democracy", date: "2026-04-10", event: tr("DemocraTICon", "DemocraTICon"),
+    round: tr("National final · Olomouc", "Celostátní finále · Olomouc"),
+    value: tr("3rd", "3."), scope: tr("11 finalists", "11 finalistů"), href: sources.democracy,
+    kind: tr("Team", "Tým"), proof: tr("Final standings", "Pořadí finále"),
+  },
+  {
+    id: "regional", date: "2026-01", event: tr("DemocraTICon", "DemocraTICon"),
+    round: tr("Prague qualifying round", "První kolo v Praze"),
+    value: tr("1st", "1."), scope: tr("65 points · 30 min", "65 bodů · 30 min"), href: sources.prague,
+    kind: tr("Team", "Tým"), proof: tr("Regional results, p. 1", "Krajské výsledky, s. 1"),
+  },
+];

@@ -1,0 +1,61 @@
+import { tr, sources } from "./evidence";
+import { media } from "./site";
+import { type Locale, pagePath, projectPath } from "../i18n/routes";
+
+export function milestones(l: Locale) {
+  return [
+    {date:tr("January", "Leden"),title:tr("Three students enter DemocraTICon","Tři studenti v DemocraTIConu"),
+      detail:tr("Hugo, Daniel and Vojtěch formed a team at Gymnázium Amazon. They finished the Prague round with 65 points in 30 minutes and placed first.",
+        "Hugo, Daniel a Vojtěch sestavili tým na Gymnáziu Amazon. V pražském kole skončili první s 65 body za 30 minut."),
+      label:tr("Prague standings · PDF","Pořadí v Praze · PDF"),href:sources.prague},
+    {date:tr("9–10 April","9.–10. dubna"),title:tr("Third in the national final","Třetí místo v celostátním finále"),
+      detail:tr("Hugo and Daniel represented the team in Olomouc. The course we made on pluralism and tolerance is still available on ELBOT.",
+        "Hugo a Daniel reprezentovali tým v Olomouci. Náš kurz o pluralismu a toleranci zůstal dostupný na platformě ELBOT."),
+      label:tr("Read the case study","Případová studie"),href:projectPath(l,"democraticon")},
+    {date:tr("May – September","Květen až září"),title:tr("From websites to video","Od webů k videu"),
+      detail:tr("Hugo experimented with product websites and worked on six short concept videos across three property briefs. The illustrations explored how spaces might change.",
+        "Hugo zkoušel možnosti produktových webů a pro tři realitní zakázky připravil šest krátkých videí. Ilustrace ukazovaly možné proměny míst."),
+      label:tr("Read the video brief","O tvorbě videí"),href:projectPath(l,"real-estate-video")},
+    {date:tr("September","Září"), title:tr("An experiment in automated radio","Pokus s automatizovaným rádiem"),
+      detail:tr("Hugo prototyped a station that combined generated audio with an automated presenter. Broadcasting is paused.",
+        "Hugo vytvořil prototyp rádia spojující generovaný zvuk s automatickým moderováním. Vysílání je pozastavené."),
+      label:tr("See the prototype record","Více o prototypu"),href:projectPath(l,"ai-radio")},
+    {date:tr("10–11 October","10.–11. října"),title:tr("ClearMessage at EVOHACKS","ClearMessage na EVOHACKS"),
+      detail:tr("Hugo’s individual prototype earned second place at the AI for Automation hackathon. The evaluation records both successful detections and missed messages.",
+        "Hugův samostatný prototyp obsadil druhé místo v hackathonu AI for Automation. Vyhodnocení zachycuje nalezené i přehlédnuté zprávy."),
+      label:tr("Review the evaluation","Prohlédnout vyhodnocení"),href:projectPath(l,"clearmessage")},
+    {date:tr("16 October","16. října"), title:tr("First in the Energy Olympiad online round","První v online kole Energetické olympiády"),
+      detail:tr("Our 22 points in 59 minutes and 8 seconds put us at the top of the national list and qualified us for the final at CTU.",
+        "Se ziskem 22 bodů za 59 minut a 8 sekund jsme vyhráli celostátní školní kolo a postoupili do finále na ČVUT."),
+      label:tr("Check the two rounds","Porovnat obě kola"),href:pagePath(l,"olympiad")+"#standings"},
+    {date:tr("23–24 October","23.–24. října"),title:tr("Migration models in Děčín","Modely migrace v Děčíně"),
+      detail:tr("Hugo published the regional migration atlas and a retrospective forecast during the FJFI CTU ML/AI hackathon. The work is listed here by its public author credit.",
+        "Při hackathonu ML/AI na FJFI ČVUT Hugo zveřejnil regionální atlas migrace a zpětnou předpověď. Uvádíme jeho doložený podíl na veřejné verzi."),
+      label:tr("Compare forecast errors","Porovnat chyby předpovědí"),href:projectPath(l,"tt-decin")+"#explore"},
+    {date:tr("27 Oct – 7 Nov","27. října – 7. listopadu"),title:tr("A public energy atlas","Veřejný energetický atlas"),
+      detail:tr("Hugo’s EnergoMapa grew from a first catalogue to a browser atlas with 22 verified indicators. The atlas was developed between the two rounds.",
+        "Hugova EnergoMapa vyrostla z prvního katalogu do webového atlasu s 22 ověřenými ukazateli. Vznikla mezi soutěžními koly."),
+      label:tr("Compare versions","Porovnat verze"),href:projectPath(l,"energomapa")+"#versions"},
+    {date:tr("12–13 November","12.–13. listopadu"),title:tr("An island powered by wind and sun","Ostrov na vítr a slunce"),
+      detail:tr("We built a separate model and decision calculator at the Energy Olympiad final in Prague. We placed 19th among 26 finalists.",
+        "Ve finále Energetické olympiády v Praze jsme sestavili samostatný model a rozhodovací kalkulačku. Skončili jsme na 19. místě z 26 finalistů."),
+      label:tr("Read about the model","O modelu ostrova"),href:pagePath(l,"olympiad")+"#island"},
+    {date:tr("November","Listopad"),title:tr("A week in a simulated food bank","Týden v modelové potravinové bance"),
+      detail:tr("Hugo submitted NoKitchen to EvoHacks 2. The public simulation asks what happens when the contents of a donation change after meals have been promised.",
+        "Hugo přihlásil NoKitchen do EvoHacks 2. Veřejná simulace zkoumá, co se stane, když se složení daru změní až po příslibu jídla."),
+      label:tr("Try different donations","Porovnat dary"),href:projectPath(l,"nokitchen")+"#explore"},
+    {date:tr("December","Prosinec"), title:tr("Operation: Silent Night","Operation: Silent Night"),
+      detail:tr("Our Christmas story followed a fictional flight across a 3D globe. A replay lets readers return to the route after the scheduled event.",
+        "Vánoční příběh týmu sledoval fiktivní let na 3D glóbu. Po skončení události se k trase dá vrátit pomocí přehrávání."),
+      label:tr("How the flight works","Jak let funguje"),href:projectPath(l,"silent-night")},
+  ];
+}
+
+export const coverage = [
+  {date:"2026-11",source:"SHAKE",title:tr("An island at the Energy Olympiad","Model ostrova ve finále Energetické olympiády"),
+    text:tr("Hugo’s first-person account for the school magazine.","Hugova reportáž z finále pro školní časopis."), href:sources.island},
+  {date:"2026-10",source:"SHAKE",title:tr("Learning with AI","Učení s umělou inteligencí"),
+    text:tr("The October school magazine features Hugo’s article on tutoring and independent practice.","V říjnovém čísle školního časopisu vyšel Hugův článek o doučování a samostatném procvičování."),
+    href:"https://sites.google.com/acga.cz/shake-magazine-october-2026/home"},
+  ...[...media].sort((a,b)=>b.date.localeCompare(a.date)),
+];

@@ -3,6 +3,7 @@
 // (server access policies are managed separately). Elements opt in via data-track / data-track-meta.
 
 export type TrackEventName =
+  | "academic_download"
   | "partner_cta_click"
   | "press_kit_download"
   | "project_detail_view"
@@ -31,6 +32,7 @@ declare global {
 
 export const SUPABASE_URL = "https://vdvvcdikpquajfzxprnr.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_Y04q7Q2HKkzbNruooHbX5g_h7jyoml2";
+export const production = import.meta.env.PROD && ["tymtrampolin.cz", "www.tymtrampolin.cz"].includes(location.hostname);
 const EVENTS_ENDPOINT = `${SUPABASE_URL}/rest/v1/tt_events`;
 
 export function track(
@@ -46,10 +48,7 @@ export function track(
   window.__ttEvents = window.__ttEvents || [];
   window.__ttEvents.push(event);
   if (window.__ttEvents.length > 100) window.__ttEvents.shift();
-  if (
-    import.meta.env.DEV ||
-    ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  ) {
+  if (!production) {
     console.debug("[track]", name, meta ?? {});
     return; // don't pollute production data from local dev
   }

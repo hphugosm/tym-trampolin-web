@@ -1,129 +1,117 @@
 ---
-import { choose, contact, pageCopy, ui } from "../../data/site";
-import type { Locale } from "../../i18n/routes";
-import PageHeading from "./PageHeading.astro";
-import CopyEmail from "./CopyEmail.astro";
-interface Props {
-  locale: Locale;
-}
-const { locale } = Astro.props;
-const opportunities = [
-  {
-    id: "clients",
-    title: choose(locale, "For clients", "Pro klienty"),
-    text: choose(
-      locale,
-      "We can discuss presentation websites, AI video, and small interactive prototypes. Tell us your goal and we will agree on the scope, output, and what is realistic for a student team.",
-      "Můžeme probrat prezentační weby, AI video a menší interaktivní prototypy. Napište svůj cíl; domluvíme rozsah, výstup a to, co je pro studentský tým reálné.",
-    ),
-    action: choose(locale, "Discuss a project", "Probrat projekt"),
-  },
-  {
-    id: "universities",
-    title: choose(
-      locale,
-      "For universities and mentors",
-      "Pro vysoké školy a mentory",
-    ),
-    text: choose(
-      locale,
-      "We welcome internships, research guidance, technical feedback, and opportunities to contribute to real projects. Our portfolio includes public code, experiments, and competition work you can inspect.",
-      "Zajímají nás stáže, výzkumné vedení, technická zpětná vazba a příležitosti přispět ke skutečným projektům. V portfoliu najdete veřejný kód, experimenty a soutěžní práci, které si můžete prohlédnout.",
-    ),
-    action: choose(locale, "Offer an opportunity", "Nabídnout příležitost"),
-  },
-  {
-    id: "support",
-    title: choose(
-      locale,
-      "For foundations and supporters",
-      "Pro nadace a podporovatele",
-    ),
-    text: choose(
-      locale,
-      "Funding, equipment, access to tools, and mentoring can help us continue learning and testing ideas. We would like to discuss support tied to a concrete project and its outputs.",
-      "Finance, technika, přístup k nástrojům a mentoring nám mohou pomoci dál se učit a zkoušet nápady. Rádi probereme podporu spojenou s konkrétním projektem a jeho výstupy.",
-    ),
-    action: choose(locale, "Support an experiment", "Podpořit experiment"),
-  },
-  {
-    id: "join",
-    title: choose(locale, "For new members", "Pro nové členy"),
-    text: choose(
-      locale,
-      "Interested in joining? Tell us what you enjoy making and what you would like to learn. There is room for both technical and creative interests.",
-      "Chceš se přidat? Napiš, co rád tvoříš a co by ses chtěl naučit. Prostor mají technické i kreativní zájmy.",
-    ),
-    action: ui[locale].join,
-  },
+import { contact } from "../../data/site";
+import { pagePath, type Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const choices = [
+  {id:"brief", title:cs?"Mám zadání":"I have a brief",
+   detail:cs?"Probereme web, vizualizaci dat, video nebo jednoduchý prototyp. Domluvíme se na rozsahu, který zvládneme vedle studia." : "We can discuss a website, data visualisation, video or small prototype. Together we can set a scope that fits around school.",
+   fields:cs?["Rád bych s vámi probral tento projekt","Komu má pomoci","Podklady a odkazy","Termín a rozpočet"]:["The project I’d like to discuss","Who it should help","Materials and links","Timing and budget"]},
+  {id:"mentor", title:cs?"Nabízím konzultaci nebo stáž":"I can offer mentoring or an internship",
+   detail:cs?"Hodí se nám odborná zpětná vazba na metodiku, kód i způsob ověřování výsledků." : "We welcome a review of a method, a codebase or the way we evaluate a result.",
+   fields:cs?["Moje odborné zaměření","Projekt nebo otázka, kterou můžeme probrat","Navrhovaný formát a termín"]:["My area of expertise","Project or question we could work on","Format and timing"]},
+  {id:"join", title:cs?"Chci se přidat":"I’d like to join",
+   detail:cs?"Napiš nám, co tě zajímá. Může to být kód, design, výzkum, psaní nebo něco, co jsme ještě nezkoušeli." : "Tell us what you enjoy. It could be coding, design, research, writing or something we have yet to try.",
+   fields:cs?["Co mě baví","Na čem bych chtěl nebo chtěla pracovat","Kdy mám čas"]:["What I enjoy","What I’d like to work on","When I’m available"]},
+  {id:"support", title:cs?"Chci podpořit projekt":"I can support a project",
+   detail:cs?"Rádi probereme přístup k nástrojům, vybavení nebo podporu konkrétního pokusu a jeho výstupů." : "We can discuss equipment, access to tools or funding tied to a specific experiment and its outputs.",
+   fields:cs?["Projekt, který mě zajímá","Nabízená podpora","Co bychom si měli předem ujasnit"]:["The project I’m interested in","Support I could provide","What we should agree on first"]},
 ];
+const success=cs?"Zkopírováno.":"Copied.";
+const hint=cs?"Text je označený. Použijte příkaz Kopírovat.":"The text is selected. Use your device’s Copy command.";
 ---
-
-<PageHeading
-  heading={pageCopy[locale].collaborate.heading}
-  description={choose(
-    locale,
-    "We are looking for projects that help us grow and let us contribute. That can mean a website or video brief, an internship, research mentoring, or support for an experiment.",
-    "Hledáme projekty, na kterých se můžeme rozvíjet a zároveň přispět vlastní prací. Může jít o zadání webu nebo videa, stáž, výzkumný mentoring či podporu experimentu.",
-  )}
-/>
-<section class="max-w-[80rem] mx-auto px-5 md:px-10 pb-16">
-  <div class="grid md:grid-cols-2 gap-6">
-    {opportunities.map((item) => (
-      <article
-        id={item.id}
-        class="border border-[var(--color-line)] bg-[var(--color-ink-2)] p-7 md:p-10 flex flex-col items-start"
-      >
-        <h2 class="display-sm text-white mb-5">{item.title}</h2>
-        <p class="text-[var(--color-text-secondary)] leading-relaxed mb-8">
-          {item.text}
-        </p>
-        <a
-          href={`mailto:${contact.email}?subject=${encodeURIComponent(`${item.action} · Team Trampolin`)}`}
-          class="link-button mt-auto"
-          data-track="sponsor_email_click"
-          data-track-meta={JSON.stringify({ interest: item.id, locale })}
-        >
-          {item.action} ↗
-        </a>
-      </article>
-    ))}
-  </div>
-</section>
-<section class="rule-strong px-5 md:px-10 py-16">
-  <div class="max-w-[80rem] mx-auto">
-    <p class="eyebrow mb-4">
-      Hugo Kubíček · {choose(locale, "Team lead", "Vedoucí týmu")}
-    </p>
-    <a
-      href={`mailto:${contact.email}`}
-      class="text-2xl md:text-4xl text-white hover:text-[var(--color-brand)] underline underline-offset-8 break-all"
-    >
-      {contact.email}
-    </a>
-    <div class="mt-5"><CopyEmail locale={locale} /></div>
-    <div class="flex flex-wrap gap-6 mt-8">
-      <a href="tel:+420731544015" class="link-button">
-        {contact.phone}
-      </a>
-      <a
-        href={contact.instagram}
-        class="link-button"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Instagram ↗
-      </a>
+<div class="wrap" data-contact data-success={success} data-hint={hint}>
+  <header class="page-intro split">
+    <div>
+      <p class="eyebrow">{cs?"Kontakt a spolupráce":"Contact and collaboration"}</p>
+      <h1>{cs?"Napište":"Get in"} <em class="accent">{cs?"nám":"touch"}</em></h1>
+      <a class="address" href={`mailto:${contact.email}`} data-track="partner_cta_click" id="team-email">{contact.email} <Arrow size={32}/></a>
+      <div class="copy-row">
+        <button type="button" class="text-link" data-copy="team-email" hidden>{cs?"Zkopírovat e-mail":"Copy email address"}</button>
+        <span class="note" role="status"></span>
+      </div>
     </div>
-  </div>
-</section>
-<section class="rule px-5 md:px-10 py-16">
-  <div class="max-w-[80rem] mx-auto">
-    <h2 class="display-sm text-white mb-5">{choose(locale, "Team profile & media materials", "Profil týmu a podklady pro média")}</h2>
-    <p class="text-[var(--color-text-secondary)] max-w-2xl mb-7">{choose(locale, "A one-page introduction for universities, foundations, and potential collaborators. Updated October 2026. The media kit includes both languages, our existing logos, and archive photographs.", "Jednostránkové představení pro vysoké školy, nadace a zájemce o spolupráci. Aktualizováno v říjnu 2026. Mediální balíček obsahuje obě jazykové verze, stávající loga a archivní fotografie.")}</p>
-    <div class="flex flex-wrap gap-4">
-      <a class="btn-primary" href={`/press/team-profile-${locale}.pdf`} download data-track="press_kit_download" data-track-meta={JSON.stringify({format:"pdf",locale})}>{choose(locale, "Team profile (PDF)", "Profil týmu (PDF)")} ↓</a>
-      <a class="btn-outline" href="/press/press-kit.zip" download data-track="press_kit_download" data-track-meta={JSON.stringify({format:"zip",locale})}>{choose(locale, "Media kit (ZIP)", "Mediální balíček (ZIP)")} ↓</a>
-    </div>
-  </div>
-</section>
+    <aside>
+      <p class="lede">{cs?"Stačí krátce popsat nápad a říct, pro koho má smysl. Odpoví vám někdo z týmu." : "Tell us about your idea and who it could help. A member of the team will reply."}</p>
+      <a class="text-link" href={pagePath(l,"academics")}>{cs?"Pro univerzity a nadace":"For universities and foundations"} <Arrow size={17}/></a>
+    </aside>
+  </header>
+  <section aria-labelledby="collab-choice-title">
+    <div class="section-top"><h2 id="collab-choice-title">{cs?"S čím se ozýváte?":"How could we work together?"}</h2></div>
+    <p class="note">{cs?"Šablonu můžete upravit v e-mailové aplikaci. Nic se neodešle automaticky." : "You can edit each draft in your email app. Sending the message is up to you."}</p>
+    {choices.map((option,i)=>{
+      const draft=[cs?"Dobrý den,":"Hello Tým Trampolín,", "",...option.fields.map(field=>field+" …"),"",cs?"Děkuji a zdravím":"Best wishes","…"].join("\n");
+      const textId="collab-message-text-"+option.id;
+      const href="mailto:"+contact.email+"?subject="+encodeURIComponent(option.title)+"&body="+encodeURIComponent(draft.replaceAll("\n","\r\n"));
+      return <section class="choice split" id={"collab-"+option.id}>
+        <div>
+          <p class="mono">0{i+1} &nbsp; / &nbsp; 04</p>
+          <h3>{option.title}</h3>
+        </div>
+        <div>
+          <p class="lede">{option.detail}</p>
+          <details id={"collab-message-"+option.id}>
+            <summary>{cs?"Zobrazit vzor zprávy":"Preview the message"}</summary>
+            <p id={textId}>{draft}</p>
+          </details>
+          <div class="actions">
+            <a class="button" href={href} data-track="partner_cta_click" data-track-meta={JSON.stringify({intent:option.id})} aria-label={`${cs?"Připravit e-mail":"Prepare an email"} · ${option.title}`}>{cs?"Připravit e-mail":"Prepare an email"} <Arrow size={16}/></a>
+            <button type="button" class="text-link" data-copy={textId} hidden aria-label={`${cs?"Kopírovat zprávu":"Copy message"} · ${option.title}`}>{cs?"Kopírovat zprávu":"Copy message"}</button>
+            <span class="note" role="status"></span>
+          </div>
+        </div>
+      </section>;
+    })}
+  </section>
+</div>
+<script>
+  const contact=document.querySelector<HTMLElement>("[data-contact]");
+  if(contact) {
+    for(const button of contact.querySelectorAll<HTMLButtonElement>("[data-copy]")){
+      const target = document.getElementById(button.dataset.copy!);
+      const note = button.parentElement?.querySelector<HTMLElement>("[role=status]");
+      if(!target||!note) continue;
+      button.hidden=false;
+      button.addEventListener("click", async()=>{
+        note.textContent="";
+        try{
+          await navigator.clipboard.writeText(target.textContent?.trim()||"");
+          note.textContent=contact.dataset.success!;
+        } catch {
+          const disclosure=target.closest("details");
+          if(disclosure) disclosure.open=true;
+          const range=document.createRange();
+          range.selectNodeContents(target);
+          window.getSelection()?.removeAllRanges();
+          window.getSelection()?.addRange(range);
+          note.textContent=contact.dataset.hint!;
+        }
+      });
+    }
+  }
+</script>
+<style>
+header.split {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}
+.address {display:inline-flex;align-items:center;gap:.45em;font:550 clamp(1.48rem,3.8vw,4.35rem)/1.2 var(--display);letter-spacing:-.065em}
+.address:hover {color:var(--blue)}
+.copy-row {display:flex;align-items:center;gap:.3rem 1rem;flex-wrap:wrap;margin-top:.7rem}
+aside {padding:clamp(1.6rem,3.6vw,4rem);background:var(--wash);max-width:38rem}
+aside .text-link {margin-top:1.55rem}
+.section-top + .note {margin-bottom:2rem;font-size:1rem}
+.choice {padding:clamp(2rem,4vw,4.5rem) 0;border-top:1px solid var(--line);gap:clamp(1.2rem,6vw,6.6rem)}
+.choice .mono {color:var(--blue)}
+.choice h3 {margin-top:.45em;font-size:clamp(1.8rem,3.1vw,3.45rem);line-height:1.09;max-width:13em}
+.choice .lede {max-width:31em;font-size:clamp(1.08rem,1.4vw,1.48rem)}
+.choice .actions {margin-top:1.15rem}
+details {margin-top:1rem}
+details p {white-space:pre-wrap;background:#e8e8e3;padding:1.4rem;max-width:39em;margin-block:.6rem 1.5rem}
+summary {color:var(--blue);font-size:.98rem;font-weight:550;padding:.64rem 0;width:fit-content}
+@media (max-width:48rem){
+ header.split,.choice {grid-template-columns:minmax(0,1fr)}
+ .address {font-size:clamp(1.22rem,7.3vw,2.95rem)}
+ .address :global(.arrow){width:1.5rem}
+ .choice .actions {gap:.6rem 1rem}
+}
+</style>

@@ -1,0 +1,54 @@
+---
+import { results } from "../../data/evidence";
+import { pagePath, projectPath, type Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+interface Props { locale: Locale; compact?: boolean }
+const { locale: l, compact } = Astro.props;
+const cs = l === "cs";
+const ordered = compact ? [results[1],results[0],results[3],results[2]] : results;
+---
+<ol class="results-list">
+  {ordered.map(item => (
+    <li>
+      <span class="rank">{item.value[l]}{cs && <span class="sr-only"> místo</span>}</span>
+      <div>
+        <a class="event" href={item.id === "evo" ? projectPath(l, "clearmessage") : ["online","final"].includes(item.id) ? pagePath(l,"olympiad") : projectPath(l,"democraticon")}>{item.event[l]}</a>
+        <p>{item.round[l]}</p>
+      </div>
+      <div class="scope">
+        <p>{item.scope[l]}</p>
+        <span>{item.kind[l]}</span>
+      </div>
+      <time datetime={item.date} class="mono">{new Intl.DateTimeFormat(cs?"cs-CZ":"en-GB",{month:"short",day:item.date.length===10?"numeric":undefined,year:"numeric",timeZone:"UTC"}).format(new Date(item.date))}</time>
+      <a class="text-link" href={item.href}>
+        <span>{item.proof[l]}</span><Arrow size={17} />
+      </a>
+    </li>
+  ))}
+</ol>
+<style>
+.results-list {list-style:none;padding:0}
+li {display:grid;grid-template-columns: minmax(4rem,.6fr) minmax(0,2fr) minmax(0,1.3fr) minmax(0,.84fr) minmax(0,1.25fr); gap:1.55rem;align-items:center;padding:1.7rem 0;border-top:1px solid var(--line)}
+li:last-child {border-bottom:1px solid var(--line)}
+.rank {font:italic 460 clamp(2.6rem,4vw,4.75rem)/.95 var(--serif);letter-spacing:-.06em; color:var(--blue)}
+.event {font:580 clamp(1.22rem,1.9vw,2.1rem)/1.1 var(--display);letter-spacing:-.055em;overflow-wrap:anywhere}
+.event:hover {color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+.event + p,.scope span,time {color:var(--muted)}
+.event + p, .scope span {font-size:.92rem;margin-top:.25rem}
+.scope p {font-weight:550}
+.text-link {justify-self:end;text-align:right;font-size:.86rem}
+@media(max-width:62rem){
+  li {grid-template-columns:4rem minmax(0,1fr) 1fr;gap:.45rem 1rem}
+  .rank {grid-row:span 2}
+  time {grid-column:2;grid-row:2}
+  .text-link {justify-self:start;min-height:38px;text-align:left}
+}
+@media(max-width:38rem) {
+  li {grid-template-columns:3.85rem minmax(0,1fr);align-items:start;gap:.4rem .8rem;padding:1.35rem 0}
+  .rank{grid-row:span 4}
+  .event {font-size:clamp(1.3rem,5.6vw,1.65rem)}
+  .scope {grid-column:2;display:flex;flex-wrap:wrap;gap:0 .6rem;align-items:baseline}
+  .scope p,.scope span {font-size:.84rem;margin:0}
+  .text-link {width:fit-content}
+}
+</style>

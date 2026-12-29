@@ -1,3 +1,4 @@
+import memberBases from "./members.json";
 import paths from "./paths.json";
 export type Locale = "en" | "cs";
 export const pagePaths = paths;
@@ -7,6 +8,7 @@ export const localeForPath = (path: string): Locale =>
   path.startsWith("/cs/") || path.startsWith("/admin/") ? "cs" : "en";
 export const pagePath = (locale: Locale, page: PageKey) =>
   pagePaths[page][locale];
+export const memberPath = (locale: Locale, id: string) => memberBases[locale] + id + "/";
 export const projectPath = (locale: Locale, id: string) =>
   `${pagePaths.projects[locale]}${id}/`;
 export const blogPath = (locale: Locale, slug: string) =>
@@ -14,6 +16,7 @@ export const blogPath = (locale: Locale, slug: string) =>
 
 export function routeForPath(path: string): {
   page: PageKey;
+  memberId?: string;
   projectId?: string;
   articleId?: string;
 } {
@@ -24,6 +27,10 @@ export function routeForPath(path: string): {
       return { page };
   }
   for (const locale of locales) {
+    if (normalized.startsWith(memberBases[locale])) {
+      const memberId = normalized.slice(memberBases[locale].length, -1);
+      if (memberId && !memberId.includes("/")) return { page: "about", memberId };
+    }
     if (normalized.startsWith(pagePaths.blog[locale])) {
       const articleId = normalized.slice(pagePaths.blog[locale].length).replace(/\/$/, "");
       if (articleId && !articleId.includes("/")) return { page: "blog", articleId };
@@ -41,6 +48,7 @@ export function routeForPath(path: string): {
 
 export function alternatePath(path: string, locale: Locale) {
   const route = routeForPath(path);
+  if (route.memberId) return memberPath(locale, route.memberId);
   if (route.articleId) return blogPath(locale, route.articleId);
   return route.projectId
     ? projectPath(locale, route.projectId)

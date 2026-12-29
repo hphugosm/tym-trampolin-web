@@ -9,7 +9,7 @@ export const contact = {
   twitch: "https://www.twitch.tv/tym_trampolin",
 };
 export const brand: Localized<string> = {
-  en: "Team Trampolin",
+  en: "Tým Trampolín",
   cs: "Tým Trampolín",
 };
 
@@ -122,7 +122,7 @@ export const pageCopy = {
       title: "Student Technology Team",
       heading: "AI tools, browser games, and creative experiments.",
       description:
-        "Explore Team Trampolin’s work in AI, cybersecurity, web development, education, and video. Student projects, competition results, and collaboration opportunities.",
+        "Four students in Prague exploring data, AI and creative technology. Try our projects, meet the team and check our national competition results.",
     },
     projects: {
       title: "Projects",
@@ -134,7 +134,7 @@ export const pageCopy = {
       title: "About",
       heading: "The people behind the projects",
       description:
-        "Hugo, Dan, and Vojta. A student technology team from Prague, open to new members.",
+        "Meet Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt and Honza Smrz. See the work each member contributed.",
     },
     journey: {
       title: "Our Journey",
@@ -177,6 +177,16 @@ export const pageCopy = {
       description:
         "Keyboard navigation, reduced motion, and known accessibility limitations.",
     },
+    academics: {
+      title: "Academic profile",
+      heading: "For institutions",
+      description: "A guide for universities, scholarship panels and mentors. Explore individual contributions, selected projects, verifiable results and printable materials.",
+    },
+    olympiad: {
+      title: "Energy Olympiad 2026",
+      heading: "Energy Olympiad",
+      description: "First in the national online round with 22 points in 59 minutes 8 seconds, then 19th in the final at CTU in Prague. Both official 2026 score sheets.",
+    },
     missing: {
       title: "Page Not Found",
       heading: "Page not found",
@@ -194,7 +204,7 @@ export const pageCopy = {
       title: "Studentský technologický tým",
       heading: "AI nástroje, hry v prohlížeči a kreativní experimenty.",
       description:
-        "Poznejte práci Týmu Trampolín v AI, kyberbezpečnosti, vývoji webů, vzdělávání a videu. Studentské projekty, soutěžní výsledky a možnosti spolupráce.",
+        "Čtyři studenti z Prahy zkoumají data, umělou inteligenci a kreativní technologie. Vyzkoušejte si projekty a ověřte si výsledky soutěží.",
     },
     projects: {
       title: "Projekty",
@@ -206,7 +216,7 @@ export const pageCopy = {
       title: "O nás",
       heading: "Lidé za projekty",
       description:
-        "Hugo, Dan a Vojta. Studentský technologický tým z Prahy, otevřený novým členům.",
+        "Hugo Kubíček, Daniel Voženílek, Vojtěch Čakrt a Honza Smrz. Poznejte členy a jejich podíl na práci týmu.",
     },
     journey: {
       title: "Naše cesta",
@@ -248,6 +258,16 @@ export const pageCopy = {
       heading: "Přístupnost",
       description:
         "Ovládání klávesnicí, omezení pohybu a známé limity přístupnosti.",
+    },
+    academics: {
+      title: "Akademický profil",
+      heading: "Pro instituce",
+      description: "Podklady pro univerzity, stipendijní komise a mentory. Podíl jednotlivých členů, vybrané projekty, doklady výsledků a materiály k tisku.",
+    },
+    olympiad: {
+      title: "Energetická olympiáda 2026",
+      heading: "Energetická olympiáda",
+      description: "První místo v celostátním online kole s 22 body za 59 minut a 8 sekund. Ve finále na FEL ČVUT jsme skončili devatenáctí. Obě výsledkové listiny najdete zde.",
     },
     missing: {
       title: "Stránka nenalezena",
@@ -594,31 +614,31 @@ export const projects: Project[] = [
     text: {
       en: {
         title: "AI radio",
-        category: "AI music · Research in progress",
+        category: "AI music · Prototype",
         summary:
-          "A music radio MVP for energetic work sessions without repeating the same tracks. Broadcasting is paused while a more sustainable version is being developed.",
+          "A prototype radio station that paired generated audio with automated hosting. Broadcasting is paused.",
         status: "MVP · Broadcasting paused",
         why: "Music with enough energy for focused work, without a playlist becoming familiar through repetition.",
         made: [
           "The September 2026 MVP explored autonomous music generation and broadcasting.",
-          "The next version focuses on a more sustainable way to run the system. We are benchmarking models and intend to publish a paper on the project.",
+          "The archive does not include published benchmark results.",
         ],
-        next: "Develop the next version, document model benchmarks, and prepare the planned paper.",
-        note: "Broadcasting is currently paused. The next version and paper are work in progress.",
+        next: "Compare operating costs and playback quality.",
+        note: "Broadcasting is currently paused.",
       },
       cs: {
         title: "AI rádio",
-        category: "AI hudba · Probíhající výzkum",
+        category: "AI hudba · Prototyp",
         summary:
-          "MVP hudebního rádia pro energickou práci bez opakování stejných skladeb. Vysílání je pozastavené během vývoje udržitelnější verze.",
+          "Prototyp rádia spojil generovaný zvuk s automatickým moderováním. Vysílání je pozastavené.",
         status: "MVP · Vysílání pozastaveno",
         why: "Hudba s dostatkem energie pro soustředěnou práci, která se opakováním neohraje.",
         made: [
           "MVP ze září 2026 zkoušelo autonomní generování hudby a vysílání.",
-          "Další verze se zaměřuje na udržitelnější provoz systému. Benchmarkujeme modely a plánujeme publikovat práci na toto téma.",
+          "V archivu nejsou zveřejněné výsledky srovnání modelů.",
         ],
-        next: "Vyvíjet další verzi, dokumentovat benchmarky modelů a připravit plánovanou publikaci.",
-        note: "Vysílání je nyní pozastavené. Nová verze i publikace jsou rozpracované.",
+        next: "Porovnat provozní náklady a kvalitu zvuku.",
+        note: "Vysílání je nyní pozastavené.",
       },
     },
     links: [],
@@ -626,82 +646,6 @@ export const projects: Project[] = [
 ];
 export const projectById = (id: string) =>
   projects.find((project) => project.id === id);
-
-export const team = [
-  {
-    name: "Hugo Kubíček",
-    photo: "media/team-coding.webp",
-    role: { en: "Team lead", cs: "Vedoucí týmu" },
-    bio: {
-      en: "Builds the technology and creative projects in this portfolio. Competed in DemocraTICon with Dan and Vojta.",
-      cs: "Tvoří technologické a kreativní projekty v tomto portfoliu. S Danem a Vojtou se zapojil do DemocraTIConu.",
-    },
-  },
-  {
-    name: "Daniel Voženílek",
-    photo: "media/team-consultation.webp",
-    role: { en: "Team member", cs: "Člen týmu" },
-    bio: {
-      en: "Worked on DemocraTICon with Hugo and Vojta and represented the team at the national final.",
-      cs: "S Hugem a Vojtou pracoval na DemocraTIConu a reprezentoval tým v celostátním finále.",
-    },
-  },
-  {
-    name: "Vojtěch Čakrt",
-    photo: "media/finale-stage-1.webp",
-    role: { en: "Team member", cs: "Člen týmu" },
-    bio: {
-      en: "Worked on the team’s DemocraTICon entry with Hugo and Dan.",
-      cs: "S Hugem a Danem pracoval na týmové účasti v DemocraTIConu.",
-    },
-  },
-];
-
-export const timeline = [
-  {
-    date: { en: "January 2026", cs: "Leden 2026" },
-    title: { en: "Team Trampolin begins", cs: "Vznik Týmu Trampolín" },
-    text: {
-      en: "Three students form a team for DemocraTICon, win the first round in Prague, and advance to the national final.",
-      cs: "Tři studenti sestavují tým pro DemocraTICon, vyhrávají první kolo v Praze a postupují do celostátního finále.",
-    },
-  },
-  {
-    date: { en: "April 9–10, 2026", cs: "9.–10. dubna 2026" },
-    title: { en: "3rd place in Olomouc", cs: "3. místo v Olomouci" },
-    text: {
-      en: "Hugo and Dan represent the team at the DemocraTICon national final and bring home third place.",
-      cs: "Hugo a Dan reprezentují tým v celostátním finále DemocraTIConu a přivážejí třetí místo.",
-    },
-  },
-  {
-    date: { en: "May–September 2026", cs: "Květen–září 2026" },
-    title: {
-      en: "Client work and creative projects",
-      cs: "Klientská tvorba a vlastní projekty",
-    },
-    text: {
-      en: "Three projects for a RE/MAX agent produce six videos. Hugo also develops DOOM Bounce and website studies.",
-      cs: "Tři projekty pro makléřku RE/MAX přinášejí šest videí. Hugo zároveň tvoří DOOM Bounce a ukázkové weby.",
-    },
-  },
-  {
-    date: { en: "September 2026", cs: "Září 2026" },
-    title: { en: "The AI radio MVP", cs: "MVP AI rádia" },
-    text: {
-      en: "An experiment in generated music for work, without repeating the same tracks.",
-      cs: "Experiment s generovanou hudbou k práci bez opakování stejných skladeb.",
-    },
-  },
-  {
-    date: { en: "October 10–11, 2026", cs: "10.–11. října 2026" },
-    title: { en: "2nd place at EVOHACKS", cs: "2. místo na EVOHACKS" },
-    text: {
-      en: "Hugo’s ClearMessage prototype wins second place in an online student hackathon focused on AI for Automation.",
-      cs: "Hugův prototyp ClearMessage získává druhé místo na online studentském hackathonu s tématem AI for Automation.",
-    },
-  },
-];
 
 export const media = [
   {
