@@ -1,5 +1,16 @@
 # Portfolio • design and engineering notes
 
+## Screenshots
+
+Three stages on 29 December 2026. Each column uses the same browser viewport as its neighbours. Open a screenshot for full size. The earlier homepage shows the existing production design. The Czech baseline was rendered from a local copy. The two proposals are local builds of [be448eb](https://github.com/hphugosm/tym-trampolin-web/commit/be448eb309c73fe335e9add3952fc1e0ade49161) and [5f34662](https://github.com/hphugosm/tym-trampolin-web/commit/5f3466262bc0d7ed0511554cccd595596550e501).
+
+| Existing design | First proposal | Revised portfolio |
+| --- | --- | --- |
+| ![English, 1440 × 960. Original headline and suspended rock](portfolio/before-en.webp) | ![English, 1440 × 960. Jumper on a wire mesh](portfolio/first-en.webp) | ![English, 1440 × 960. Island model with four numbered controls](portfolio/after-en.webp) |
+| ![Czech, 390 × 844. Rock above the headline](portfolio/before-cs.webp) | ![Czech, 390 × 844. Jumper and mesh controls below the introduction](portfolio/first-cs.webp) | ![Czech, 390 × 844. The interactive grid and its caption fit below the introduction](portfolio/after-cs.webp) |
+
+The island connects the first screen to a decision from the Energy Olympiad final. All four settings work without JavaScript. The earlier mesh is still interactive on the team page. The illustrations of the island and classroom robot were modelled for this portfolio. The pictures above show the site in a browser and are kept outside the production package.
+
 ## Direction
 
 The [team’s visual guidelines](../tym-trampolin-editorial/reference/brand/README.md) give the project its symbol, the blue ink (#173DA5) and the premise of experimentation. Keep the approved transparent symbol intact. Keep people, source dates and project versions visible.
