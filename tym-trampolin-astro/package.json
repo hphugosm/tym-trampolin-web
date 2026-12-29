@@ -29,5 +29,11 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "svelte-check": "^4.7.6"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }
