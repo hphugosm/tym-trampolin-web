@@ -12,6 +12,8 @@ from urllib.parse import urljoin, urlsplit, unquote
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from evidence_bundle import check as check_bundle
+
 REPO = Path(__file__).resolve().parents[1]
 APP = REPO / 'tym-trampolin-astro'
 parser = argparse.ArgumentParser(description=__doc__)
@@ -255,6 +257,7 @@ def check_compatibility():
 
 
 def check_media():
+    check_bundle(DIST / "media/portfolio")
     press = DIST / 'press'
     with ZipFile(press / 'press-kit.zip') as archive:
         assert archive.testzip() is None
@@ -311,7 +314,7 @@ def main():
           f'{redirects} redirects, {len(LOCAL_FILES)} linked local files, '
           f'{len(OUTBOUND)} external destinations inventoried (offline).')
     print('Verified languages, metadata, authorship, navigation, references, anchors, media, '
-          'application materials, CSV, sitemap and historical URLs.')
+          'application materials, CSV, reproducible analyses, sitemap and historical URLs.')
 
 
 if __name__ == '__main__':

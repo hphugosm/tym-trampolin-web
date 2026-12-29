@@ -1,0 +1,139 @@
+"""Recompute four comparisons from the five accompanying CSVs, offline.
+
+Python 3.9+. Run python3 recalculate.py or python3 recalculate.py --cs.
+Methods, provenance and limits are in README.md. Only standard modules are used.
+"""
+import csv
+from collections import Counter, defaultdict
+from pathlib import Path
+from statistics import mean, median
+import sys
+
+
+def rows(folder, name):
+    with (folder / (name + '.csv')).open(encoding='utf-8', newline='') as file:
+        return list(csv.DictReader(file))
+
+
+def solar(folder):
+    records = rows(folder, 'solar-population')
+    # The country is an aggregate, not a fifteenth region.
+    data = {r['code']: r for r in records if r['code'] != 'CZ'}
+    assert len(records) == 15 and len(data) == 14
+    ranks = {}
+    for group in ('known', 'all'):
+        rates = {}
+        for code, row in data.items():
+            kw = float(row['assigned_MW']) * 1000
+            rates[code] = kw / int(row[group + '_population_2025'])
+            assert abs(float(row[group + '_kW_per_person']) - rates[code]) < 1e-9
+        order = sorted(rates, key=rates.get, reverse=True)
+        for n, code in enumerate(order, 1):
+            assert n == int(data[code][group + '_rank'])
+        ranks[group] = [(data[c]['name'], rates[c]) for c in order]
+    return ranks
+
+
+def migration(folder):
+    by_place = defaultdict(dict)
+    for row in rows(folder, 'migration-errors'):
+        actual = int(row['actual'])
+        # Compare absolute errors on the same row, then average the differences.
+        base = abs(float(row['B2_net']) - actual)
+        selector = abs(float(row['selected_net']) - actual)
+        gap = selector - base
+        for column, value in [('B2_error', base), ('selected_error', selector), ('delta', gap)]:
+            assert abs(value - float(row[column])) < 1e-8
+        code, year = row['code'], int(row['year'])
+        assert year not in by_place[code]
+        by_place[code][year] = gap
+    assert len(by_place) == 354
+    assert all(set(entries) == set(range(2015, 2022)) for entries in by_place.values())
+    gaps = {code: mean(entries.values()) for code, entries in by_place.items()}
+    signs = Counter(0 if abs(v) < 1e-8 else 1 if v > 0 else -1 for v in gaps.values())
+    # All towns have seven years, so equal weights preserve the pooled mean.
+    total = sum(gaps.values())
+    without = {c: (total - g) / (len(gaps) - 1) for c, g in gaps.items()}
+    return mean(gaps.values()), median(gaps.values()), signs, without
+
+
+def island(folder):
+    cases = rows(folder, 'island-cases')
+    assert len(cases) == len({row['case_id'] for row in cases}) == 88
+    changes = {}
+    for row in cases:
+        before, after = (float(row[v + '_reserve_restore_min']) for v in ('F24', 'F24P'))
+        gap = round(after - before, 6)
+        assert gap == float(row['F24P_minus_F24_min'])
+        changes[row['case_id']] = gap
+    signs = Counter(0 if g == 0 else 1 if g > 0 else -1 for g in changes.values())
+    flags = [sum(r[key] == 'true' for r in cases) for key in ('passed_all_four', 'raw_passed_all_four')]
+    return signs, flags
+
+
+def kitchen(folder):
+    updates = rows(folder, 'kitchen-changes')
+    weekly = rows(folder, 'kitchen-portions')
+    assert len(weekly) == 64
+    def key(r):
+        return int(r['packs']), r['status'], r['strategy']
+
+    delta, removals = Counter(), defaultdict(list)
+    for row in updates:
+        change = int(row['after']) - int(row['before'])
+        delta[key(row), row['household']] += change
+        if row['kind'] == 'removed':
+            removals[key(row)].append((row['household'], row['day'], row['meal'], -change))
+    totals, baseline = Counter(), Counter()
+    seen = set()
+    for row in weekly:
+        pair = (key(row), row['household'])
+        assert pair not in seen
+        seen.add(pair)
+        before, after = int(row['before']), int(row['after'])
+        assert after - before == int(row['difference']) == delta[pair]
+        baseline[key(row)] += before
+        totals[key(row)] += after
+    assert set(delta) <= seen and len(totals) == 8 and set(baseline.values()) == {297}
+    return totals, removals
+
+
+def report(folder, cs):
+    def t(en, cz):
+        return cz if cs else en
+
+    def local(value):
+        return value.replace('.', ',') if cs else value
+
+    def show_counts(values):
+        return ' / '.join(str(values[s]) for s in (-1, 0, 1))
+
+    for group, order in solar(folder).items():
+        unit = t('kW per resident', 'kW na osobu')
+        label = t('Covered population', 'Obyvatelé území s údajem') if group == 'known' else t('Full population', 'Všichni obyvatelé')
+        name, value = order[0]
+        print(f'{label} → {name} · {local(format(value, ".3f"))} {unit}')
+
+    average, middle, signs, exclusions = migration(folder)
+    print(t('Municipal error · lower / same / higher', 'Chyba v obci · nižší / stejná / vyšší'), show_counts(signs))
+    print(t('Mean, median, mean without Bílina', 'Průměr, medián, průměr bez Bíliny'),
+          local(f'{average:+.6f} / {middle:.6f} / {exclusions["567451"]:+.6f}'))
+    print(t('Exclusions that reverse the sign', 'Kódy obcí, jejichž vynechání obrátí znaménko'),
+          ', '.join(c for c, value in exclusions.items() if value * average < 0))
+
+    outcomes, (final, raw) = island(folder)
+    print(t('Reserve restoration · faster / same / slower', 'Obnova rezervy · rychleji / stejně / pomaleji'), show_counts(outcomes))
+    print(t('Evaluated / raw passes', 'Úspěchy po vyhodnocení / původní příznak'), final, '/', raw)
+    totals, cancelled = kitchen(folder)
+    for packs in (8, 12):
+        keep = totals[packs, 'approved', 'keep']
+        plan = totals[packs, 'approved', 'coverage']
+        lost = cancelled[packs, 'approved', 'coverage']
+        print(packs, t('packs · keep / replan', 'balení · zachovat / přeplánovat'), keep, '/', plan,
+              t('· meals removed', '· odebraná jídla'), len(lost))
+
+
+if __name__ == '__main__':
+    if not __debug__ or sys.argv[1:] not in ([], ['--cs']):
+        sys.exit('python3 recalculate.py [--cs]')
+    report(Path(__file__).resolve().parent, '--cs' in sys.argv)

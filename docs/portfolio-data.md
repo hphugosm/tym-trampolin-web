@@ -32,6 +32,21 @@ The extractor reads inert JSON and emits only numeric inputs, flags and case ide
 
 The 25-year price sensitivity adjusts the cost of battery energy capacity only. The nominal EUR/MWh coefficient is converted to EUR/kWh. With an investment change D, annual fixed costs change by 0.02 D, an equal-cost replacement occurs in year 15 and the year-25 residual value is D/3. Discount each term at 5% and add D to obtain the change in present cost. The UI presents total costs in billions to three decimal places. Its pairwise comparison uses the unrounded amounts. For the source’s own caveats see its conventions and limits fields.
 
+## Reproducing the paired evaluations and teaching exercise
+
+The [reader guide](../tools/portfolio/reproduction.md) is in English and Czech. Use the same EnergoMapa and TT-Decin checkouts as above. Save the [NoKitchen 1.4.1 JSON](https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json) as an unmodified local file. After the island comparison and the two atlas exports, run from the repository root with Python 3.9 or newer.
+
+```sh
+python3 tools/export-evidence.py /path/to/energomapa-cr /path/to/TT-Decin /path/to/decision-results-1.4.1.json
+python3 tools/evidence_bundle.py
+```
+
+The second command builds `public/media/portfolio/reproduce.zip` in the Astro project. It contains five UTF-8 tables, a guide and a standalone standard-library program. Static site verification compares every bundled file to its current original and rechecks arithmetic against the view data. Regenerate the PDF materials after an update to source figures. The classroom worksheet and HTML share `src/data/solar-problem.ts`.
+
+- **Licensed solar** holds assigned power constant and changes only the denominator. The two per-person layers share one scale. Regional ranks exclude the country. No missing value is imputed. The new comparison is an analysis for this portfolio.
+- **Migration** uses published predictions, pairing annual model errors by municipality code and taking absolute errors of net migration. Count ties to within 10⁻⁸ people. Each municipality has seven equally weighted observations, so subtracting one municipal mean from 354 times the overall mean and dividing by 353 gives the leave-one-out mean. All 354 exclusions are evaluated. Removing Bílina alone reverses the sign. We keep it in the main estimate. Selection and fitting are held fixed. This is a sensitivity check on the reported metric, without retraining or a statistical significance claim.
+- **NoKitchen** uses all four stored receipt decisions. The recommendation depends on approval status, the two strategies' allocations stay fixed across those statuses. The per-meal table enumerates changes only. Sum the before-to-after differences by household and verify them against each household's weekly total. Different recipes can have identical portion counts.
+
 ## Authorship and illustration
 
 `src/data/evidence.ts` contains the public proof links and profile credits. `src/data/portfolio.ts` distinguishes authors from publishing accounts and release credits. Team statements are identified where public rankings do not give details. A score reflects only the scope of its source. No private repository, correspondence or private submission is needed to reproduce this build.

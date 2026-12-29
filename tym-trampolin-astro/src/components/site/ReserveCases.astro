@@ -1,5 +1,5 @@
 ---
-import type { Locale } from "../../i18n/routes";
+import { pagePath, type Locale } from "../../i18n/routes";
 import { changed } from "../../data/island-results.json";
 import { sources } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
@@ -53,6 +53,7 @@ const rows=[...changed].sort((a,b)=>a.delta-b.delta);
     <div class="prose">
       <p>{cs?"Ve všech čtyřech variantách původní záznam označuje 85 případů jako úspěšné. Hodnocení fyzické služby v kalkulačce uvádí 88 z 88. Rozdíl najdete u scénářů forecast-0-L, forecast-0-R a forecast-0-W. Z uložených dat nelze zjistit přesný důvod rozdílu.":"In all four designs, 85 cases carry a raw pass flag. The calculator’s assessment of the physical service counts 88 of 88. The records disagree on forecast-0-L, forecast-0-R and forecast-0-W. The stored data do not establish the precise reason."}</p>
       <p>{cs?"Porovnáváme vždy stejný identifikátor scénáře a časy zaokrouhlujeme na šest desetinných míst v minutách. Všechny scénáře byly známé předem. Z tohoto testu nelze odvodit pravděpodobnost úspěchu v nové situaci.":"We matched case IDs and rounded minutes to six decimal places before comparing. All cases were known in advance. These counts cannot give the probability of success under new conditions."}</p>
+      <p><a href={pagePath(Astro.props.locale,"academics")+"#reproduce"}>{cs?"Přepočítat časy v tabulce nebo Pythonu":"Recalculate the timings in a spreadsheet or Python"} <Arrow size={16}/></a></p>
       <a class="source" href={sources.calculatorCode}>{cs?"Zkontrolovat pole raw_passed a passed":"Check the raw_passed and passed fields"} <Arrow size={16}/></a>
     </div>
   </div>

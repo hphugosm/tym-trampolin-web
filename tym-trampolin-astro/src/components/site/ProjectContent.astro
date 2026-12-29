@@ -136,6 +136,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <p>{p.finding[l]}</p>
       <p>{p.limit[l]}</p>
       {migration && <p>{cs?"Od roku 2022 statistika obyvatel zahrnuje i některé držitele dočasné ochrany. Při srovnání let se tedy mění i definice sledované populace.":"The population definition changed in 2022 to include people with temporary protection under specified conditions. This complicates comparisons across years."}{" "}<a href={decinSource+"data/radar-provenance.md"}>{cs?"Poznámky k datům":"Data notes"}</a></p>}
+      {(atlas||migration||p.id==="nokitchen") && <p><a href={pagePath(l,"academics")+"#reproduce"}>{cs?"Ověřit výpočty v tabulce nebo Pythonu":"Repeat the calculations in a spreadsheet or Python"} <Arrow size={16}/></a></p>}
       <h3>{cs?"Další krok":"Next step"}</h3>
       <p>{p.next[l]}</p>
     </div>

@@ -1,0 +1,66 @@
+# Tým Trampolín • Four checks from five tables
+
+**29 December 2026** · [Český návod](#čtyři-kontroly-z-pěti-tabulek)
+
+Unzip the folder. Open the CSVs as UTF-8, with a comma separator and a decimal point. Keep municipality codes as text. You can follow the recipes below in a spreadsheet. To repeat all four checks from a terminal, use Python 3.9 or later in the unzipped folder.
+
+```sh
+python3 recalculate.py
+```
+
+The script reads local tables only. It needs no packages or network connection. The formulas check published outputs. They cannot establish who wrote the original software, reproduce the training process or tell us how a system performs in the field.
+
+### 01 • Solar capacity
+
+In `solar-population.csv` exclude the national total `CZ` before ranking regions. Multiply `assigned_MW` by 1,000. First divide it by `known_population_2025`, the population of areas with a matching capacity record. Sort from highest to lowest. Repeat using `all_population_2025`. The lead changes from South Bohemia (0.602 kW per resident) to Plzeň (0.533). The numerator is licensed solar capacity matched to areas on 1 October 2026. A missing record leaves capacity unknown.
+
+### 02 • Forecast evaluation
+
+Each line of `migration-errors.csv` pairs annual forecasts for one municipality. For each of `B2_net` and `selected_net` subtract `actual` and take the absolute value. Subtract the first error from the second. Group by `code` and average the seven differences within each group. Of the 354 places, 166 have a lower error with the selector, 20 tie within 0.00000001 people and 168 have a higher error. All groups have the same size, so the overall change is also the mean of the 354 averages.
+
+Filter out code 567451 and recalculate. The difference changes from −0.082272 to +0.151996 people. The observation remains in the main result. This exercise changes evaluation weights only. The years cover 2015–2021. The source forecasts use earlier data for each test year.
+
+### 03 • Island storage
+
+In `island-cases.csv` subtract the F24 reserve restoration time from F24P for each case. Round differences to six decimal places in minutes. Nine cases are faster with pumped storage, 76 show no change and three are slower. The evaluated status flag is true across all four designs in 88 cases. The raw flag agrees in 85. The files do not explain why the flags differ. These times measure restoration of a power reserve. Household outage duration was not measured.
+
+### 04 • A simulated donation
+
+Filter both `kitchen-portions.csv` and `kitchen-changes.csv` to `packs=12` and `status=approved`. Sum weekly `after` by `strategy` in the first table, once for each household. Keeping the plan covers 309 servings. Replanning covers 310. In the second table, filter to `strategy=coverage` and `kind=removed`. H03 loses Friday dinner and H08 loses Saturday breakfast, three servings each. Entries marked `changed` can change the dish without changing the portion count. The eight households are fictional.
+
+# Čtyři kontroly z pěti tabulek
+
+Rozbalte archiv. Tabulky CSV mají kódování UTF-8, oddělovačem je čárka a desetinným znaménkem tečka. Kódy obcí ponechte jako text. Níže uvedené postupy zvládnete v tabulkovém procesoru. Pro všechny čtyři výpočty najednou spusťte v rozbalené složce tento příkaz s Pythonem 3.9 nebo novějším.
+
+```sh
+python3 recalculate.py --cs
+```
+
+Skript čte pouze místní tabulky, nepotřebuje síť ani další balíčky. Ověříte tak výpočty z publikovaných výstupů. Z tabulek nelze určit autorství původních aplikací, zopakovat trénování modelů ani vyhodnotit výsledky v běžném provozu.
+
+### 01 • Výkon fotovoltaiky
+
+Při řazení krajů vynechte v `solar-population.csv` celostátní součet `CZ`. Hodnotu `assigned_MW` vynásobte tisícem. Vydělte ji nejprve počtem obyvatel území s přiřazeným výkonem (`known_population_2025`) a kraje seřaďte sestupně. Pak totéž zopakujte s celou populací kraje (`all_population_2025`). V prvním pořadí vede Jihočeský kraj (0,602 kW na osobu), ve druhém Plzeňský kraj (0,533). Čitatel obsahuje přiřazený výkon licencovaných elektráren k 1. říjnu 2026. Tam, kde chybí záznam, výkon neznáme.
+
+### 02 • Vyhodnocení předpovědí
+
+Každý řádek `migration-errors.csv` obsahuje dvě předpovědi pro jednu obec a rok. U sloupců `B2_net` a `selected_net` odečtěte `actual` a vezměte absolutní hodnotu. Od druhé chyby odečtěte první. Seskupte řádky podle `code` a pro každou obec vypočtěte průměr ze sedmi rozdílů. Výběr modelu má menší chybu ve 166 obcích a větší ve 168. Ve 20 obcích je shoda do 0,00000001 osoby. Všechny skupiny mají stejnou velikost, takže celkový rozdíl získáte i průměrem 354 obecních průměrů.
+
+Vynechte kód 567451 a výpočet zopakujte. Rozdíl se změní z −0,082272 na +0,151996 osoby. V hlavním výsledku obec zůstává. Zkoušíme pouze změnu vah při vyhodnocení. Test pokrývá roky 2015–2021. Předpovědi pro každý rok vycházejí z dřívějších dat.
+
+### 03 • Akumulace na ostrově
+
+V souboru `island-cases.csv` odečtěte pro každý scénář od času obnovy rezervy F24P čas F24. Rozdíly v minutách zaokrouhlete na šest desetinných míst. S přečerpáváním je obnova v devíti případech rychlejší, v 76 stejná a ve třech pomalejší. Po vyhodnocení mají všechny čtyři varianty příznak úspěchu v 88 případech. Původní příznak souhlasí v 85. Z dostupných souborů nelze vysvětlit příčinu rozdílu. Časy měří obnovu výkonové rezervy. Délku výpadku v domácnostech jsme neměřili.
+
+### 04 • Modelový dar potravin
+
+V `kitchen-portions.csv` i `kitchen-changes.csv` vyberte `packs=12` a `status=approved`. V první tabulce sečtěte týdenní počty porcí `after` všech domácností zvlášť pro každou strategii (`strategy`). Při zachování plánu vyjde 309 porcí, při přeplánování 310. V druhé tabulce vyberte `strategy=coverage` a `kind=removed`. H03 přijde o páteční večeři a H08 o sobotní snídani, vždy po třech porcích. Záznamy `changed` mohou změnit pokrm při stejném počtu porcí. Všech osm domácností je fiktivních.
+
+## Data and provenance • Původ dat
+
+- EnergoMapa Česka 0.6.1 • ERÚ. [Licensed capacity / Výkon](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json), [population / obyvatelstvo](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json), [source notes / poznámky ke zdrojům](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-permissions.md).
+- Migration / Migrace • Derived from [Czech Statistical Office municipal records / údaje ČSÚ za obce](https://csu.gov.cz/databaze-demografickych-udaju-za-obce-cr) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via [TT-Decin](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/data/radar-provenance.md). Paired forecasts and calculated errors / Upravená data, spárované předpovědi a dopočtené chyby. [B2](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/results/migration_2022/backtest_predictions.csv) • [Selector / Výběr](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/results/migration_2022/selector_backtest_with_balance.csv).
+- [Energy Olympiad calculator / Kalkulačka pro finále Energetické olympiády](https://github.com/hphugosm/eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d) • 13. 11. 2026.
+- [NoKitchen • Decision records / Záznamy rozhodnutí 1.4.1](https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json) • 23.–29. 11. 2026.
+
+Tým Trampolín • team@tymtrampolin.cz

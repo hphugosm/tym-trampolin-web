@@ -366,13 +366,14 @@ async function projects(locale){
     await scan(p,id+"-changed-"+locale);
   }
   await goto(p,paths.academics[locale]);
-  for(const a of await p.locator(".documents a[download]").all()){
+  for(const a of await p.locator(".documents a[download],#reproduce a[download]").all()){
     const file=await a.getAttribute("href");
     const [download]=await Promise.all([p.waitForEvent("download"),a.tap()]);
     assert.equal(download.suggestedFilename(),file.split("/").pop());
     assert((await readFile(await download.path())).equals(await readFile(join(dist,file))));
   }
   assert.equal(await p.locator(".documents a[download]").count(),4);
+  assert.equal(await p.locator("#reproduce a[download]").count(),1);
 }
 
 async function magazine(locale){

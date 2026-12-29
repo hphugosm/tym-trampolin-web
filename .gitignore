@@ -10,6 +10,7 @@
 
 # Local exports and reports
 /production-dist/
+/tools/__pycache__/
 /.prepare-site-*/
 *.log
 *.tmp

@@ -1,0 +1,91 @@
+"""Create and verify the small offline teaching archive. No network or third-party packages."""
+import csv
+import json
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+import recalculate
+
+TOOLS = Path(__file__).resolve().parent
+APP = TOOLS.parent / 'tym-trampolin-astro'
+NAME = 'reproduce.zip'
+
+
+def contents(folder):
+    files = {name + '.csv': folder / (name + '.csv') for name in
+             ('solar-population', 'island-cases', 'migration-errors', 'kitchen-portions', 'kitchen-changes')}
+    files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py'})
+    return files
+
+
+def check(folder):
+    def source(name):
+        return json.loads((APP / ('src/data/' + name + '.json')).read_text(encoding='utf-8'))
+
+    with ZipFile(folder / NAME) as archive:
+        files = contents(folder)
+        assert archive.testzip() is None and archive.namelist() == list(files)
+        for name, file in files.items():
+            assert archive.read(name) == file.read_bytes(), 'Rebuild reproduce.zip after changing ' + name
+
+    # Check display inputs against independent arithmetic on the reader's files.
+    top = recalculate.solar(folder)
+    assert round(top['known'][0][1], 3) == 0.602 and round(top['all'][0][1], 3) == 0.533
+    areas = source('solar-population')
+    atlas = {row['id']: row for row in source('energy')['figures']}
+    with (folder / 'solar-population.csv').open(encoding='utf-8') as file:
+        for record in csv.DictReader(file):
+            code = record['code']
+            assert record['name'] == atlas[code]['name']
+            assert float(record['assigned_MW']) == atlas[code]['stats'][1]['value']
+            assert int(record['known_areas']) == atlas[code]['stats'][1]['available']
+            assert int(record['areas']) == atlas[code]['count']
+            for group in ('known', 'all'):
+                assert int(record[group + '_population_2025']) == areas[code][group]
+                assert record[group + '_rank'] == str(areas[code][group + 'Rank'] or '')
+
+    delta, median, signs, exclusions = recalculate.migration(folder)
+    pairs = source('migration-errors')
+    assert abs(delta - pairs['overall']['delta']) < 1e-8 and abs(median) < 1e-8
+    assert (signs[-1], signs[0], signs[1]) == (166, 20, 168)
+    assert [code for code, gap in exclusions.items() if gap > 0] == ['567451']
+    assert len(pairs['towns']) == len(exclusions)
+    for row in pairs['towns']:
+        assert abs((delta * 354 - row['delta']) / 353 - exclusions[row['code']]) < 1e-8
+
+    counts, flags = recalculate.island(folder)
+    assert (counts[-1], counts[0], counts[1]) == (9, 76, 3) and flags == [88, 85]
+    changed = {row['id']: row for row in source('island-results')['changed']}
+    for row in recalculate.rows(folder, 'island-cases'):
+        gap = float(row['F24P_minus_F24_min'])
+        assert gap == changed.get(row['case_id'], {}).get('delta', 0)
+        if gap:
+            area = changed[row['case_id']]
+            assert [float(row[v + '_reserve_restore_min']) for v in ('F24', 'F24P')] == [area['before'], area['after']]
+
+    totals, removed = recalculate.kitchen(folder)
+    decisions = {(item['packs'], item['status']): item for item in source('kitchen')}
+    for (packs, status, strategy), n in totals.items():
+        branch = decisions[packs, status][strategy]
+        assert n == branch['portions']
+        losses = removed[packs, status, strategy]
+        assert len(losses) == branch['counts']['removed']
+        if losses:
+            assert losses == [('H03', 'Friday', 'dinner', 3), ('H08', 'Saturday', 'breakfast', 3)]
+    for row in recalculate.rows(folder, 'kitchen-portions'):
+        result = decisions[int(row['packs']), row['status']]
+        assert result['recommended'] == row['recommended']
+        assert result[row['strategy']]['family'][row['household']] == [int(row['before']), int(row['after'])]
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Assertions must be enabled.')
+    destination = APP / 'public/media/portfolio'
+    with ZipFile(destination / NAME, 'w') as archive:
+        for name, file in contents(destination).items():
+            info = ZipInfo(name, date_time=(2026, 12, 29, 0, 0, 0))
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
+    check(destination)
+    print('Verified four recalculations and seven files in', NAME)
