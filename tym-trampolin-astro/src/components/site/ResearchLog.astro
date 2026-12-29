@@ -213,8 +213,8 @@ const number=(n:number)=>String(n).padStart(2,"0");
   .brief>p {font-size:.95rem;line-height:1.48}
   .brief .text-link {margin-top:.35rem}
   .chart {margin:1.65rem 0 1.2rem}
-  .chart-label {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:510}
-  .chart-label b {font-family:var(--mono);letter-spacing:-.03em;font-size:1.17rem}
+  .chart-label {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;font-weight:510}
+  .chart-label b {max-width:100%;margin-left:auto;font-family:var(--mono);letter-spacing:-.03em;font-size:1.17rem}
   .axis {position:relative;height:1.05rem;margin:.5rem 0 1rem;background:#d3d9ec}
   .axis::before {content:"";position:absolute;inset:-.2rem auto -.2rem 50%;background:var(--ink);width:1px}
   .axis i {position:absolute;inset:0 50% 0 auto;background:var(--blue)}
@@ -228,7 +228,7 @@ const number=(n:number)=>String(n).padStart(2,"0");
   .side>.under {margin-top:.9rem}
   details {border-bottom:1px solid var(--line);scroll-margin-top:1rem}
   details:target {box-shadow:inset 3px 0 var(--blue);padding-left:clamp(.65rem,2vw,1.4rem)}
-  summary {list-style:none;padding:1.35rem 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.2rem}
+  summary {list-style:none;padding:1.35rem 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.2rem}
   summary::-webkit-details-marker {display:none}
   summary .mono,.detail .mono,summary:hover,.under,.detail a,.side p a {color:var(--blue)}
   .question,.subject {font:570 clamp(1.3rem,1.78vw,1.9rem)/1.17 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
@@ -245,7 +245,7 @@ const number=(n:number)=>String(n).padStart(2,"0");
   .files {display:flex;flex-wrap:wrap;gap:.5em 1em;color:var(--blue)}
   code {font-family:var(--mono);font-size:.91em;overflow-wrap:anywhere}
   .detail .actions {gap:.4rem 1.3rem}
-  .credits summary {grid-template-columns:1fr auto auto;gap:1rem}
+  .credits summary {grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:1rem}
   .basis {font-size:.9rem;color:var(--muted)}
   .detail ul {padding:0;display:flex;flex-wrap:wrap;gap:.42rem 1.35rem;margin:1.5rem 0 .65rem;list-style:none}
   .detail li a,.detail .under {font-size:.9rem;text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:28px}

@@ -117,7 +117,7 @@ const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? ki
   }
 </script>
 <style>
-.study-lab{padding:clamp(1.3rem,4vw,4.3rem);background:#eff2fa;display:grid;grid-template-columns:1fr;gap:1.25rem}
+.study-lab{padding:clamp(1.3rem,4vw,4.3rem);background:#eff2fa;display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
 .study-lab > p {max-width:48rem}
 .note a {text-decoration:underline;text-underline-offset:.2em;color:var(--blue)}
 .study-lab h2 {font-size:clamp(2rem,4.1vw,4.5rem)}
@@ -129,11 +129,11 @@ const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? ki
 }
 .choices button[aria-pressed=true],.choices button:hover {background:var(--blue);color:white;border-color:var(--blue)}
 .choices:not([hidden]) + .panels h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.scenario {padding:1.6rem 0 0;border-top:1px solid #b5c1de;display:grid;gap:1.2rem}
+.scenario {padding:1.6rem 0 0;border-top:1px solid #b5c1de;display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
 .scenario p {max-width:47rem;color:#313342}
 .bar {max-width:54rem}
-.bar > div:first-child {display:flex;align-items:center;justify-content:space-between;font-size:1rem;gap:.6rem;line-height:1.2}
-.bar b{font:600 clamp(1.3rem,2.4vw,2.2rem)/1.1 var(--display);letter-spacing:-.05em;white-space:nowrap}
+.bar > div:first-child {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:1rem;gap:.6rem;line-height:1.2}
+.bar b{font:600 clamp(1.3rem,2.4vw,2.2rem)/1.1 var(--display);letter-spacing:-.05em;max-width:100%}
 .bar > div + div{margin-top:.65rem;background:#d6def3}
 .bar i{display:block;width:var(--value);background:var(--blue);height:1.25rem}
 .bar+.bar i{background:#242635}

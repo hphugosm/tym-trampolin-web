@@ -31,6 +31,7 @@ const source=kitchenSource+"docs/decision-results-1.4.1.json";
         </p>)}
       </div>
       <div class="breakdown">
+        <div class="table-wrap" tabindex="0" role="region" aria-label={cs?"Porovnání porcí podle rodin":"Servings by household"}>
         <table>
           <caption>{cs?"Porce za týden":"Servings per week"} · {packs} {cs?"balení":"packs"}</caption>
           <thead><tr><th scope="col">{cs?"Rodina":"Home"}</th><th scope="col">{cs?"Dříve":"Before"}</th>
@@ -46,6 +47,7 @@ const source=kitchenSource+"docs/decision-results-1.4.1.json";
           <tfoot><tr><th scope="row">{cs?"Celkem":"Total"}</th><td>297</td><td>{keep.portions}</td><td>{coverage.portions}</td>
             <td>{signed.format(coverage.portions-keep.portions)}</td></tr></tfoot>
         </table>
+        </div>
         <div class="examples">
           <h3>{changed?(cs?"Kam se poděla sobotní snídaně?":"Where did Saturday breakfast go?"):(cs?"Kdo dostane osm porcí?":"Where do the eight servings go?")}</h3>
           {changed ? <>
@@ -74,6 +76,7 @@ const source=kitchenSource+"docs/decision-results-1.4.1.json";
 .advice p {max-width:45em}
 .advice b {display:block;font:585 1.35rem/1.26 var(--display);letter-spacing:-.03em;color:var(--blue);margin-bottom:.35rem}
 .breakdown {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--gap);align-items:start;padding:1.8rem 0 2.4rem;border-top:1px solid #b5c1de}
+.table-wrap {overflow-x:auto}
 table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:clamp(.88rem,1.16vw,1.15rem);line-height:1.3}
 table caption {text-align:left;font-size:1.05rem;font-weight:580;margin-bottom:.75rem}
 th,td {padding:.52em .32em;text-align:right;border-bottom:1px solid #ced2e1}
@@ -93,7 +96,6 @@ tfoot th,tfoot td {border-block:1px solid var(--ink);font-weight:630}
 @media(max-width:62rem){.breakdown{grid-template-columns:minmax(0,1fr);gap:1.7rem}}
 @media(max-width:30rem){table{font-size:.815rem;letter-spacing:-.04em}th,td {padding:.62em .2em}}
 @media(max-width:22rem){
- table {justify-self:center;width:max-content;min-width:100%;max-width:calc(100% + 1rem)}
  th,td {padding-inline:.14em}
  th {hyphens:auto}
 }
