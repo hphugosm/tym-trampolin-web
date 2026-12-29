@@ -16,7 +16,7 @@ NAME = 'reproduce.zip'
 def contents(folder):
     files = {name + '.csv': folder / (name + '.csv') for name in
              ('solar-population', 'charging-groups', 'island-cases', 'migration-errors',
-              'migration-input', 'migration-forecasts', 'kitchen-portions', 'kitchen-changes')}
+              'migration-input', 'migration-forecasts', 'kitchen-portions', 'kitchen-changes', 'flight-stops')}
     files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py',
                   'regional_forecast.py': TOOLS / 'regional_forecast.py', 'check_workbooks.py': TOOLS / 'check_workbooks.py',
                   'czso-workbooks.json': TOOLS / 'portfolio/czso-workbooks.json'})
@@ -83,6 +83,11 @@ def check(folder):
     assert [round(float(x), 6) for x in forecasts.mae(predictions, regional=True)] == [5505.333333, 4633.777778]
     assert [min(range(2), key=forecasts.mae(predictions, [year]).__getitem__) for year in forecasts.TARGETS] == [1, 0, 0]
 
+    steps, changes, plan = recalculate.clocks(folder)
+    assert steps == [88, 90] and changes == ['Havana', 'Santiago de Cuba']
+    assert source('flight') == plan
+    assert sum(1 for row in plan if row[2] >= 19 * 3600) == 217
+
     totals, removed = recalculate.kitchen(folder)
     decisions = {(item['packs'], item['status']): item for item in source('kitchen')}
     for (packs, status, strategy), n in totals.items():
@@ -108,4 +113,4 @@ if __name__ == '__main__':
             info.external_attr = 0o100644 << 16
             archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
     check(destination)
-    print('Verified six recalculations and thirteen files in', NAME)
+    print('Verified seven recalculations and fourteen files in', NAME)

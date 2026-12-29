@@ -194,14 +194,14 @@ header>p:not(.eyebrow,.lede,.origin) {font-size:clamp(1.05rem,1.27vw,1.4rem);max
 i {display:block;background:repeating-linear-gradient(130deg,var(--contrast) 0 3px,#ffd9c9 3px 4.5px);height:100%;border:1px solid var(--contrast)}
 i.last {background:var(--blue);border-color:var(--blue)}
 .legend i {width:1.2rem;height:.85rem}
-.bars {margin:1rem 0 1.5rem;--left:4.15rem;--right:3.8rem}
+.bars {margin:1rem 0 1.5rem;--year:clamp(3.25rem,4.35vw,4.6rem);--gap-year:.85rem;--left:calc(var(--year) + var(--gap-year));--right:3.8rem}
 .axis {display:flex;justify-content:space-between;margin:0 var(--right) .35rem var(--left);color:var(--muted);font:500 .78rem var(--mono)}
 .axis span {width:0;display:grid;justify-content:center}
-.pair {display:grid;grid-template-columns:3.3rem minmax(0,1fr);align-items:center;gap:.85rem;border-top:1px solid var(--line);padding:.9rem 0}
+.pair {display:grid;grid-template-columns:var(--year) minmax(0,1fr);align-items:center;gap:var(--gap-year);border-top:1px solid var(--line);padding:.9rem 0}
 .pair:last-child {border-bottom:1px solid var(--line)}
 .pair b {font:600 clamp(1.05rem,1.4vw,1.48rem) var(--display);letter-spacing:-.04em}
 .lines {display:grid;gap:.4rem}
-.bar {display:grid;grid-template-columns:minmax(0,1fr) 3.8rem;align-items:center;text-align:right;font-size:.98rem;font-weight:580;line-height:1.08}
+.bar {display:grid;grid-template-columns:minmax(0,1fr) var(--right);align-items:center;text-align:right;font-size:.98rem;font-weight:580;line-height:1.08}
 .extent {height:1.04rem;background:linear-gradient(to right,#dbdde3 1px,transparent 1px) left top/20% 100%}
 .excluded i {background:transparent;border-color:var(--muted);border-style:dashed}
 .excluded b {text-decoration:line-through;color:var(--muted)}
@@ -267,9 +267,8 @@ pre {padding:1em;background:var(--wash);white-space:pre-wrap;overflow-wrap:anywh
  h1 {font-size:clamp(3rem,13.2vw,4.5rem)}
  h1 em {white-space:normal}
  .plot,.walk {padding:1.05rem;margin-inline:-.35rem;width:auto}
- .bars {--left:3.15rem;--right:3.15rem}
- .pair {grid-template-columns:2.7rem minmax(0,1fr);gap:.45rem}
- .bar {grid-template-columns:minmax(0,1fr) 3.15rem;font-size:.88rem}
+ .bars {--gap-year:.45rem;--right:3.4rem}
+ .bar {font-size:.88rem}
  fieldset {gap:0 .72rem}
  fieldset label {gap:.28rem;font-size:.95rem}
  .legend {gap:.3rem .85rem;font-size:.84rem}
@@ -288,5 +287,6 @@ pre {padding:1em;background:var(--wash);white-space:pre-wrap;overflow-wrap:anywh
 @media(forced-colors:active){
  .last,.used {forced-color-adjust:none;background:CanvasText!important;color:Canvas!important}
  .target {outline:2px solid Highlight}
+ .excluded i {forced-color-adjust:none;background:Canvas!important;border:2px dashed CanvasText!important}
 }
 </style>

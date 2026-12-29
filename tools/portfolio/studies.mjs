@@ -1,9 +1,11 @@
+import {leg} from "../../tym-trampolin-astro/src/data/itinerary.ts";
 import {escape,link} from "./books.mjs";
 const bar=(label,value,fraction,secondary=false)=>`<div><div class="scale-label"><span>${label}</span><b>${value}</b></div>
   <div class="bar${secondary?" alt":""}" aria-hidden="true"><b style="width:${fraction*100}%"></b></div></div>`;
 export function studyPages(data,l,t,page,title) {
   const cases=data.projects.filter(p=>p.method.length);
   const number=n=>n.toLocaleString(l==="cs"?"cs-CZ":"en-GB",{minimumFractionDigits:2});
+  const flight=leg(513,"2026f",l);
   const figures={
     energomapa:["atlas-solar.webp",t("The national view in the energy atlas","Celostátní pohled v atlasu"),
       `<strong>${t("6,258 areas","6 258 území")}</strong><p>${t("6,254 municipalities and four military districts. Version 0.6.1 has 22 available map indicators.",
@@ -50,16 +52,17 @@ export function studyPages(data,l,t,page,title) {
       ${bar(t("Replan","Přeplánovat"),"310 / 378",310/378,true)}
       <p class="small">${t("Decision records in 1.4.1 show that replanning would cancel two meals for six servings in total.","Podle záznamu 1.4.1 by při přeplánování odpadla dvě slíbená jídla, celkem šest porcí.")}</p>`],
     "silent-night":["silent-night.webp",t("The fictional flight application","Aplikace s fiktivním letem"),
-      `<h2>${t("One timeline, two languages","Jedna osa, dva jazyky")}</h2>
-      <div class="trace">${["UTC",t("Scene","Scéna"),t("Report","Zpráva")].map((v,i)=>`<div><b>0${i+1}</b>${v}</div>`).join("")}</div>
-      <p>${t("A shared clock determines the position and the dispatch that plays. A replay can revisit the same sequence after Christmas.",
-        "Společný čas určuje polohu i přehrávané hlášení. Stejnou sekvenci lze znovu sledovat i po Vánocích.")}</p>`],
+      `<h2>${t("Two stops on 24 December","Dvě zastávky 24. prosince")}</h2>
+      <table class="clocks"><thead><tr><th scope="col">${t("Stop","Zastávka")}</th><th scope="col">UTC</th><th scope="col">${t("Local","Místní čas")}</th></tr></thead>
+      <tbody>${flight.views.map(v=>`<tr><th scope="row">${escape(v.place)}</th><td>${v.utc.slice(0,5)}</td><td>${v.wall.slice(0,5)}</td></tr>`).join("")}</tbody></table>
+      <p>${t("Local time goes back 33 minutes. UTC advances 27 minutes and keeps the story in order.",
+        "Místní čas se vrátí o 33 minut. V UTC uplyne 27 minut a pořadí příběhu zůstane zachované.")}</p>`],
   };
   return cases.map((p,i)=>{
     const [image,alt,plot]=figures[p.id];
     const section=(name,body,cls="")=>`<div class="line ${cls}"><h3>${name}</h3><p>${body}</p></div>`;
     const refs=p.links.filter((_,index)=>({
-      "energomapa":[1,2,3,4],"yezam":[0,1],"triple-t":[0,1],"clearmessage":[1,2,3],"democraticon":[1,3,4],"tt-decin":[1,4,5],"nokitchen":[1,2,3,5],"silent-night":[1,3]
+      "energomapa":[1,2,3,4],"yezam":[0,1],"triple-t":[0,1],"clearmessage":[1,2,3],"democraticon":[1,3,4],"tt-decin":[1,4,5],"nokitchen":[1,2,3,5],"silent-night":[3,4,5,7]
     }[p.id]).includes(index));
     const contents=i===0 ? `<p class="contents">${t("Eight studies","Osm studií")} &nbsp; / &nbsp; ${cases.map(c=>escape(c.title[l])).join(" · ")}</p>` : "";
     const lab=p.id==="yezam" || p.id==="triple-t";

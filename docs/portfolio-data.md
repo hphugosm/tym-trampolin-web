@@ -41,7 +41,7 @@ python3 tools/export-evidence.py /path/to/energomapa-cr /path/to/TT-Decin /path/
 python3 tools/evidence_bundle.py
 ```
 
-The second command builds `public/media/portfolio/reproduce.zip` in the Astro project. It contains eight UTF-8 tables, the bilingual guide, three standard-library scripts and a manifest of seven official workbooks. Static site verification compares every bundled file to its current original and rechecks arithmetic against the view data. Regenerate the PDF materials after an update to source figures. The classroom worksheet and HTML share `src/data/solar-problem.ts`.
+The second command builds `public/media/portfolio/reproduce.zip` in the Astro project. It contains nine UTF-8 tables, the bilingual guide, three standard-library scripts and a manifest of seven official workbooks. Static site verification compares every bundled file to its current original and rechecks arithmetic against the view data. Regenerate the PDF materials after an update to source figures. The classroom worksheet and HTML share `src/data/solar-problem.ts`.
 
 - **Licensed solar** holds assigned power constant and changes only the denominator. The two per-person layers share one scale. Regional ranks exclude the country. No missing value is imputed. The new comparison is an analysis for this portfolio.
 - **Charging** retains only the original row numbers, group keys and point counts of 314 ambiguous records. Count differences within each of the 149 groups. In the hypothetical comparison keep the earliest row number in each group and sum the charging points on all other rows. The difference is not an explanation for the separate mismatch with the header. Check the pipeline against its real workbook and isolated cases with `python3 tests/test_charging.py -v` in the pinned atlas checkout with its Python dependencies installed.
@@ -56,7 +56,28 @@ Use the 2020–25 subset of the [October atlas data](https://github.com/hphugosm
 
 A point forecast for year t uses either the observation at t−1 or the arithmetic mean at t−3, t−2 and t−1. Use the same vintage for observations and targets. Every year advances the window by one. Calculate the absolute error of each forecast before averaging. Keep the 1,062 equally weighted municipality-years separate from the three regional forecasts, which add local balances before evaluating the forecasts. The Python routine uses rational numbers, while TypeScript operates in thirds. Both round only for output.
 
-After extracting the ZIP, run `python3 recalculate.py` for all six checks or `python3 regional_forecast.py > results.csv` for the 1,065 forecast pairs. To check the primary sources, save the seven original XLSX files under their listed names and run `python3 check_workbooks.py PATH_TO_SEVEN_XLSX`. This last step is optional. The checker reads only the known revisions, and makes no network requests. After an upstream revision, review the data before changing the manifest.
+After extracting the ZIP, run `python3 recalculate.py` for all seven checks or `python3 regional_forecast.py > results.csv` for the 1,065 forecast pairs. To check the primary sources, save the seven original XLSX files under their listed names and run `python3 check_workbooks.py PATH_TO_SEVEN_XLSX`. This last step is optional. The checker reads only the known revisions, and makes no network requests. After an upstream revision, review the data before changing the manifest.
+
+## One evening in two time zone releases
+
+The [December release](https://github.com/hphugosm/santa/commit/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4) credits Tým Trampolín. Its [search index](https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/places/stats.json) has 5,173,476 place records. The itinerary is a separate, authored set of 1,014 timed stops. Start and return at the polar base are outside the comparison. The [geographic credits](https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/THIRD-PARTY.txt) trace place data to [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Codex compared the [2026e](https://www.iana.org/time-zones/releases/2026e) and [2026f](https://www.iana.org/time-zones/releases/2026f) editions of the IANA time zone database. For each stop, add its elapsed seconds to 24 December 2026 at 05:00 UTC. Convert this instant to local time using the stop’s named zone. Count adjacent pairs where the new local date and time precede the previous local reading. UTC increases across all 1,013 steps. Local time moves back in 88 pairs with 2026e and 90 with 2026f. Only the offset in Havana and Santiago de Cuba changes. No visitor device data is collected. The plot is evenly spaced by stop index. Its line segments connect scheduled values and carry no intermediate time information.
+
+To refresh the comparison from the repository root, use Python 3.9+ and the system `zic` time zone compiler. Work in a temporary directory. The extractor reads a literal data array, verifies the three original files and compiles the time zone files in isolation. It never executes the application or modifies the host's clock or time zone settings.
+
+```sh
+files="$(mktemp -d)"
+curl -fsSL "https://raw.githubusercontent.com/hphugosm/santa/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js" -o "$files/index-Ct3dpGv4.js"
+for v in 2026e 2026f
+do
+  curl -fsSL "https://data.iana.org/time-zones/releases/tzdata$v.tar.gz" -o "$files/tzdata$v.tar.gz"
+done
+python3 tools/export-flight.py "$files"
+python3 tools/evidence_bundle.py
+```
+
+The offline ZIP uses only precomputed offsets. No system time zone database or compiler is required to repeat the summary with `recalculate.py`.
 
 ## Authorship and illustration
 

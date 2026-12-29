@@ -103,7 +103,7 @@ Decision records · JSON · https://github.com/hphugosm/nokitchen/blob/7814b1367
 Operation: Silent Night · December 2026
 A fictional Christmas flight told through a 3D globe, a searchable itinerary and bilingual dispatches on one clock.
 The production credits Tým Trampolín. Hugo Kubíček published the December builds. The release log does not assign individual roles for writing, audio or graphics.
-Release 2.10.0 includes the scheduled flight, timed reports and a finale. After the event, the published page offers a flight demo.
+The 27-hour flight has 1,014 scheduled stops. The last 217 fall on 25 December in UTC, yet all arrive on 24 December by local clocks. A separate check by Codex found 88 backward steps with IANA 2026e and 90 with 2026f. Only the two Cuban arrival times changed.
 The route and counters belong to a work of fiction. The repository contains the distributed application, with no complete source build for independent reproduction.
 https://tymtrampolin.cz/projects/silent-night/
 Explore the story · https://santa.tymtrampolin.cz/

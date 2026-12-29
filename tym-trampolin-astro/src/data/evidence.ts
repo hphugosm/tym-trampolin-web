@@ -7,6 +7,7 @@ export const energyVersion = "94d30a807f307c67afd1c1bcc3a3c5a56ea59545";
 export const energySource = repo + "energomapa-cr/blob/" + energyVersion + "/";
 export const decinSource = repo + "TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/";
 export const kitchenSource = repo + "nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/";
+export const flightSource = repo + "santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/";
 export const messageSource = repo + "clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/";
 const lookup = "https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=";
 export const sources = {
@@ -44,6 +45,11 @@ export const sources = {
   clear: pages + "clearmessage-evohacks/",
   kitchen: pages + "nokitchen/",
   silent: "https://santa.tymtrampolin.cz/",
+  timetable: flightSource + "assets/index-Ct3dpGv4.js",
+  cityIndex: flightSource + "places/stats.json",
+  geodata: flightSource + "THIRD-PARTY.txt",
+  clockBefore: "https://www.iana.org/time-zones/releases/2026e",
+  clockAfter: "https://www.iana.org/time-zones/releases/2026f",
 };
 export const tr = (en: string, cs: string): Localized<string> => ({ en, cs });
 export const members = [

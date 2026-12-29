@@ -7,7 +7,7 @@ import {createRequire} from "node:module";
 import {join, resolve, sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import {once} from "node:events";
-import {chromium, webkit} from "playwright";
+import {chromium, webkit, firefox} from "playwright";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
 const dist=join(root,"production-dist");
@@ -23,6 +23,7 @@ const sitemap=await readFile(join(dist,"sitemap-0.xml"),"utf8");
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
 const axe=createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const engine=process.env.ENGINE||"chromium";
+assert(["chromium","webkit","firefox"].includes(engine),"Invalid browser engine");
 const server=spawn(process.execPath,[join(root,"tools/serve-preview.mjs")],{
   env:{...process.env,PORT:"0",AUDIT_HEADERS:"0"},stdio:["ignore","pipe","inherit"],
 });
@@ -238,7 +239,15 @@ async function projects(locale){
   const cs=locale==="cs", index=paths.projects[locale], alternate=cs?"en":"cs";
   await goto(p,index);
   const items=p.locator("[data-topics]");
-  assert.equal(await items.count(),14);
+  assert.equal(await items.count(),15);
+  await p.locator("[data-filter=engineering]").tap();
+  const island=p.locator("#tab-island");
+  assert.equal(await island.getAttribute("href"),paths.olympiad[locale]+"#island");
+  await island.tap();
+  await p.waitForURL(base+paths.olympiad[locale]+"#island");
+  await visible(p,"#island");
+  await p.goBack();
+  await visible(p,"[data-filter=engineering][aria-pressed=true]");
   const filters=p.locator("[data-filter]");
   for(const button of await filters.all()){
     const topic=await button.getAttribute("data-filter");
@@ -517,12 +526,13 @@ async function contact(locale) {
   await scan(p,"contact-preview-"+locale);
 }
 
-// Simulate only the two existing network contracts. The context is offline
-// before navigation. App, fonts, scripts and images are served from disk and
-// every other request fails closed. No client credentials are logged.
+// Every request is fulfilled from disk or an in-memory response, or aborted.
+// Gecko cannot load an intercepted navigation in offline mode. For that engine
+// use an unreachable loopback proxy as the second layer of isolation.
 async function offlineForms(locale) {
   const site="https://tymtrampolin.cz";
-  const c=await browser.newContext({offline:true,serviceWorkers:"block",viewport:viewport(1440)});
+  const network=engine==="firefox"?{proxy:{server:"http://127.0.0.1:1"}}:{offline:true};
+  const c=await browser.newContext({...network,serviceWorkers:"block",viewport:viewport(1440)});
   const responses=[201,409,503], subscriber=[], events=[], rejected=[];
   await c.route("**/*",async route=>{
     const req=route.request(), url=new URL(req.url());
@@ -552,7 +562,9 @@ async function offlineForms(locale) {
   const p=await c.newPage();
   reportErrors(p);
   await p.goto(site+paths.home[locale]);
-  assert.equal(await p.evaluate(()=>navigator.onLine),false);
+  if(engine!=="firefox")assert.equal(await p.evaluate(()=>navigator.onLine),false);
+  assert.equal(await p.evaluate(()=>location.origin),site);
+  assert.deepEqual(rejected,[]);
   const input=p.locator("#newsletter-email"), form=p.locator("#newsletter-form");
   const labels=JSON.parse(await form.getAttribute("data-copy"));
   await form.locator('[name=website]').evaluate(el=>el.value="honeypot");
@@ -573,7 +585,7 @@ async function offlineForms(locale) {
   assert.deepEqual(events.map(x=>x.name),["page_view","newsletter_signup"]);
   assert(!JSON.stringify(events).includes("@"),"Telemetry contains a subscriber address");
   assert.deepEqual(rejected,[]);
-  output.mocks.push({locale,statuses:[201,409,503],events:events.map(x=>x.name),offline:true});
+  output.mocks.push({locale,statuses:[201,409,503],events:events.map(x=>x.name),isolated:true,offline:engine!=="firefox"});
 }
 
 async function legacyGames() {
@@ -641,6 +653,66 @@ async function offlineGame() {
   const r=await p.reload();
   assert(r.fromServiceWorker());
   await visible(p,"#startBtn");
+}
+
+async function clocks(locale){
+  const next=locale==="cs"?"en":"cs";
+  const path=l=>paths.projects[l]+"silent-night/";
+  const p=await opened(locale==="cs"?320:1366,{hasTouch:true,timezoneId:"America/Los_Angeles"});
+  await goto(p,path(locale)+"?tz=bad&stop=1015&other=no");
+  await p.locator('.opening a[href="#explore"]').tap();
+  const range=p.locator(".flight input[type=range]");
+  const fields=(key)=>p.locator(".arrival [data-"+key+"]").allTextContents();
+  assert.equal(await range.inputValue(),"829");
+  assert.deepEqual(await fields("utc"),["00:20:55","00:22:44"]);
+  assert.deepEqual(await fields("wall"),["20:20:55","19:22:44"]);
+  assert.equal(await p.locator("[data-elapsed]").textContent(),"1 min 49 s");
+  assert.equal(await p.locator("[data-delta]").textContent(),"58 min 11 s");
+  const count=()=>p.locator(".impact [data-count]").textContent();
+  assert.equal(await count(),"90");
+  await p.locator('[name=tz][value="2026e"]').check();
+  assert.deepEqual(await fields("wall"),["19:20:55","19:22:44"]);
+  assert.equal(await p.locator("[data-delta]").textContent(),"1 min 49 s");
+  assert.equal(await count(),"88");
+  await range.press("Home");
+  assert.equal(await range.inputValue(),"2");
+  assert.deepEqual(await fields("place"),["Kiritimati","Tabwakea Village"]);
+  assert.equal(await p.locator("[data-move='-1']").getAttribute("aria-disabled"),"true");
+  await range.press("End");
+  assert.equal(await range.inputValue(),"1014");
+  assert.equal((await fields("place"))[1],"Alofi");
+  assert.equal(await p.locator("[data-move='1']").getAttribute("aria-disabled"),"true");
+  await p.locator("[data-jump='513']").tap();
+  assert.deepEqual(await fields("utc"),["16:54:00","17:21:00"]);
+  assert.deepEqual(await fields("wall"),["18:54:00","18:21:00"]);
+  assert.equal(await p.locator("[data-elapsed]").textContent(),"27 min");
+  assert.equal(await p.locator("[data-delta]").textContent(),"33 min");
+  await p.locator("[data-move='1']").tap();
+  assert.equal(await range.inputValue(),"514");
+  assert.equal((await fields("place"))[1],"Ústí nad Labem");
+  await range.press("ArrowLeft");
+  assert.equal(await range.inputValue(),"513");
+  await p.locator("[data-jump='798']").tap();
+  assert.deepEqual(await fields("utc"),["23:59:42","00:00:04"]);
+  assert.notEqual(...await fields("date"));
+  await p.locator("[data-jump='899']").tap();
+  assert.deepEqual(await fields("place"),["Santiago de Cuba","New Kingston"]);
+  assert.deepEqual(await fields("wall"),["21:02:48","21:04:06"]);
+  await p.locator(".flight summary").tap();
+  await scan(p,"flight-"+locale);
+  const state="?stop=899&tz=2026e#explore";
+  await p.locator(".flight .share-study button").tap();
+  assert.equal(await p.evaluate(()=>window.copiedForTest),base+path(locale)+state);
+  await p.locator('.lang-link[hreflang="'+next+'"]').tap();
+  await p.waitForURL(base+path(next)+state);
+  await p.reload();
+  await visible(p,".flight [data-jump='513']");
+  assert.equal(await range.inputValue(),"899");
+  assert.equal(await count(),"88");
+  await p.locator('[name=tz][value="2026f"]').check();
+  assert.deepEqual(await fields("wall"),["22:02:48","21:04:06"]);
+  assert.equal(await count(),"90");
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
 }
 
 async function forecasts(locale) {
@@ -987,13 +1059,18 @@ async function noJS(){
     assert.equal(await p.locator("#newsletter-form").isVisible(),false);
     await visible(p,'.subscribe a[href^="mailto:"]');
     await goto(p,paths.projects[l]);
-    assert.equal(await p.locator("[data-topics]:visible").count(),14);
+    assert.equal(await p.locator("[data-topics]:visible").count(),15);
     await goto(p,paths.home[l]);
     await p.locator(".islet input").last().check();
     assert.equal(await p.locator(".islet .meter:visible strong").innerText(),"24 TWh");
     await goto(p,paths.olympiad[l]);
     assert.equal(await p.locator("#calculator tbody tr").count(),4);
     assert(!await p.locator("#battery-price").isVisible());
+    await goto(p,paths.projects[l]+"silent-night/");
+    assert.equal(await p.locator(".flight input:visible").count(),0);
+    assert.deepEqual(await p.locator(".flight [data-place]").allTextContents(),["Havana","Lucaya"]);
+    await p.locator(".flight summary").click();
+    assert.equal(await p.locator(".flight details a:visible").count(),1);
     await goto(p,paths.forecast[l]);
     assert.equal(await p.locator("#compare fieldset:visible,#trace .controls:visible").count(),0);
     assert.equal(await p.locator("#compare .pair:visible").count(),3);
@@ -1162,7 +1239,7 @@ async function admin(){
 }
 
 try{
-  browser=engine==="webkit"
+  browser=engine==="firefox" ? await firefox.launch({firefoxUserPrefs:{"media.volume_scale":"0.0"}}) : engine==="webkit"
     ? await webkit.launch(process.env.WEBKIT?{executablePath:process.env.WEBKIT}:{})
     : await chromium.launch({...(process.env.PW_CHROMIUM?{}:{channel:"chrome"}),
         args:["--mute-audio","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]});
@@ -1172,6 +1249,7 @@ try{
   }
   for(const lang of ["en","cs"]){
     await test("Studies, filters, energy data and downloads · "+lang,()=>projects(lang));
+    await test("Flight arrivals, changing UTC dates and IANA editions · "+lang,()=>clocks(lang));
     await test("Forecast note, year subsets and municipal calculations · "+lang,()=>forecasts(lang));
     await test("Book club lesson, 12 plans and private notes · "+lang,()=>participation(lang));
     await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
@@ -1180,7 +1258,7 @@ try{
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
     await test("Media, captions, audio and timeline · "+lang,()=>media(lang));
     await test("Contact, clipboard fallback and preview form · "+lang,()=>contact(lang));
-    await test("Offline newsletter and analytics mocks · "+lang,()=>offlineForms(lang));
+    await test("Isolated newsletter and analytics mocks · "+lang,()=>offlineForms(lang));
   }
   await test("Games, keyboard, blocked storage and motion preferences",legacyGames);
   if(engine==="chromium"){

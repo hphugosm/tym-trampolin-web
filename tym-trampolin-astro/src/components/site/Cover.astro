@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "../../i18n/routes";
 import { tr } from "../../data/evidence";
+import { island } from "../../data/island";
 interface Props { id: string; locale: Locale; detail?: boolean; eager?: boolean }
 const {id,locale:l,detail,eager} = Astro.props;
 const covers: Record<string, string> = {
@@ -24,6 +25,7 @@ const optimized = ["energomapa","clearmessage","democraticon","yezam","triple-t"
 const base = covers[id]?.split("/").pop()?.replace(".webp","");
 const sources = (widths: number[]) => widths.map(w=>`/media/portfolio/responsive/${base}-${w}.avif ${w}w`).join(", ");
 const sizes = (eager ? "" : "auto, ") + "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw";
+const cardSizes="(max-width: 704px) 90vw, (min-width: 1680px) 540px, 34vw";
 const description = {
   yezam: tr("An illustration of pairs of peaks in a synthetic spectrum", "Ilustrace dvojic vrcholů v umělém spektru"),
   "triple-t": tr("An orange and white striped ribbon twisting in three dimensions", "Bíle a oranžově pruhovaná stuha stočená v prostoru"),
@@ -41,7 +43,11 @@ const description = {
 } as const;
 ---
 <div class:list={["cover",id,{detail}]} aria-hidden={detail ? undefined : "true"}>
-  {id === "ai-radio" ? <svg viewBox="0 0 760 460" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  {id === "island" ? <picture>
+    <source type="image/avif" srcset={island.avif} sizes={cardSizes}/>
+    <img alt="" src="/media/portfolio/responsive/island-880.webp" srcset={island.webp} sizes={cardSizes}
+      width="1000" height="680" loading="eager" fetchpriority="high"/>
+  </picture> : id === "ai-radio" ? <svg viewBox="0 0 760 460" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     {Array.from({length:84},(_,i) => {
       const h = Math.abs(Math.cos(i*.067)*Math.sin(i*.18))*145 + Math.abs(Math.sin(i*.65))*33+5;
       return <path stroke={i%13===0 ? "#fd673e" : "#b2c8ff"} stroke-width="4" d={`M${48+i*8},${230-h}v${2*h}`}/>;
@@ -60,6 +66,9 @@ const description = {
 .cover {overflow:hidden; position:relative; background:#e2e2de; height:var(--cover-height,clamp(16rem,30.5vw,34rem)); display:grid;place-items:center}
 .cover img,.cover svg {width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
 :global(a:is(:hover,:focus-visible)) .cover img,:global(a:hover) .cover svg {transform:scale(1.035)}
+.island {background:#dfe8ff}
+.island::before {content:"";position:absolute;background:var(--vermilion);width:29%;aspect-ratio:1;border-radius:50%;left:23%;top:7%}
+.island img {object-fit:contain}
 .energomapa,.ai-radio {background:var(--blue)}
 .yezam,.triple-t {background:#0e0f14}
 .tour-de-app {background:#fc5722}

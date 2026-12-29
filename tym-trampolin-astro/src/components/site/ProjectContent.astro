@@ -10,6 +10,7 @@ import ClubLesson from "./ClubLesson.astro";
 import ChargingRecords from "./ChargingRecords.astro";
 import SolarLesson from "./SolarLesson.astro";
 import FingerprintLab from "./FingerprintLab.astro";
+import FlightClock from "./FlightClock.astro";
 import FrameLab from "./FrameLab.astro";
 import StudyLab from "./StudyLab.astro";
 import MigrationPairs from "./MigrationPairs.astro";
@@ -28,7 +29,9 @@ const recognition = p.id === "yezam";
 const visual = p.id === "triple-t";
 const progress = p.id === "tour-de-app";
 const club = p.id === "democraticon";
+const flight = p.id === "silent-night";
 const exercise = recognition || visual;
+const earlyExample = exercise || flight;
 const primary = p.links.find(item => item.kind==="demo");
 const code = p.links.find(item => item.kind==="repo");
 const credits = members.filter(member => p.people.includes(member.name));
@@ -44,12 +47,13 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
         <p class="lede">{p.summary[l]}</p>
         <p class="byline">{p.credit[l]}</p>
         <div class="actions">
+          {flight && <a class="button" href="#explore">{cs?"Porovnat časy":"Compare clocks"}<Arrow dir="down" size={18}/></a>}
           {club && <a class="button" href="#explore">{cs?"Vyzkoušet cvičení":"Try the exercise"}<Arrow dir="down" size={18}/></a>}
           {exercise && <a class="button" href="#explore">{recognition?(cs?"Porovnat otisky":"Match fingerprints"):(cs?"Porovnat snímky":"Compare frames")}<Arrow dir="down" size={18}/></a>}
           {progress && <a class="button" href="#method">{cs?"Průběh soutěže":"Round update"}<Arrow dir="down" size={18}/></a>}
           {(atlas || lab) && <a class="button" href="#explore">{atlas || migration ? (cs?"Prozkoumat data":"Explore data") :
             p.id==="nokitchen" ? (cs?"Porovnat scénáře":"Compare scenarios") : (cs?"Zobrazit výsledky":"See the results")}<Arrow dir="down" size={18}/></a>}
-          {primary && <a class={atlas || lab || club?"text-link":"button"} href={primary.href}>{primary.label[l]} <Arrow size={18}/></a>}
+          {primary && <a class={atlas || lab || club || flight?"text-link":"button"} href={primary.href}>{primary.label[l]} <Arrow size={18}/></a>}
           {code && !lab && !atlas && <a class="text-link" href={code.href}>{code.label[l]} <Arrow size={18}/></a>}
           {exercise && <a class="text-link" href="#results">{cs?"Výsledky testů":"Test results"} <Arrow dir="down" size={18}/></a>}
           {!primary && !exercise && !progress && <a class="text-link" href="#method">{cs?"O projektu":"About this project"} <Arrow dir="down" size={18}/></a>}
@@ -96,9 +100,9 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <div><dt>{cs?"Témata":"Topics"}</dt><dd>{p.topics.map(topic => <a href={pagePath(l,"projects")+"?topic="+topic}>{topics[topic][l]}</a>)}</dd></div>
     </dl>
     {isStudy && <nav class="sections" aria-label={cs?"Obsah případové studie":"In this case study"}>
-      {!exercise && <a href="#method">{cs?"Metoda":"Method"}</a>}
-      {(atlas||lab||exercise||club) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
-      {exercise && <a href="#method">{cs?"Metoda":"Method"}</a>}
+      {!earlyExample && <a href="#method">{cs?"Metoda":"Method"}</a>}
+      {(atlas||lab||earlyExample||club) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
+      {earlyExample && <a href="#method">{cs?"Metoda":"Method"}</a>}
       {migration && <a href="#pairs">{cs?"Citlivost":"Sensitivity"}</a>}
       {atlas && <a href="#lesson">{cs?"Pracovní list":"Worksheet"}</a>}
       <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
@@ -129,6 +133,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
   </section> : <>
   {recognition && <FingerprintLab locale={l}/>}
   {visual && <FrameLab locale={l}/>}
+  {flight && <FlightClock locale={l}/>}
   <div id="method" class="case-row split">
     <div>
       <p class="eyebrow">{isStudy ? (cs?"Výchozí otázka":"The question") : (cs?"Záměr":"The brief")}</p>

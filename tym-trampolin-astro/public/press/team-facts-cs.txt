@@ -103,7 +103,7 @@ Záznamy rozhodnutí · JSON · https://github.com/hphugosm/nokitchen/blob/7814b
 Operation: Silent Night · Prosinec 2026
 Fiktivní vánoční let na 3D glóbu. Prohledávatelnou trasu a dvojjazyčná hlášení řídí společný čas.
 Dílo uvádí jako autora Tým Trampolín. Prosincová vydání zveřejnil Hugo Kubíček. Historie vydání nerozlišuje individuální podíly na scénáři, zvuku nebo grafice.
-Vydání 2.10.0 obsahuje plánovaný let, časovaná hlášení a závěr. Po skončení příběhu nabízí zveřejněná stránka ukázkový let.
+Let má za 27 hodin 1 014 zastávek. Posledních 217 připadá podle UTC na 25. prosince, podle místního času všechny na 24. prosince. Codex při dodatečném přepočtu napočítal 88 kroků zpět s pravidly IANA 2026e a 90 s vydáním 2026f. Změnily se pouze oba kubánské přílety.
 Trasa i počítadla jsou součástí fikce. Repozitář obsahuje distribuovanou aplikaci, bez úplných vývojových zdrojů pro nezávislé sestavení.
 https://tymtrampolin.cz/cs/projekty/silent-night/
 Prozkoumat příběh · https://santa.tymtrampolin.cz/

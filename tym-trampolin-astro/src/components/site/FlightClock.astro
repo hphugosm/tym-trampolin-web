@@ -1,0 +1,209 @@
+---
+import { type Locale, pagePath } from "../../i18n/routes";
+import { editions, examplePairs, firstPair, leg, midnight, profile, stops } from "../../data/itinerary";
+import { sources } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+import ShareStudy from "./ShareStudy.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const t=(en:string,cz:string)=>cs?cz:en;
+const line=profile("2026f");
+const initial=leg(firstPair,"2026f",l);
+const examples=[t("Prague","Praha"),t("UTC midnight","Půlnoc UTC"),"Havana","Santiago de Cuba"];
+const edge=(midnight-.5)/(stops.length-1)*100+"%";
+---
+<section id="explore" class="flight" data-locale={l} aria-labelledby="flight-title">
+  <div class="overline">
+    <div>
+      <p class="eyebrow">{t("The flight plan","Letový plán")} · 24.–25. 12. 2026</p>
+      <h2 id="flight-title">{t("Why does the clock","Proč jdou hodiny")} <em class="accent">{t("go backwards?","pozpátku?")}</em></h2>
+    </div>
+    <p>{t("The flight lasts 27 hours. All 1,014 scheduled stops fall on Christmas Eve between 18:00 and 23:00 local time. At each stop the story moves forward, but the next clock can show an earlier time.",
+      "Let trvá 27 hodin. Všech 1 014 zastávek přitom připadá na Štědrý večer mezi 18. a 23. hodinou místního času. Příběh pokračuje dopředu, ale v další zastávce může být na hodinách méně.")}</p>
+  </div>
+  <div class="instrument">
+    <div class="settings" hidden>
+      <div class="examples" role="group" aria-label={t("Jump to a pair","Vybrat dvojici zastávek")}>
+        {examplePairs.map((end,i)=><button type="button" data-jump={end} aria-pressed={end===firstPair}>{examples[i]}</button>)}
+      </div>
+      <fieldset>
+        <legend>{t("Time zone rules","Pravidla pásem")} · IANA</legend>
+        {editions.map(v=><label><input type="radio" name="tz" value={v} checked={v==="2026f"}/>{v}</label>)}
+      </fieldset>
+    </div>
+    <div class="reading" role="status" aria-atomic="true">
+      <div class="headings" aria-hidden="true">
+        <b>{t("Stop","Zastávka")}</b><b>UTC</b><b>{t("Local · 24 Dec","Místní · 24. 12.")}</b>
+      </div>
+      {initial.views.map(view=><div class="arrival">
+        <div><small data-code>{view.code}</small><strong data-place>{view.place}</strong></div>
+        <div><span class="sr-only">UTC </span><span data-utc>{view.utc}</span><small data-date>{view.date}</small></div>
+        <div><span class="sr-only">{t("Local time on 24 December","Místní čas 24. prosince")} </span><span data-wall>{view.wall}</span><small data-zone>{view.zone}</small></div>
+      </div>)}
+      <div class="differences">
+        <div>{t("Time elapsed","Uplynulý čas")}<b data-elapsed>{initial.elapsed}</b></div>
+        <div><span data-trend>{initial.trend}</span><b data-delta>{initial.delta}</b></div>
+      </div>
+      <p class="impact"><span data-explanation>{initial.explanation}</span>
+        <span class="total">{t("Backward steps","Kroky zpět")} · <b data-count>{line.count}</b> {t("out of 1,013","z 1 013")} <span data-edition>(2026f)</span></span></p>
+    </div>
+    <div class="trace">
+      <div class="legend">
+        <span>{t("Local time by stop","Místní čas podle zastávky")}</span>
+        <strong><i></i>{t("Selected arrival","Vybraný přílet")}</strong>
+      </div>
+      <div class="drawing" aria-hidden="true">
+        <div class="chart" style={`--midnight:${edge}`}>
+          {[23,22,21,20,19,18].map((h,i)=><div class="grid" style={`top:${i*20}%`}><span>{h}:00</span></div>)}
+          <svg viewBox="0 0 1000 250" preserveAspectRatio="none" fill="none" focusable="false">
+            <path vector-effect="non-scaling-stroke" d={line.path}/>
+          </svg>
+          <div class="needle" style={`left:${initial.mark.x*100}%`}><i style={`top:${initial.mark.y*100}%`}></i></div>
+        </div>
+        <div class="utc-axis" style={`--midnight:${edge}`}><span>{t("24 Dec","24. 12.")} UTC</span><span>{t("25 Dec","25. 12.")}</span></div>
+      </div>
+      <div class="navigator" hidden>
+        <button type="button" data-move="-1" aria-label={t("Previous pair","Předchozí dvojice")}><Arrow dir="left"/></button>
+        <label><span>{t("Arrival","Přílet")} <b data-number>{firstPair}</b> / {stops.length}</span>
+          <input type="range" min="2" max={stops.length} value={firstPair} step="1" aria-valuetext={initial.desc} />
+        </label>
+        <button type="button" data-move="1" aria-label={t("Next pair","Další dvojice")}><Arrow dir="right"/></button>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <p>{t("Each step across the plot represents one stop, regardless of journey time. The shaded part starts at the first arrival on 25 December UTC.",
+      "Vodorovně jsou zastávky stejně daleko bez ohledu na délku letu. Podbarvená část začíná prvním příletem 25. prosince podle UTC.")}</p>
+    <ShareStudy locale={l}/>
+  </div>
+  <div class="inspect">
+    <h3>{t("What changed in Cuba?","Co se změnilo na Kubě?")}</h3>
+    <div class="prose">
+      <p>{t("The October update to the time zone database kept Cuba at UTC−04 instead of switching to UTC−05 in November. Choose Havana and switch between ","Říjnová aktualizace databáze časových pásem ponechala Kubě UTC−04 místo původně plánovaného listopadového návratu na UTC−05. Vyberte Havanu a porovnejte vydání ")}<a href={sources.clockBefore}>2026e</a>{t(" and "," a ")}<a href={sources.clockAfter}>2026f</a>{t(". Only two local arrivals change, in Havana and Santiago de Cuba. The number of backward steps goes from 88 to 90. Every UTC instant stays the same.",
+        ". Místní čas příletu se změní jen v Havaně a Santiagu de Cuba. Počet kroků zpět stoupne z 88 na 90. Všechny časy v UTC zůstanou stejné.")}</p>
+      <details>
+        <summary>{t("Check the calculation","Ověřit výpočet")}</summary>
+        <p>{t("The public timetable starts at 05:00 UTC on 24 December. Add each stop’s elapsed seconds, then its time zone offset. Compare the local readings of consecutive arrivals. Exclude the two endpoints at the polar base.",
+          "K začátku příběhu 24. prosince v 05:00 UTC přičtěte sekundy od startu a pak časový posun v dané zastávce. Porovnejte místní údaje po sobě jdoucích příletů. Start a návrat na polární základnu do porovnání nevstupují.")}</p>
+        <p>{t("Codex prepared this comparison for the portfolio from the ","Toto srovnání pro portfolio připravil Codex z ")}<a href={sources.timetable}>{t("published flight plan","veřejného letového plánu")}</a>{t(" and two fixed IANA releases. It tests the schedule. The version of the time zone database on any visitor’s device is unknown.",
+          " a dvou vydání databáze IANA. Ověřujeme časový plán. Verzi pravidel na zařízeních původních návštěvníků neznáme.")}</p>
+      </details>
+      <div class="actions">
+        <a class="text-link" download href="/media/portfolio/flight-stops.csv">{t("All arrival times","Časy všech příletů")} · CSV <Arrow dir="down" size={17}/></a>
+        <a class="text-link" href={pagePath(l,"academics")+"#reproduce"}>{t("Repeat in Python","Přepočítat v Pythonu")} <Arrow size={17}/></a>
+      </div>
+      <p class="source">{t("Adapted from","Upravená data")} <a href={sources.geodata}>GeoNames · Tým Trampolín</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {t("stop order, time zones and calculated offsets","pořadí zastávek, časová pásma a dopočtené posuny")}.</p>
+    </div>
+  </div>
+</section>
+<script>
+  import { mountFlight } from "../../scripts/flight";
+  mountFlight();
+</script>
+<style>
+.flight {margin-block:var(--space);--navy:#0a1a48;--pale:#c6d6ff;--signal:#ff925e}
+.overline,.inspect {display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:end}
+.overline h2 {max-width:11em;margin-top:.32em;font-size:clamp(2.6rem,4.7vw,5.25rem)}
+.overline>p {font-size:clamp(1.05rem,1.35vw,1.5rem);max-width:38em}
+.instrument {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--navy);color:white;margin-top:2rem;padding:clamp(1.45rem,3vw,3rem);gap:1.75rem clamp(1.8rem,4.4vw,4rem);font-variant-numeric:tabular-nums}
+.settings,.examples,fieldset,fieldset label,.legend,.legend strong,.navigator,.below {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.settings,.below,.navigator,.legend {justify-content:space-between}
+.settings {grid-column:1/-1;border-bottom:1px solid #536794;gap:1.2rem;padding-bottom:1.6rem}
+.examples button {color:white;padding:.55rem .95rem;font-size:.95rem;font-weight:540;border:1px solid #8b9cca;border-radius:4rem;min-height:44px}
+.examples button[aria-pressed=true],.examples button:hover,.navigator button:hover {color:var(--navy);background:white;border-color:white}
+fieldset {min-width:0;gap:0 1rem}
+legend {font-size:.875rem;line-height:1.3;color:var(--pale);padding:0}
+fieldset label {min-height:44px;cursor:pointer;font:550 1.05rem var(--mono)}
+input {margin:0;accent-color:var(--signal);cursor:pointer}
+input[type=radio] {width:1.18rem;height:1.18rem}
+.instrument :is(button,input):focus-visible {outline-color:white;box-shadow:0 0 0 4px var(--navy)}
+.headings,.arrival {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.84fr) minmax(0,.84fr);align-items:center;gap:.6rem;line-height:1.25}
+.headings {font-size:.875rem;color:var(--pale);padding-bottom:.55rem}
+.headings b {font-weight:550}
+.arrival {border-top:1px solid #536794;padding:1.08rem 0}
+.arrival strong {font:550 clamp(1.2rem,1.86vw,2.1rem)/1.07 var(--display);letter-spacing:-.04em;overflow-wrap:anywhere}
+.arrival div {display:flex;flex-direction:column;gap:.35rem}
+.arrival small {font-size:.9rem;color:var(--pale)}
+.arrival div:first-child {flex-direction:column-reverse}
+.arrival div:first-child small {font:500 .9rem var(--mono)}
+.arrival span {font:500 clamp(1.03rem,1.43vw,1.38rem)/1.1 var(--mono);letter-spacing:-.06em}
+.arrival div:last-child span {color:var(--signal)}
+.differences {display:flex;flex-wrap:wrap;gap:.9rem 2rem;border-top:1px solid #536794;padding-top:1rem;font-size:.96rem}
+.differences b {display:block;font:560 clamp(1.64rem,2.17vw,2.35rem)/1.2 var(--display);letter-spacing:-.045em;margin-top:.22rem}
+.differences div+div b {color:var(--signal)}
+.impact {margin-top:1.1rem;color:var(--pale);font-size:.94rem}
+.impact b {color:white}
+.impact .total {display:block}
+.trace {padding:.1rem 0 0;align-self:center;min-width:0}
+.legend {padding-bottom:.8rem;margin-bottom:.7rem;font-size:.94rem;line-height:1.25}
+.legend strong {font-weight:550;gap:.5rem}
+i {display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--signal);border:1.5px solid white}
+.drawing {margin-left:3.3rem}
+.chart {position:relative;height:clamp(9.5rem,11.8vw,15rem);background:linear-gradient(to right,transparent 0 var(--midnight),#223d76 var(--midnight) 100%)}
+.grid {position:absolute;width:100%;height:1px;background:#50648c}
+.grid span {font:500 .8rem/1 var(--mono);color:var(--pale);position:absolute;right:calc(100% + .7rem);transform:translateY(-50%)}
+.chart svg {position:absolute;width:100%;height:100%;inset:0;stroke:#e6eeff;stroke-width:1.45;overflow:visible}
+.needle {position:absolute;inset-block:0;border-left:2px solid var(--signal)}
+.needle i {position:absolute;left:-1px;transform:translate(-50%,-50%);box-shadow:0 0 0 .22rem var(--navy)}
+.utc-axis {display:grid;grid-template-columns:var(--midnight) auto;color:var(--pale);font:500 .81rem/1.2 var(--mono);margin:.73rem 0 1.4rem}
+.utc-axis span+span {text-align:right}
+.navigator {gap:1rem;flex-wrap:nowrap;align-items:flex-end}
+.navigator button {width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid #8b9cca}
+.navigator button[aria-disabled=true] {opacity:.6;cursor:default}
+.navigator label {display:grid;min-width:0;flex:1;text-align:center;font-size:.9rem;cursor:pointer}
+.navigator input {width:100%;min-width:0;height:44px}
+.below {gap:.6rem 1rem;font-size:.93rem;color:var(--muted);margin-top:.75rem}
+.below>p {max-width:50em}
+.below :global(.share-study) {margin:0;color:var(--ink)}
+.inspect {margin-top:2.7rem;align-items:start}
+.inspect h3 {font-size:clamp(1.9rem,3.2vw,3.65rem);max-width:11em}
+summary {cursor:pointer;font-weight:560;color:var(--blue);padding:.8rem 0}
+summary:hover {text-decoration:underline;text-underline-offset:.2em}
+.source {font-size:.92rem;color:var(--muted);margin-top:1rem}
+@media(max-width:70rem){
+ .instrument {grid-template-columns:minmax(0,1fr) minmax(0,.9fr);column-gap:1.45rem}
+ .arrival span {font-size:.96rem}
+ .arrival small {font-size:.82rem}
+}
+@media(max-width:62rem){
+ .instrument {grid-template-columns:minmax(0,1fr);gap:1.35rem}
+ .headings,.arrival {grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr)}
+ .arrival span {font-size:clamp(1.1rem,3vw,1.35rem)}
+ .arrival strong {font-size:clamp(1.35rem,4vw,1.85rem)}
+ .trace {display:contents}
+ .legend {border-top:1px solid #536794;padding-top:1.35rem;padding-bottom:0;margin:0 0 .45rem}
+ .navigator {grid-row:2}
+ .settings:not([hidden]) + .reading {grid-row:3}
+ .legend {gap:.45rem 1.2rem}
+ .chart {height:13rem}
+}
+@media(max-width:47.5rem){
+ .overline,.inspect {grid-template-columns:minmax(0,1fr);gap:1rem}
+ .instrument {padding:1.4rem var(--gutter);margin-inline:calc(-1 * var(--gutter));margin-top:1.4rem;row-gap:1.1rem}
+ .settings {padding-bottom:.55rem;gap:1rem}
+ .examples {gap:.43rem}
+ .examples button {font-size:.9rem;padding:.45rem .8rem}
+ .chart {height:9rem}
+ .navigator {gap:.65rem}
+ .utc-axis {grid-template-columns:1fr auto;margin-bottom:0}
+ .headings {font-size:.8rem}
+ .headings,.arrival {gap:.5rem;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr) minmax(0,1fr)}
+ .arrival {padding:.9rem 0}
+ .arrival strong {font-size:1.2rem}
+ .arrival span {font-size:clamp(.84rem,3.96vw,1.15rem);overflow-wrap:anywhere}
+ .arrival small,.arrival div:first-child small {font-size:.8rem;overflow-wrap:anywhere}
+ .differences {font-size:.9rem;gap:.55rem 1.25rem}
+ .differences b {font-size:1.45rem}
+ .legend,.impact {font-size:.875rem}
+}
+@media(forced-colors:active){
+ .chart svg {stroke:CanvasText}
+ .grid,i {background:CanvasText}
+ .examples button[aria-pressed=true]{outline:3px double CanvasText;outline-offset:-4px}
+}
+@media print{
+ .settings,.navigator {display:none!important}
+ .instrument {print-color-adjust:exact;break-inside:avoid}
+}
+</style>

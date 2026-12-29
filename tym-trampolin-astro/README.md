@@ -47,18 +47,19 @@ The Energy Olympiad online round and national final have separate records. The a
 
 ## Browser verification
 
-Run the following from the repository root after packaging the site. Chrome is the default browser. When Playwright's own Chromium is installed, `PW_CHROMIUM=1 npm test` selects it. WebKit is optional.
+Run the following from the repository root after packaging the site. Chrome is the default browser. When Playwright's own Chromium is installed, `PW_CHROMIUM=1 npm test` selects it. WebKit and Firefox are optional.
 
 ```sh
 cd tools/portfolio
 npm ci --ignore-scripts
 npm audit --audit-level=high
 npm test
-npx playwright install webkit
+npx playwright install webkit firefox
 ENGINE=webkit npm test
+ENGINE=firefox npm test
 ```
 
-The suite starts a temporary server on a random loopback port. It checks language links, redirects, keyboard and touch, downloads, the atlas, story and project interactions, video captions, playback, the newsletter, signed-out admin screens and finance dialogs with a single fictional transaction. It blocks external traffic. The subscription test uses intercepted offline responses for success, duplicate and failure. The finance fixture checks validation, confirmation and cancellation, keyboard focus, and that no write is attempted. Chrome also exercises the game service worker and checks accessibility rules with axe. No real subscriber or admin credentials are needed. Automated checks cover part of WCAG 2.2 AA. Review focus order, zoom, captions, screen reader output and game controls manually.
+The suite starts a temporary server on a random loopback port. It checks language links, redirects, keyboard and touch, downloads, the atlas, story and project interactions, video captions, playback, the newsletter, signed-out admin screens and finance dialogs with a single fictional transaction. It blocks external traffic. The subscription test uses intercepted responses for success, duplicate and failure. Chrome and WebKit run this test in offline mode. Firefox uses the same local fixtures with an unreachable loopback proxy and aborts unrecognised requests. The finance fixture checks validation, confirmation and cancellation, keyboard focus, and that no write is attempted. Chrome also exercises the game service worker and checks accessibility rules with axe. No real subscriber or admin credentials are needed. Automated checks cover part of WCAG 2.2 AA. Review focus order, zoom, captions, screen reader output and game controls manually.
 
 ## Documents, illustrations and sharing images
 

@@ -1,35 +1,48 @@
 ---
 import { pagePath, projectPath, type Locale } from "../../i18n/routes";
-import { topics, studies, ongoing, archive, portfolio, type Topic } from "../../data/portfolio";
+import { topics, studies, ongoing, archive, type Study, type Topic } from "../../data/portfolio";
+import { tr } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
 interface Props {locale: Locale}
 const {locale:l}=Astro.props;
 const cs=l==="cs";
+// The final has its own results URL. Link directly to its engineering section
+// so topic filters find the work without duplicating the case or its credit.
+const island:Pick<Study,"id"|"title"|"date"|"credit"|"summary"|"topics">={
+  id:"island",
+  title:tr("Power for an island","Elektřina pro ostrov"),
+  date:tr("12–13 Nov 2026","12.–13. 11. 2026"),
+  credit:tr("Team · Hugo Kubíček and Daniel Voženílek","Společná práce · Hugo Kubíček a Daniel Voženílek"),
+  summary:tr("In the Energy Olympiad final we paired batteries with hydrogen storage to get a fictional island through a week without wind or sun.",
+    "Ve finále Energetické olympiády jsme pro fiktivní ostrov navrhli kombinaci baterií a vodíku, aby měl elektřinu i týden bez větru a slunce."),
+  topics:["engineering","data"],
+};
 const groups=[
-  {id:"studies",title:cs?"Případové studie":"Case studies",entries:studies},
+  {id:"studies",title:cs?"Případové studie":"Case studies",entries:[island,...studies]},
   {id:"ongoing",title:cs?"Rozpracováno":"In progress",entries:ongoing},
   {id:"archive",title:cs?"Archiv projektů":"Project archive",entries:archive},
 ];
+const total=groups.reduce((sum,group)=>sum+group.entries.length,0);
 ---
 <div class="wrap">
   <header class="page-intro">
     <p class="eyebrow">{cs?"Software, data a experimenty":"Software, data and experiments"}</p>
-    <h1>{cs ? "Projekty" : "Projects"}<sup aria-hidden="true">{String(portfolio.length).padStart(2,"0")}</sup></h1>
+    <h1>{cs ? "Projekty" : "Projects"}<sup aria-hidden="true">{String(total).padStart(2,"0")}</sup></h1>
     <p class="lede">{cs?"Vyzkoušejte, jak hledáme shodu v nahrávce, měříme chybu předpovědi nebo plánujeme potravinovou pomoc." : "Try matching a recording, measuring a forecast error or planning a food donation."}</p>
   </header>
   <div id="project-index">
     <div class="filters" hidden role="group" aria-label={cs?"Filtrovat podle tématu":"Filter by topic"}>
       <button type="button" aria-pressed="true" data-filter="all">{cs?"Vše":"All"}</button>
       {Object.keys(topics).map(topic=><button type="button" aria-pressed="false" data-filter={topic}>{topics[topic as Topic][l]}</button>)}
-      <p class="mono" role="status" aria-atomic="true">{cs?"Zobrazeno":"Showing"} <span data-count>{portfolio.length}</span> / {portfolio.length}</p>
+      <p class="mono" role="status" aria-atomic="true">{cs?"Zobrazeno":"Showing"} <span data-count>{total}</span> / {total}</p>
     </div>
     {groups.map((group,index)=><section class:list={["index-group",{archive:index>0}]} id={group.id}>
       <h2>{group.title}</h2>
       <ul>
         {group.entries.map(item => <li data-topics={item.topics.join(" ")} id={`panel-${item.id}`}>
-          <a class="table-entry" href={projectPath(l,item.id)} id={`tab-${item.id}`} data-track="project_open" data-track-meta={JSON.stringify({project:item.id,source:"index"})}>
-            <Cover id={item.id} locale={l}/>
+          <a class="table-entry" href={item===island ? pagePath(l,"olympiad")+"#island" : projectPath(l,item.id)} id={`tab-${item.id}`} data-track="project_open" data-track-meta={JSON.stringify({project:item.id,source:"index"})}>
+            <Cover id={item.id} locale={l} eager={item===island || item.id==="energomapa"}/>
             <div class="entry-text">
               <div class="mono"><span>{item.credit[l]}</span><span>{item.date[l]}</span></div>
               <h3>{item.title[l]}</h3>

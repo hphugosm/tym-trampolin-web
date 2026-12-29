@@ -149,3 +149,7 @@ small,.small {font-size:8.85pt;line-height:1.37;color:var(--grey);letter-spacing
 .forecast .citations {font-size:9.4pt;margin-top:3mm}
 .forecast .print-footer a {font-size:8.7pt}
 .forecast .equation {padding:3mm 4mm;background:var(--pale);color:var(--blue);font:550 10.6pt/1.35 var(--body);margin-top:3mm}
+.chart .clocks {border-collapse:collapse;font-size:9.6pt;line-height:1.15;font-variant-numeric:tabular-nums}
+.chart .clocks th,.chart .clocks td {text-align:right;padding:1.25mm 0;border-bottom:.5pt solid #8698c6}
+.chart .clocks th:first-child {text-align:left}
+.chart .clocks tbody td:last-child {color:var(--blue);font-weight:620}

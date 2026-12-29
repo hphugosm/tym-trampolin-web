@@ -61,13 +61,22 @@ await tab.route("**/*",async route=>{
   }
   catch{return route.abort();}
 });
-// Chromium stamps the current UTC time into the PDF metadata. If these
-// two timestamps are the only changes, keep the already rendered file.
+// Chromium timestamps the PDF and allocates accessibility IDs across print jobs.
+// Keep an earlier tagged file only when all other bytes and the ID relationships
+// agree. The comparison never edits PDF bytes or removes accessibility tags.
 async function savePDF(filename,bytes) {
   const prior=await readFile(filename).catch(error=>{
     if(error.code!=="ENOENT") throw error;
   });
-  const comparable=pdf=>pdf.toString("latin1").replace(/\/(CreationDate|ModDate) \(D:\d{14}\+00'00'\)/g,"/$1");
+  const comparable=pdf=>{
+    const ids=new Map();
+    return pdf.toString("latin1")
+      .replace(/\/(CreationDate|ModDate) \(D:\d{14}\+00'00'\)/g,"/$1")
+      .replace(/\(node\d{8}\)/g,key=>{
+        if(!ids.has(key))ids.set(key,ids.size);
+        return "(node"+ids.get(key)+")";
+      });
+  };
   if(prior?.length===bytes.length && comparable(prior)===comparable(bytes)) return;
   await writeFile(filename,bytes);
 }

@@ -1,10 +1,11 @@
-"""Recompute six comparisons from the eight accompanying CSVs, offline.
+"""Recompute seven comparisons from the nine accompanying CSVs, offline.
 
 Python 3.9+. Run python3 recalculate.py or python3 recalculate.py --cs.
 Methods, provenance and limits are in README.md. Only standard modules are used.
 """
 import csv
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean, median
 import sys
@@ -118,6 +119,31 @@ def kitchen(folder):
     return totals, removals
 
 
+def clocks(folder):
+    """Compare local clock readings as shown to a reader, separate from elapsed UTC."""
+    records = rows(folder, 'flight-stops')
+    assert len(records) == len({row['geonameid'] for row in records}) == 1014
+    start = datetime(2026, 12, 24, 5, tzinfo=timezone.utc)
+    times, places, changed = [[], []], [], []
+    last = 0
+    for i, row in enumerate(records, 1):
+        sec = int(row['elapsed_s'])
+        assert int(row['stop']) == i and last < sec < 27 * 3600
+        at = start + timedelta(seconds=sec)
+        assert at.strftime('%Y-%m-%dT%H:%M:%SZ') == row['utc']
+        last = sec
+        offsets = [int(row['offset_' + edition + '_min']) for edition in ('2026e', '2026f')]
+        if offsets[0] != offsets[1]:
+            changed.append(row['place'])
+        for series, offset in zip(times, offsets):
+            wall = at.astimezone(timezone(timedelta(minutes=offset))).replace(tzinfo=None)
+            assert wall.date() == start.date() and 18 <= wall.hour < 23
+            series.append(wall)
+        places.append([row['place'], row['country_code'], sec, *offsets])
+    counts = [sum(a > b for a, b in zip(series, series[1:])) for series in times]
+    return counts, changed, places
+
+
 def report(folder, cs):
     def t(en, cz):
         return cz if cs else en
@@ -167,6 +193,11 @@ def report(folder, cs):
         lost = cancelled[packs, 'approved', 'coverage']
         print(packs, t('packs · keep / replan', 'balení · zachovat / přeplánovat'), keep, '/', plan,
               t('· meals removed', '· odebraná jídla'), len(lost))
+
+    counts, changed, _ = clocks(folder)
+    print(t('Local clock moves back · IANA 2026e / 2026f',
+            'Kroky zpět v místním čase · IANA 2026e / 2026f'), counts[0], '/', counts[1])
+    print(t('Changed arrivals', 'Změněné přílety'), ', '.join(changed))
 
 
 if __name__ == '__main__':
