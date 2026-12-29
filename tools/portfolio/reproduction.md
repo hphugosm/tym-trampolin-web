@@ -1,8 +1,8 @@
-# Tým Trampolín • Seven checks from nine tables
+# Tým Trampolín • Eight checks from ten tables
 
-**29 December 2026** · [Český návod](#sedm-kontrol-z-devíti-tabulek)
+**29 December 2026** · [Český návod](#osm-kontrol-z-deseti-tabulek)
 
-Unzip the folder. Open the CSVs as UTF-8, with a comma separator and a decimal point. Keep municipality codes as text. You can follow the recipes below in a spreadsheet. To repeat all seven checks from a terminal, use Python 3.9 or later in the unzipped folder.
+Unzip the folder. Open the CSVs as UTF-8, with a comma separator and a decimal point. Keep municipality codes as text. You can follow the recipes below in a spreadsheet. To repeat all eight checks from a terminal, use Python 3.9 or later in the unzipped folder.
 
 ```sh
 python3 recalculate.py
@@ -46,9 +46,17 @@ In `flight-stops.csv` follow `stop` in order. The 1,014 scheduled arrivals exclu
 
 Of 1,013 steps the count changes from 88 to 90. Only Havana and Santiago de Cuba change offset, from −300 to −240 minutes. Times in this exercise use the two named releases, independent of the host system. We cannot infer which release a visitor had installed.
 
-# Sedm kontrol z devíti tabulek
+### 06 • Two ways of counting the same match
 
-Rozbalte archiv. Tabulky CSV mají kódování UTF-8, oddělovačem je čárka a desetinným znaménkem tečka. Kódy obcí ponechte jako text. Níže uvedené postupy zvládnete v tabulkovém procesoru. Pro všech sedm výpočtů najednou spusťte v rozbalené složce tento příkaz s Pythonem 3.9 nebo novějším.
+Use `message-counts.csv`. First filter to `stage=labels`. Sum `count` by source `annotation` (rows) and model `outcome` (columns). The three labels are ordinary messages (`ham`), `spam` and SMS phishing (`smishing`). There are 88 test examples of SMS phishing. The model chose that label 83 times. These groups overlap on 74 messages. Recall is 74/88 and precision is 74/83.
+
+For each class, take twice the diagonal count and divide it by the sum of its row total and column total. The unweighted mean of the three F1 scores is 0.863645. Always picking the largest class would agree with 726/880 labels and miss both other classes entirely.
+
+Now select `threshold`. At a score of at least 0.60, 68 of 75 alerts would match the phishing label. Finally select `policy`. With no language specified the application deferred all 880 messages for review. There is no precision to report for zero alerts. Each stage describes the same test split, so never add their totals. The counts measure agreement with source labels. The exercise cannot verify actual fraud or performance in a particular language.
+
+# Osm kontrol z deseti tabulek
+
+Rozbalte archiv. Tabulky CSV mají kódování UTF-8, oddělovačem je čárka a desetinným znaménkem tečka. Kódy obcí ponechte jako text. Níže uvedené postupy zvládnete v tabulkovém procesoru. Pro všech osm výpočtů najednou spusťte v rozbalené složce tento příkaz s Pythonem 3.9 nebo novějším.
 
 ```sh
 python3 recalculate.py --cs
@@ -92,6 +100,14 @@ V `flight-stops.csv` postupujte podle sloupce `stop`. Mezi 1 014 přílety nepo�
 
 Z 1 013 přechodů se čas vrátí v prvním vydání 88krát a ve druhém 90krát. Pouze v Havaně a Santiagu de Cuba se změní posun z −300 na −240 minut. Výpočty využívají dvě pevně daná vydání databáze nezávisle na nastavení počítače. Nevíme, které vydání měli původní návštěvníci.
 
+### 06 • Dva pohledy na stejnou shodu
+
+V `message-counts.csv` nejprve vyberte `stage=labels`. Sečtěte `count` podle označení v datech (`annotation`, řádky) a výstupu modelu (`outcome`, sloupce). Třídy jsou běžná zpráva (`ham`), `spam` a SMS phishing (`smishing`). V datech má označení phishing 88 SMS. Model ho zvolil 83krát. Obě skupiny mají společných 74 zpráv. Záchyt je 74/88 a přesnost 74/83.
+
+Pro každou třídu vydělte dvojnásobek čísla na úhlopříčce součtem příslušného řádku a sloupce. Prostý průměr tří hodnot F1 vychází 0,863645. Pokud bychom každou zprávu zařadili do největší třídy, dosáhli bychom 726 shod z 880. Obě zbývající třídy bychom úplně minuli.
+
+Vyberte `threshold`. Při skóre alespoň 0,60 by se 68 ze 75 varování shodlo s označením phishing. Nakonec zvolte `policy`. Bez údaje o jazyce aplikace předala všech 880 zpráv k posouzení. Nevydala žádné varování, takže přesnost varování nelze určit. Všechny tři kroky popisují stejnou testovací sadu. Jejich počty nesčítejte. Porovnání s původním označením nedokládá skutečný podvod ani účinnost pro konkrétní jazyk.
+
 ## Data and provenance • Původ dat
 
 - EnergoMapa Česka 0.6.1 • ERÚ. [Licensed capacity / Výkon](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json), [population / obyvatelstvo](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json), [source notes / poznámky ke zdrojům](https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-permissions.md).
@@ -100,6 +116,7 @@ Z 1 013 přechodů se čas vrátí v prvním vydání 88krát a ve druhém 90kr�
 - Follow-up / Nový rozbor • Derived from CZSO / Upravená data ČSÚ, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Annual counts / Roční počty](https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/data/radar-data.json) · [Definition changed in 2022 / Změna definice v roce 2022](https://csu.gov.cz/pohyb-obyvatelstva-metodika). 2020–25 subset, paired forecasts and errors / Výběr 2020–25, dopočtené předpovědi a chyby. AI-assisted portfolio analysis, 29 Dec 2026 / Rozbor s pomocí AI pro portfolio, 29. 12. 2026.
 - [Energy Olympiad calculator / Kalkulačka pro finále Energetické olympiády](https://github.com/hphugosm/eon-kalkulacka-2026/tree/b63906555f5aec934d0c300df237ee641517822d) • 13. 11. 2026.
 - [NoKitchen • Decision records / Záznamy rozhodnutí 1.4.1](https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json) • 23.–29. 11. 2026.
+- ClearMessage • Hugo Kubíček. [Test results / Výsledky testu](https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/data/approved-model-audit-v1.json) · [Model card / Popis modelu](https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/MODEL_CARD.md). Mishra & Soni, [SMS dataset / Datová sada SMS](https://doi.org/10.17632/f45bkkt8pr.1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Aggregate counts only / Pouze souhrnné počty.
 - Operation: Silent Night 2.10.0 • [Public timetable / Veřejný letový plán](https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js) · [GeoNames](https://www.geonames.org/) / [Tým Trampolín](https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/THIRD-PARTY.txt), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fictional route, selected columns and added offsets / Fiktivní trasa, výběr sloupců a dopočtené posuny. IANA [2026e](https://www.iana.org/time-zones/releases/2026e) · [2026f](https://www.iana.org/time-zones/releases/2026f). Comparison by Codex / Srovnání připravil Codex, 29. 12. 2026.
 
 Tým Trampolín • team@tymtrampolin.cz

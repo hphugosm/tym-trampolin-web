@@ -30,8 +30,8 @@ export function studyPages(data,l,t,page,title) {
       `<h2>${t("SMS phishing test cases","Testovací zprávy s phishingem")}</h2>
       <strong>74 / 88</strong>
       <div class="tallies" aria-hidden="true">${Array.from({length:88},(_,i)=>`<i class="${i>=74?"lost":""}"></i>`).join("")}</div>
-      <p>${t("74 classified as phishing. The 14 outlined cases received other labels. This measures the classifier, not whether the app warns a reader.",
-        "74 SMS klasifikovaných jako phishing. Zbylých 14 dostalo jiný štítek. Počty popisují klasifikaci. Pro varování má aplikace další pravidla.")}</p>`],
+      <p>${t("The model missed 14 examples (outlined). Of the 83 messages it called phishing, 74 matched the test labels. The app has separate warning rules.",
+        "Model nerozpoznal 14 zpráv (obrysy). Z 83 SMS, které označil za phishing, se u 74 shodl s testem. Pro varování má aplikace další pravidla.")}</p>`],
     democraticon:["elbot.webp",t("The course listing on ELBOT","Kurz v katalogu ELBOT"),
       `<strong>${t("7 lessons","7 lekcí")}</strong>
       <p>${t("A flower club has to make a collective decision. What happens when members disagree?",

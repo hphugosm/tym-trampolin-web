@@ -1,4 +1,4 @@
-"""Recompute seven comparisons from the nine accompanying CSVs, offline.
+"""Recompute eight comparisons from the ten accompanying CSVs, offline.
 
 Python 3.9+. Run python3 recalculate.py or python3 recalculate.py --cs.
 Methods, provenance and limits are in README.md. Only standard modules are used.
@@ -144,6 +144,32 @@ def clocks(folder):
     return counts, changed, places
 
 
+def messages(folder):
+    # Rebuild by label so the physical order of the CSV rows never matters.
+    data = {}
+    for row in rows(folder, 'message-counts'):
+        key = (row['stage'], row['annotation'], row['outcome'])
+        count = int(row['count'])
+        assert key not in data and count >= 0
+        data[key] = count
+    classes = ('ham', 'spam', 'smishing')
+    panels = {}
+    for stage in ('labels', 'threshold', 'policy'):
+        annotations = classes if stage == 'labels' else ('other', 'smishing')
+        outcomes = classes if stage == 'labels' else ('review', 'alert')
+        matrix = [[data.pop((stage, name, result)) for result in outcomes] for name in annotations]
+        assert sum(map(sum, matrix)) == 880 and sum(matrix[-1]) == 88
+        panels[stage] = matrix
+    assert not data
+    labels = panels['labels']
+    supports = [sum(row) for row in labels]
+    predictions = [sum(col) for col in zip(*labels)]
+    assert supports == [726, 66, 88] and predictions == [733, 64, 83]
+    # F1 = 2 TP / (2 TP + FN + FP) for each of the three classes.
+    scores = [2 * labels[i][i] / (supports[i] + predictions[i]) for i in range(len(labels))]
+    return panels, scores, mean(scores), max(supports) / sum(supports)
+
+
 def report(folder, cs):
     def t(en, cz):
         return cz if cs else en
@@ -198,6 +224,18 @@ def report(folder, cs):
     print(t('Local clock moves back · IANA 2026e / 2026f',
             'Kroky zpět v místním čase · IANA 2026e / 2026f'), counts[0], '/', counts[1])
     print(t('Changed arrivals', 'Změněné přílety'), ', '.join(changed))
+
+    panels, _, macro, majority = messages(folder)
+    for stage, matrix in panels.items():
+        name = {'labels': t('Model', 'Model'), 'threshold': t('Score threshold', 'Hranice skóre'),
+                'policy': t('App without a language hint', 'Aplikace bez údaje o jazyce')}[stage]
+        matches = matrix[-1][-1]
+        selected = sum(row[-1] for row in matrix)
+        print(name, t('· matches among 88 labelled', '· shody z 88 označených'), matches,
+              t('· matches among selections', '· shody ve výběru'),
+              f'{matches}/{selected}' if selected else t('undefined (no alerts)', 'nelze určit (žádná varování)'))
+    print(t('Model · macro-F1', 'Model · macro-F1'), local(f'{macro:.6f}'),
+          t('· majority baseline accuracy', '· podíl shod při volbě většinové třídy'), local(f'{majority:.1%}'))
 
 
 if __name__ == '__main__':

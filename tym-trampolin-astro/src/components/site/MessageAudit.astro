@@ -1,0 +1,181 @@
+---
+import type { Locale } from "../../i18n/routes";
+import counts from "../../data/message-counts.json";
+import Arrow from "./Arrow.astro";
+interface Props {locale: Locale; titles:string[]}
+const {locale,titles}=Astro.props;
+const cs=locale==="cs";
+const t=(en:string,cz:string)=>cs?cz:en;
+const ratio=new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1});
+const f=(n:number)=>n.toFixed(3).replace(".",cs?",":".");
+const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
+const {labels,threshold,policy}=counts;
+const classes=[t("Ordinary","Běžná"),"Spam","Phishing"];
+const rows=labels.map(sum);
+const cols=labels.map((_,i)=>sum(labels.map(row=>row[i])));
+const scores=labels.map((row,i)=>2*row[i]/(rows[i]+cols[i]));
+const tests=sum(rows);
+const majority=rows[0]/tests;
+// Each chart starts with matching labels, then the two kinds of disagreement.
+// The fourth cell of the two binary tables is the number of matching alerts.
+const steps=[
+  {
+    questions:[t("How many phishing messages did the model find?","Kolik podvodných zpráv model rozpoznal?"),
+      t("How often was the model’s phishing label correct?","Kolik označení phishingu se shodlo s testem?")],
+    groups:[
+      [labels[2][2],labels[2][1],labels[2][0]],
+      [labels[2][2],labels[1][2],labels[0][2]],
+    ],
+    terms:[[t("phishing","phishing"),"spam",t("ordinary","běžné")],[t("phishing","phishing"),"spam",t("ordinary","běžná")]],
+    caption:t("The same 74 matches answer two questions. The model missed 14 examples in the test set. Among its own 83 phishing predictions, nine had a different source label.",
+      "Stejných 74 shod odpovídá na dvě otázky. Model nerozpoznal 14 podvodných SMS z testu. Z 83 zpráv, které sám označil za phishing, jich devět mělo v datech jiné označení."),
+  },
+  {
+    questions:[t("How many phishing messages would trigger an alert?","Kolik podvodných zpráv by vyvolalo varování?"),
+      t("How many alerts would match the phishing label?","Kolik varování by odpovídalo phishingu v testu?")],
+    groups:[[threshold[1][1],threshold[1][0]],[threshold[1][1],threshold[0][1]]],
+    terms:[[t("alerts","varování"),t("below threshold","pod hranicí")],[t("phishing","phishing"),t("other labels","jiné označení")]],
+    caption:t("Suppose a score of 0.60 or more triggered an alert. More of the alerts would match the test labels, but six fewer phishing messages would be identified. The actual app applies additional rules.",
+      "Představte si, že k varování stačí skóre alespoň 0,60. Větší podíl varování by odpovídal označení v testu. Zachycených podvodných SMS by ale bylo o šest méně. Aplikace má ještě další pravidla."),
+  },
+  {
+    questions:[t("How many phishing messages triggered an alert?","U kolika podvodných zpráv aplikace varovala?"),
+      t("How reliable were those alerts?","Jak spolehlivá byla varování?")],
+    groups:[[policy[1][1],policy[1][0]],[]],
+    terms:[[t("alerts","varování"),t("sent for review","k posouzení")],[]],
+    caption:t("With the language unspecified, the app deferred all 880 messages for review. It completed no checks. Silence provides no evidence that a message is safe.",
+      "Bez údaje o jazyce předala aplikace všech 880 zpráv k posouzení. Nedokončila žádnou kontrolu. Absence varování proto nic neříká o bezpečnosti zprávy."),
+  },
+];
+---
+<div class="panels" aria-live="polite" aria-atomic="true">
+  {steps.map((step,i)=><section class="scenario" data-current={String(i===0)}>
+    <h3>{titles[i]}</h3>
+    <div class="pair">
+      {step.groups.map((values,j)=><div class="view">
+        <h4>{step.questions[j]}</h4>
+        {sum(values)>0 ? <>
+          <p class="stat">
+            <strong>{values[0]} <span aria-hidden="true">/</span><span class="sr-only">{t("out of","z")}</span> {sum(values)}</strong>
+            <span>{i===2 ? t("Warned","S varováním") : j===0 ? t("Recall","Záchyt") : t("Precision","Přesnost")} · {ratio.format(values[0]/sum(values))}</span>
+          </p>
+          <div class="matrix" aria-hidden="true">
+            {values.map((n,k)=>Array.from({length:n},()=><i data-category={k}></i>))}
+          </div>
+          <div class="key">
+            {values.map((n,k)=><b data-category={k}>{n} {step.terms[j][k]}</b>)}
+          </div>
+        </> : <div class="empty">
+          <strong>{t("No alerts","Žádná varování")}</strong>
+          <p>{t("There are no alerts to check against the labels. Precision is undefined.",
+            "S označením v testu nelze porovnat ani jedno varování. Přesnost proto nelze spočítat.")}</p>
+        </div>}
+      </div>)}
+    </div>
+    <p>{step.caption}</p>
+  </section>)}
+</div>
+<p class="note">{t("These totals measure agreement with the dataset labels. The squares are grouped by count. You cannot trace an individual message between charts.",
+  "Porovnáváme výstup s označením ve zdrojových datech. Čtverečky jsou seřazené podle skupin. Konkrétní SMS mezi grafy sledovat nelze.")}</p>
+<details>
+  <summary>{t("Count all 880 predictions and calculate F1","Všech 880 předpovědí a výpočet F1")}</summary>
+  <div class="audit">
+    <div>
+      <table>
+        <caption>{t("Each row is a test label. The three centre columns show the model’s predictions.","V řádcích je označení z testu. Tři prostřední sloupce ukazují odhad modelu.")}
+          <span class="compact" aria-hidden="true">{t("O = ordinary, S = spam, P = phishing.","B = běžná, S = spam, P = phishing.")}</span>
+        </caption>
+        <thead><tr><th scope="col">Test</th>{classes.map(name=><th scope="col" aria-label={name}>
+          <span class="compact" aria-hidden="true">{name[0]}</span><span class="full">{name}</span>
+        </th>)}
+          <th scope="col"><span aria-hidden="true">Σ</span><span class="sr-only">{t("Row total","Součet řádku")}</span></th></tr></thead>
+        <tbody>
+          {labels.map((row,i)=><tr>
+            <th scope="row">{classes[i]}</th>{row.map((n,j)=><td class:list={{match:i===j}}>{n}</td>)}<td>{rows[i]}</td>
+          </tr>)}
+        </tbody>
+        <tfoot><tr><th scope="row">{t("Total","Celkem")}</th>{cols.map(n=><td>{n}</td>)}<td>{tests}</td></tr></tfoot>
+      </table>
+      <a class="text-link" download href="/media/portfolio/message-counts.csv">{t("Counts for all three stages","Počty pro všechny tři kroky")} · CSV <Arrow dir="down" size={16}/></a>
+    </div>
+    <div>
+      <h3>{t("Why count each class equally?","Proč dát třídám stejnou váhu?")}</h3>
+      <p>{t(`Calling every message ordinary would get ${ratio.format(majority)} of the labels right and miss every phishing example.`,
+            `Kdyby model označil všechny zprávy za běžné, trefil by se v ${ratio.format(majority)} případů. Neodhalil by přitom ani jeden phishing.`)}</p>
+      <p>{t("For each class, double the number of matches and divide by the sum of its row and column totals. For phishing this gives",
+        "Pro každou třídu vydělte dvojnásobek počtu shod součtem příslušného řádku a sloupce. U phishingu tak vyjde")}
+        <strong class="formula">F1 = 2 × {labels[2][2]} / ({rows[2]} + {cols[2]}) = {f(scores[2])}</strong>
+      </p>
+      <p>{t(`Ordinary messages score ${f(scores[0])} and spam ${f(scores[1])}. Averaging all three unrounded scores gives a macro-F1 of ${f(sum(scores)/3)}.`,
+        `U běžných zpráv vychází ${f(scores[0])} a u spamu ${f(scores[1])}. Průměr ze tří nezaokrouhlených hodnot je macro-F1 ${f(sum(scores)/3)}.`)}</p>
+    </div>
+  </div>
+</details>
+<style>
+.scenario {padding-top:1.55rem;border-top:1px solid #b5c1de;display:grid;gap:1.4rem}
+:global(.choices:not([hidden])) + .panels .scenario > h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.pair,.audit {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,4vw,4.2rem)}
+.view {display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:1rem;align-items:start;container-type:inline-size}
+.view h4 {grid-row:1}
+.view h4,.audit h3 {font:600 clamp(1.35rem,2.1vw,2.1rem)/1.13 var(--display);letter-spacing:-.043em;text-wrap:pretty;max-width:23em}
+.stat,.key {display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem 1rem}
+.stat {justify-content:space-between}
+.stat strong,.empty strong {font:570 clamp(2.15rem,3.8vw,3.7rem)/1.04 var(--display);letter-spacing:-.06em;color:var(--blue)}
+.stat strong>span[aria-hidden] {color:#5c667c;font-weight:410}
+.stat>span {font:600 .93rem/1.35 var(--mono);letter-spacing:-.02em}
+.matrix {display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:clamp(2px,.85cqw,6px)}
+.matrix i,.key b::before{display:block;aspect-ratio:1;background:var(--blue)}
+.matrix [data-category="1"],.key [data-category="1"]::before {background:repeating-linear-gradient(45deg,#d43d15,#d43d15 2px,#fff 2px,#fff 5px);border:1px solid #ae3714}
+.matrix [data-category="2"],.key [data-category="2"]::before {background:transparent;border:2px solid var(--ink)}
+.key b {display:flex;gap:.45rem;align-items:center;font-size:.95rem;font-weight:540}
+.key b::before {content:"";width:.9rem;flex:none}
+.empty {grid-row:2 / span 3}
+.empty strong {display:block;margin-bottom:1rem}
+.scenario>p,.empty p {max-width:49rem;color:#313342}
+.note {max-width:51rem}
+details {border-block:1px solid #b5c1de;padding:.4rem 0}
+summary {cursor:pointer;font-size:1.05rem;font-weight:600;line-height:1.4;padding:.9rem 0}
+.audit {padding:1rem 0 1.75rem}
+.audit p {margin-top:1rem}
+.formula {display:block;margin-top:.85rem;color:var(--blue);font:580 clamp(1.1rem,1.58vw,1.8rem)/1.35 var(--display);letter-spacing:-.03em}
+table {border-collapse:collapse;width:100%;margin-bottom:1.4rem;font-variant-numeric:tabular-nums}
+caption {text-align:left;margin-bottom:.8rem}
+th,td {padding:.78rem .36rem;border-bottom:1px solid #b5c1de;line-height:1.3;text-align:center}
+th:first-child {text-align:left;padding-left:0}
+td {white-space:nowrap}
+.compact {display:none}
+thead th,tfoot>* {border-color:#707998}
+tfoot>* {border-top:1.5px solid var(--ink);font-weight:600}
+.match {color:var(--blue);font-weight:700;background:white}
+@container(max-width:23rem){
+ .matrix{gap:.82cqw}
+ .key {gap:.3rem .6rem}
+ .key b {font-size:.88rem;gap:.32rem}
+ .key b::before{width:.74rem}
+ .stat{gap:.25rem .4rem}
+ .stat>span{font-size:.8rem}
+ .stat strong{font-size:clamp(1.7rem,11.1cqw,2.4rem)}
+}
+@media(max-width:70rem){
+ .audit {grid-template-columns:1fr;gap:2rem}
+ .audit>div {max-width:46rem}
+}
+@media(max-width:48rem){
+ .pair {grid-template-columns:1fr;row-gap:1.55rem}
+ .view {display:grid;grid-row:auto;grid-template-rows:auto;row-gap:.8rem}
+ .view + .view {border-top:1px solid #b5c1de;padding-top:1.4rem}
+ .empty {grid-row:auto}
+}
+@media(max-width:30rem){
+ .compact {display:inline}
+ caption .compact {display:block}
+ th .full {display:none}
+ th,td {font-size:clamp(.8rem,3.5vw,.94rem);padding:.68rem .1rem;overflow-wrap:anywhere}
+}
+@media(forced-colors:active){
+ .matrix i,.key b::before {forced-color-adjust:none;background:CanvasText}
+ .matrix [data-category="1"],.key [data-category="1"]::before {border-color:CanvasText;background:repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px)}
+ .matrix [data-category="2"],.key [data-category="2"]::before {border-color:CanvasText}
+ .match {text-decoration:underline}
+}
+</style>

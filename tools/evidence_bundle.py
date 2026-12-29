@@ -13,10 +13,30 @@ APP = TOOLS.parent / 'tym-trampolin-astro'
 NAME = 'reproduce.zip'
 
 
+def source(name):
+    return json.loads((APP / ('src/data/' + name + '.json')).read_text(encoding='utf-8'))
+
+
+def write_message_counts(folder):
+    # Rows are source annotations. The first stage predicts three labels.
+    # Later stages have only aggregate alert counts, so the two other labels
+    # are pooled. Counts at different stages refer to the same test split.
+    classes = ('ham', 'spam', 'smishing')
+    with (folder / 'message-counts.csv').open('w', newline='', encoding='utf-8') as file:
+        writer = csv.writer(file, lineterminator='\n')
+        writer.writerow(['stage', 'annotation', 'outcome', 'count'])
+        for stage, matrix in source('message-counts').items():
+            labels = classes if stage == 'labels' else ('other', 'smishing')
+            results = classes if stage == 'labels' else ('review', 'alert')
+            for label, row in zip(labels, matrix):
+                for outcome, n in zip(results, row):
+                    writer.writerow([stage, label, outcome, n])
+
+
 def contents(folder):
     files = {name + '.csv': folder / (name + '.csv') for name in
              ('solar-population', 'charging-groups', 'island-cases', 'migration-errors',
-              'migration-input', 'migration-forecasts', 'kitchen-portions', 'kitchen-changes', 'flight-stops')}
+              'migration-input', 'migration-forecasts', 'kitchen-portions', 'kitchen-changes', 'flight-stops', 'message-counts')}
     files.update({'README.md': TOOLS / 'portfolio/reproduction.md', 'recalculate.py': TOOLS / 'recalculate.py',
                   'regional_forecast.py': TOOLS / 'regional_forecast.py', 'check_workbooks.py': TOOLS / 'check_workbooks.py',
                   'czso-workbooks.json': TOOLS / 'portfolio/czso-workbooks.json'})
@@ -24,9 +44,6 @@ def contents(folder):
 
 
 def check(folder):
-    def source(name):
-        return json.loads((APP / ('src/data/' + name + '.json')).read_text(encoding='utf-8'))
-
     with ZipFile(folder / NAME) as archive:
         files = contents(folder)
         assert archive.testzip() is None and archive.namelist() == list(files)
@@ -88,6 +105,13 @@ def check(folder):
     assert source('flight') == plan
     assert sum(1 for row in plan if row[2] >= 19 * 3600) == 217
 
+    matrices, scores, macro, majority = recalculate.messages(folder)
+    assert matrices == source('message-counts')
+    assert [round(f, 6) for f in scores] == [0.986977, 0.738462, 0.865497]
+    assert round(macro, 6) == 0.863645 and majority == 0.825
+    assert matrices['threshold'] == [[785, 7], [20, 68]]
+    assert matrices['policy'] == [[792, 0], [88, 0]]
+
     totals, removed = recalculate.kitchen(folder)
     decisions = {(item['packs'], item['status']): item for item in source('kitchen')}
     for (packs, status, strategy), n in totals.items():
@@ -107,10 +131,11 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions must be enabled.')
     destination = APP / 'public/media/portfolio'
+    write_message_counts(destination)
     with ZipFile(destination / NAME, 'w') as archive:
         for name, file in contents(destination).items():
             info = ZipInfo(name, date_time=(2026, 12, 29, 0, 0, 0))
             info.external_attr = 0o100644 << 16
             archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
     check(destination)
-    print('Verified seven recalculations and fourteen files in', NAME)
+    print('Verified eight recalculations and fifteen files in', NAME)

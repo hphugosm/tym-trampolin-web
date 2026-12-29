@@ -137,6 +137,8 @@ const entries: Study[] = [
       source(repo + "clearmessage-evohacks", "Source code", "Zdrojový kód", "repo"),
       source(sources.evo, "Devpost · 2nd place", "Devpost · 2. místo"),
       source(messageSource + "docs/MODEL_CARD.md", "Model and evaluation", "Model a vyhodnocení"),
+      source(messageSource + "docs/data/approved-model-audit-v1.json", "Original test counts · JSON", "Původní výsledky testu · JSON"),
+      source("https://data.mendeley.com/datasets/f45bkkt8pr/1", "Dataset · Mishra and Soni, 2022", "Datová sada · Mishra a Soni, 2022"),
       source(messageSource + "docs/PUBLISHING.md", "Public demo limitations", "Omezení veřejné ukázky"),
       source(messageSource + "docs/submission/DEVPOST.md", "Development notes", "Poznámky k vývoji"),
     ],

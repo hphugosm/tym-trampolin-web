@@ -364,9 +364,10 @@ async function projects(locale){
       assert.equal(await p.locator(".scenario:visible").count(),1);
       const panel=panels.nth(i);
       if(id==="clearmessage"){
-        assert.equal(await panel.locator(".matrix i").count(),88);
-        assert.equal(await panel.locator('.matrix i[data-category="0"]').count(),[74,68,0][i]);
-        assert.equal(await panel.locator('.matrix i[data-category="1"]').count(),[11,20,88][i]);
+        const annotated=panel.locator(".view").first();
+        assert.equal(await annotated.locator(".matrix i").count(),88);
+        assert.equal(await annotated.locator('.matrix i[data-category="0"]').count(),[74,68,0][i]);
+        assert.equal(await annotated.locator('.matrix i[data-category="1"]').count(),[11,20,88][i]);
       }else{
         const expected=id==="nokitchen"?[[297,297],[305,305],[309,310]]:
           [[925.38,1087.62],[14.33,14.25],[11.62,11.18]];
@@ -880,9 +881,14 @@ async function members(locale) {
     await visible(p,".print-only");
     await p.emulateMedia({media:"screen"});
     if(i===0){
+      const target=paths.projects[locale]+"energomapa/#charging";
       await p.locator('.sample a[href$="#charging"]').click();
+      // WebKit can move focus to the fragment when the document finishes
+      // loading. Wait for that navigation before starting the keyboard step.
+      await p.waitForURL(base+target,{waitUntil:"load"});
       await visible(p,"#charging");
       await p.locator("#charging summary").focus();
+      await focusIs(p,"#charging summary");
       await p.keyboard.press("Enter");
       const data=p.locator('#charging [download]');
       await data.waitFor({state:"visible"});
@@ -981,6 +987,60 @@ async function pairedEvidence(locale) {
   await shared("#explore","clearmessage/?stage=policy#explore");
   await lang("clearmessage/?stage=policy#explore");
   assert.equal(await p.locator('.scenario:visible .matrix [data-category="1"]').count(),88);
+}
+
+async function messageCounts(locale) {
+  const p=await opened(320);
+  const cs=locale==="cs";
+  await goto(p,paths.projects[locale]+"clearmessage/#explore");
+  const controls=p.locator("#explore .choices button");
+  const visiblePanel=p.locator("#explore .scenario:visible");
+  const groups=[[[74,11,3],[74,8,1]],[[68,20],[68,7]],[[0,88],[]]];
+  for(let stage=0;stage<3;stage++){
+    await controls.nth(stage).press("Enter");
+    await focusIs(p,'#explore .choices button[aria-pressed="true"]');
+    for(let i=0;i<2;i++){
+      const view=visiblePanel.locator(".view").nth(i);
+      const expected=groups[stage][i], total=expected.reduce((a,b)=>a+b,0);
+      assert.equal(await view.locator(".matrix i").count(),total);
+      const heading=await view.locator("h4").boundingBox(),body=await view.locator(".stat,.empty").boundingBox();
+      assert(heading.y+heading.height<=body.y+1,"question precedes answer");
+      if(!total){
+        assert.match(await view.innerText(),cs?/nelze spočítat/:/undefined/);
+        assert.doesNotMatch(await view.innerText(),/0\s*\/\s*0|NaN|Infinity|%/);
+        continue;
+      }
+      assert.deepEqual((await view.locator(".key b").allTextContents()).map(s=>parseInt(s,10)),expected);
+      for(const [category,n] of expected.entries()){
+        assert.equal(await view.locator('.matrix i[data-category="'+category+'"]').count(),n);
+      }
+      const percent=await view.locator(".stat > span").innerText();
+      const digits=percent.replace(",",".").match(/[\d.]+/)[0];
+      assert.equal(+digits,Number((expected[0]*100/total).toFixed(1)));
+    }
+    await scan(p,"message-ratios-"+locale+"-"+stage);
+  }
+  await controls.first().press("Space");
+  await p.locator("#explore summary").press("Enter");
+  await visible(p,"#explore table");
+  const rows=await p.locator("#explore table tr:has(td)").evaluateAll(list=>list.map(tr=>[...tr.querySelectorAll("td")].map(td=>Number(td.textContent))));
+  assert.deepEqual(rows,[[720,5,1,726],[10,48,8,66],[3,11,74,88],[733,64,83,880]]);
+  const scores=rows.slice(0,3).map((row,i)=>2*row[i]/(row[3]+rows[3][i]));
+  const details=(await p.locator("#explore details").innerText()).replaceAll(",",".");
+  for(const score of [...scores,scores.reduce((a,b)=>a+b)/3])assert(details.includes(score.toFixed(3)));
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await scan(p,"message-counts-"+locale);
+  const spacing=await p.addStyleTag({content:"html * {line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p {margin-bottom:2em!important}"});
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  assert(await p.locator("#explore td").evaluateAll(cells=>cells.every(cell=>{
+    const range=document.createRange();
+    range.selectNodeContents(cell);
+    return range.getClientRects().length===1 && cell.scrollWidth<=cell.clientWidth+1;
+  })),"all counts remain on one line");
+  await spacing.evaluate(el=>el.remove());
+  const [file]=await Promise.all([p.waitForEvent("download"),p.locator("#explore details a[download]").click()]);
+  assert.equal(file.suggestedFilename(),"message-counts.csv");
+  assert((await readFile(await file.path())).equals(await readFile(join(dist,"media/portfolio/message-counts.csv"))));
 }
 
 async function experiments(locale) {
@@ -1102,6 +1162,11 @@ async function noJS(){
     await goto(p,paths.olympiad[l]);
     assert.equal(await p.locator("#calculator tbody tr").count(),4);
     assert(!await p.locator("#battery-price").isVisible());
+    await goto(p,paths.projects[l]+"clearmessage/");
+    assert.equal(await p.locator("#explore .choices:visible").count(),0);
+    assert.equal(await p.locator("#explore .scenario:visible h3").count(),3);
+    await p.locator("#explore summary").click();
+    assert.equal(await p.locator("#explore tbody tr:visible").count(),3);
     await goto(p,paths.projects[l]+"silent-night/");
     assert.equal(await p.locator(".flight input:visible").count(),0);
     assert.deepEqual(await p.locator(".flight [data-place]").allTextContents(),["Havana","Lucaya"]);
@@ -1290,6 +1355,7 @@ try{
     await test("Book club lesson, 12 plans and private notes · "+lang,()=>participation(lang));
     await test("Member evidence, printing, flipped card and charging test · "+lang,()=>members(lang));
     await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));
+    await test("Message labels, alerts, scores and CSV · "+lang,()=>messageCounts(lang));
     await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
     await test("Responsive screenshots, originals and keyboard · "+lang,()=>screenshots(lang));
