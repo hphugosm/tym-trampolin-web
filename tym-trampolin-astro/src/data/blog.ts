@@ -1,5 +1,12 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import slugs from "../i18n/blog-slugs.json";
 import { blogPath, type Locale } from "../i18n/routes";
+
+export function blogHref(locale: Locale, slug: string) {
+  const mapping = slugs as Record<string, Record<Locale, string>>;
+  const canonical = Object.entries(mapping).find(([id, pair]) => id === slug || Object.values(pair).includes(slug));
+  return blogPath(locale, canonical?.[1][locale] ?? slug);
+}
 
 export type BlogEntry = CollectionEntry<"blog">;
 
@@ -52,7 +59,7 @@ export function blogAlternates(entry: BlogEntry, entries: BlogEntry[]) {
     .filter((item) => blogIdentity(item).slug === slug)
     .map((item) => {
       const { locale } = blogIdentity(item);
-      return [locale, blogPath(locale, slug)];
+      return [locale, blogHref(locale, slug)];
     })) as Partial<Record<Locale, string>>;
 }
 
@@ -121,3 +128,29 @@ export const blogCopy = {
     back: "Zpět na TT Blog",
   },
 };
+
+// Verified against the public publisher pages on 29 December 2026.
+// These are external publication records. The portfolio does not republish their bodies.
+export const publishedWriting = [
+  {
+    title: 'The AI Trick That Works by Refusing to Help You',
+    href: 'https://sites.google.com/acga.cz/shake-magazine-october-2026/home/tech-corner',
+    lang: 'en', language: 'EN',
+    issue: {en: 'October 2026', cs: 'Říjen 2026'},
+    description: {en: 'An explanation of research on AI assistance and learning, with a practical suggestion to pause before asking for help.', cs: 'Srozumitelné představení výzkumu o pomoci AI při učení a praktický návrh zastavit se před žádostí o nápovědu.'},
+  },
+  {
+    title: 'Bailar para Aprender Español: Un Día de Flamenco',
+    href: 'https://sites.google.com/acga.cz/shake-magazine-october-2026/home/un-d%C3%ADa-de-flamenco',
+    lang: 'es', language: 'ES / EN',
+    issue: {en: 'October 2026', cs: 'Říjen 2026'},
+    description: {en: 'A report in Spanish and English on a school outing exploring flamenco, language and Spanish culture.', cs: 'Reportáž ve španělštině a angličtině ze školní akce věnované flamencu, jazyku a španělské kultuře.'},
+  },
+  {
+    title: 'Tým Trampolín mezi nejlepšími v Energetické olympiádě',
+    href: 'https://sites.google.com/acga.cz/shakemagazinenovember2026/home/t%C3%BDm-trampol%C3%ADn-mezi-nejlep%C5%A1%C3%ADmi-v-energetick%C3%A9-olympi%C3%A1d%C4%9B',
+    lang: 'cs', language: 'CS',
+    issue: {en: 'November 2026', cs: 'Listopad 2026'},
+    description: {en: 'A first-person report on the team’s final-round energy design challenge. Official round-specific results are documented separately in the portfolio.', cs: 'Autorská reportáž o finálové výzvě při navrhování energetiky modelového ostrova. Přesné výsledky jednotlivých kol dokládá samostatně portfolio.'},
+  },
+];

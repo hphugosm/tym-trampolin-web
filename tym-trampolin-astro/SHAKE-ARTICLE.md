@@ -74,3 +74,15 @@ qrencode -t SVG -o shake-article-qr.svg 'PASTE_THE_VERIFIED_PUBLIC_ARTICLE_URL_H
 This command is documentation only; no placeholder QR is shipped. Scan the final
 code on a phone before printing and keep its white quiet zone intact. Once it is
 printed, preserve the article slug so the code keeps working.
+
+## December 2026 migration
+
+Both language records now live in `src/content/blog/the-ai-trick-that-works-by-refusing-to-help-you/`. The public Czech slug remains `ai-ktera-pomaha-tim-ze-neporadi`. The old standalone article route has been removed. The shared Astro site shell renders the article with the rest of the portfolio.
+
+The original article was independently verified in SHAKE’s October 2026 online issue at https://sites.google.com/acga.cz/shake-magazine-october-2026/home/tech-corner . Both records now cite that publisher page. Its existence establishes online publication. A separate printed issue has not been verified.
+
+The challenge supports a 30-second countdown derived from a wall-clock deadline, an optional explanation, two progressive hints, a full solution and reset. The “Use the challenge without a timer” control offers the same learning sequence immediately. The timer never announces every second through a live region. Responses remain in memory on the current page and are discarded on navigation. No answer is sent to analytics or a backend.
+
+The scripted tutoring comparison supports left/right arrows, Home and End. The study prompt can be copied using the Clipboard API with a selectable-text fallback. Without JavaScript, the article, research comparison, source links, full study prompt, question and expandable explanation remain available. Reduced motion disables decorative movement. The illustration is original CSS geometry.
+
+The source study is attributed to Poulidis, Bastani and Bastani. The accompanying activity is an educational adaptation. The page makes no claim that its 30-second rule was tested by the cited study or that the article is a peer-reviewed publication by the team.

@@ -86,3 +86,11 @@ Náhled přes `npm run dev` zobrazuje jen vydané články. Pro místní kontrol
 rozpracovaného textu nastav dočasně `draft: false`; před commitem ho vrať na
 `true`, pokud článek ještě nechceš vydat. Zkontroluj také druhý jazyk, odkazy,
 zdrojové číslo časopisu a zobrazení na telefonu.
+
+## Portfolio redesign, December 2026
+
+The blog and both SHAKE article languages are Astro pages. `src/data/blog.ts` exports `blogHref(locale, slug)`, which resolves the stable article identity through `src/i18n/blog-slugs.json`. Keep article directories language-neutral. This preserves the English URL and the existing Czech URL `/cs/blog/ai-ktera-pomaha-tim-ze-neporadi/` while storing the two records together.
+
+`BlogArticle.astro` selects `ShakeArticle.astro` for `presentation: shake-study`. The feature component produces article content only. The site page provides the document, navigation, footer, canonical URL, language links and metadata. No separate catch-all route or second HTML document is required for the SHAKE feature.
+
+`publishedWriting` contains external publication records verified against the publisher’s public article pages. It links to the school’s original online issues and does not republish their contents. An issue month is recorded where an exact issue day is unavailable. Printed publication is not inferred from online availability.

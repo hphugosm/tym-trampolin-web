@@ -5,10 +5,12 @@ author: "Hugo Kubíček"
 publishedAt: "2026-10-20"
 draft: false
 presentation: "shake-study"
-readingMinutes: 3
+readingMinutes: 5
 tags: ["AI", "Learning", "SHAKE Magazine"]
 magazine:
   name: "SHAKE Magazine"
+  issue: "October 2026 · online"
+  url: "https://sites.google.com/acga.cz/shake-magazine-october-2026/home/tech-corner"
 ---
 
 Artificial intelligence has become an everyday part of studying, allowing students to solve difficult problems, understand complicated topics and complete assignments faster than ever before. Whenever we get stuck, the answer is usually just a few clicks away. However, while AI makes studying easier, recent research suggests that this convenience might come at an unexpected cost. What if getting help too quickly is actually preventing us from learning?

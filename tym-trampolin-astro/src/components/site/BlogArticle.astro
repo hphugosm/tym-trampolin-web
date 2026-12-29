@@ -1,4 +1,5 @@
 ---
+import ShakeArticle from "../shake/ShakeArticle.astro";
 import { getCollection } from "astro:content";
 import { blogCopy, blogDate, readingMinutes, renderBlogPart, type BlogEntry } from "../../data/blog";
 import { pagePath, type Locale } from "../../i18n/routes";
@@ -14,7 +15,7 @@ const magazine = entry.data.magazine;
 const contents = headings.filter((heading) => heading.depth === 2);
 ---
 
-<article class="blog-article blog-shell" data-blog-article data-article-id={entry.id}>
+{entry.data.presentation === "shake-study" ? <ShakeArticle entry={entry} locale={locale} /> : <article class="blog-article blog-shell" data-blog-article data-article-id={entry.id}>
   <header class="blog-article-header">
     <a class="blog-back label" href={pagePath(locale, "blog")}>← {t.back}</a>
     <div class="blog-card-meta label">
@@ -58,4 +59,4 @@ const contents = headings.filter((heading) => heading.depth === 2);
       <div class="blog-end"><a href={pagePath(locale, "blog")} class="btn-outline">← {t.all}</a></div>
     </div>
   </div>
-</article>
+</article>}
