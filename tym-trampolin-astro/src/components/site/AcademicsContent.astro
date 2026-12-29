@@ -39,6 +39,7 @@ const examples = [
       <p class="lede">{cs?"Tým Trampolín vznikl na Anglicko-českém gymnáziu Amazon v Praze. Dnes má čtyři členy z Prahy a Děčína. V portfoliu najdete software, analýzy dat i výukové materiály." : "Tým Trampolín began at Anglicko-české gymnázium Amazon, a secondary school in Prague. We now have four members in Prague and Děčín. Our portfolio brings together software, data studies and teaching materials."}</p>
       <div class="actions">
         <a href="#results" class="button">{cs?"Ověřit výsledky":"Verify results"} <Arrow dir="down" size={18}/></a>
+        <a class="text-link" href={pagePath(l,"journal")}>{cs?"Výzkumný deník":"Research log"} <Arrow dir="right" size={18}/></a>
         <a href="#contributions" class="text-link">{cs?"Zapojení členů":"Meet the members"} <Arrow dir="down" size={18}/></a>
       </div>
     </div>
@@ -57,6 +58,10 @@ const examples = [
       </div>
     </section>
   </header>
+  <p class="edition-note">
+    {cs?"Texty portfolia, nové rozbory a tiskové podklady připravil OpenAI Codex.":"OpenAI Codex prepared the portfolio text, follow-up analyses and print materials."}
+    <a href={pagePath(l,"journal")+"#production"}>{cs?"Jak vzniklo toto vydání":"How this edition was made"}</a>
+  </p>
   <section id="results" aria-labelledby="r-heading">
     <div class="section-top">
       <h2 id="r-heading">{cs?"Ověřitelné výsledky":"Verified results"}</h2>
@@ -143,6 +148,8 @@ const examples = [
   </section>
 </div>
 <style>
+.edition-note {margin:0 0 2.25rem;font-size:.96rem;color:var(--muted);max-width:64em}
+.edition-note a {color:var(--blue)}
 .report {display:flex;align-items:center;gap:1.55rem;padding:1.55rem 1.85rem;background:var(--wash);color:var(--blue);margin-bottom:3rem}
 .report span+span {font:560 clamp(1.45rem,2.38vw,2.6rem)/1.13 var(--display);letter-spacing:-.043em}
 .report :global(svg) {margin-left:auto}

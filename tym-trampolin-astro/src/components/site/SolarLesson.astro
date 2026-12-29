@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import type {Locale} from "../../i18n/routes";
 import { projectPath } from "../../i18n/routes";
 import { solarProblem } from "../../data/solar-problem";
@@ -13,6 +14,7 @@ const test=projectPath(l,"energomapa")+"?metric=per-person&area=CZ031&population
   <div>
     <p class="eyebrow">{cs?"Do výuky · 10 minut":"Classroom exercise · 10 min"}</p>
     <h2 id="lesson-title">{cs?"Koho počítáme?":"Whom do we count?"}</h2>
+    <AnalysisCredit locale={Astro.props.locale} check="solar"/>
     <p>{cs?"Stejný výkon, dva různé počty obyvatel. Stačí kalkulačka. Stranu s řešením můžete rozdat později.":"One capacity figure, two population counts. All you need is a calculator. Hand out the answer key separately."}</p>
     <div class="actions">
       <a class="button" download href={`/press/solar-method-${l}.pdf`}>{cs?"Pracovní list a řešení":"Worksheet and answers"} · PDF <Arrow dir="down" size={18}/></a>

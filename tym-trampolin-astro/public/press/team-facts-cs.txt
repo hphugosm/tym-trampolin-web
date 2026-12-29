@@ -1,12 +1,14 @@
 TÝM TRAMPOLÍN   /   PODKLADY PRO MÉDIA   /   29. 12. 2026
 We take leaps.
+Portfolio a navazující analýzy připravil OpenAI Codex.
+https://tymtrampolin.cz/cs/pro-instituce/vyzkumny-denik/
 https://tymtrampolin.cz/cs/   •   team@tymtrampolin.cz
 
 Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Čtyři členové týmu dnes studují v Praze a Děčíně. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi.
 
 ČLENOVÉ
 Hugo Kubíček · Vedoucí týmu
-Hugo vytvořil EnergoMapu a YEZAM, laboratoř pro rozpoznávání hudby v nahrávce. S klasifikátorem zpráv ClearMessage získal druhé místo na EVOHACKS.
+Hugo vytvořil EnergoMapu a YEZAM, laboratoř pro rozpoznávání hudby v nahrávce. Pod značkou Tým Trampolín samostatně vyvinul ClearMessage a získal druhé místo na EvoHacks2026.
 https://tymtrampolin.cz/cs/tym/hugo-kubicek/
 Daniel Voženílek · Člen týmu
 Daniel s Hugem vytvořil pomocí AI první web pro podporovatele. Společně představili dvě videa ve finále DemocraTIConu a přihlásili se do Tour de App.
@@ -27,7 +29,7 @@ SOUTĚŽE
 https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2
 2026-10-16 · Energetická olympiáda · Celostátní online kolo · 1. místo · 22 bodů · 59 min 8 s · Tým
 https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1
-2026-10-11 · EVOHACKS · AI pro automatizaci · 2. místo · ClearMessage · Hugo Kubíček
+2026-10-11 · EvoHacks2026 · AI pro automatizaci · 2. místo · ClearMessage · Hugo Kubíček
 https://devpost.com/software/clearmessage-ai-phishing-detection
 2026-04-10 · DemocraTICon · Celostátní finále · Olomouc · 3. místo · 11 finalistů · Tým
 https://www.democraticon.org/minule-rocniky/2026
@@ -62,8 +64,8 @@ Párování vrcholů · A. Wang, ISMIR 2003 · PDF · https://www.princeton.edu/
 Zpracování zvuku v prohlížeči · MDN · https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API
 
 ClearMessage · 10.–11. 10. 2026
-Prototyp vysvětlí, proč zpráva působí podezřele, a nabídne další krok. Druhé místo na EVOHACKS 2026.
-Devpost uvádí Huga jako jediného autora. V dokumentaci popisuje také využití Codexu při implementaci a testování.
+Prototyp Huga Kubíčka vysvětlí, proč zpráva působí podezřele, a nabídne další krok. Hugo s tímto samostatným projektem získal druhé místo na EvoHacks2026.
+ClearMessage vyvinul samostatně Hugo Kubíček pod značkou Tým Trampolín a získal s ním druhé místo na EvoHacks2026. Devpost uvádí Huga jako jediného autora. Při vývoji a testování využil Codex.
 Průměr F1 přes tři třídy (macro-F1) byl na dříve použité sadě 0,864. Nezávislý test na nových zprávách dosud chybí. Z 88 phishingových SMS zařadil 74 správně, 11 mezi spam a tři mezi běžné zprávy. Hugo získal druhé místo v online hackathonu zaměřeném na automatizaci pomocí AI.
 Z klasifikace nepoznáme, kdy aplikace zobrazí varování. Při neuvedeném jazyce předala všech 880 zpráv k posouzení a nedokončila žádnou kontrolu. Veřejné demo přehrává předem připravený příklad. Natrénované váhy nejsou dostupné.
 https://tymtrampolin.cz/cs/projekty/clearmessage/

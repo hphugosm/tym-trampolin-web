@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import type { Locale } from "../../i18n/routes";
 import Arrow from "./Arrow.astro";
 import ShareStudy from "./ShareStudy.astro";
@@ -22,6 +23,7 @@ const source=decinSource+"results/migration_2022/";
   <div class="finding">
     <p class="eyebrow">{cs?"Nový rozbor · saldo obcí":"New analysis · municipal net migration"}</p>
     <h2 id="pair-title">{cs?"Stačí k obratu jediná obec?":"Can one town change the result?"}</h2>
+    <AnalysisCredit locale={Astro.props.locale} check="municipal-errors"/>
     <p>{cs?"Za sedm let vyšel výběr modelu v průměru přesnější o 0,082 osoby. V kolika obcích měl ale skutečně menší chybu než klouzavý průměr B2?":"Across seven years the selector reduced mean error by 0.082 people. In how many places did it actually beat the moving average, B2?"}</p>
     <div class="distribution" aria-hidden="true">
       {[counts.better,counts.tie,counts.worse].map(n=><i style={`flex:${n}`}></i>)}

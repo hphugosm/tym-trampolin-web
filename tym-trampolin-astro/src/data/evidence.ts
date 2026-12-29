@@ -58,12 +58,21 @@ export const sources = {
   clockAfter: "https://www.iana.org/time-zones/releases/2026f",
 };
 export const tr = (en: string, cs: string): Localized<string> => ({ en, cs });
+// The team name is a brand here. It does not imply joint authorship.
+export const clearMessageAward = tr(
+  "ClearMessage was developed independently by Hugo Kubíček under the Tým Trampolín name and won second place at EvoHacks2026.",
+  "ClearMessage vyvinul samostatně Hugo Kubíček pod značkou Tým Trampolín a získal s ním druhé místo na EvoHacks2026.",
+);
+export const clearMessageCredit = tr(
+  clearMessageAward.en + " Devpost lists Hugo as the sole creator. He used Codex for implementation and tests.",
+  clearMessageAward.cs + " Devpost uvádí Huga jako jediného autora. Při vývoji a testování využil Codex.",
+);
 export const members = [
   {
     id: "hugo-kubicek", name: "Hugo Kubíček", role: tr("Team lead", "Vedoucí týmu"),
     focus: tr("Team lead · Data and software", "Vedoucí týmu · Data a software"),
-    bio: tr("Hugo built the EnergoMapa atlas and YEZAM, a lab for identifying music in a recording. His message classifier, ClearMessage, placed second at EVOHACKS.",
-      "Hugo vytvořil EnergoMapu a YEZAM, laboratoř pro rozpoznávání hudby v nahrávce. S klasifikátorem zpráv ClearMessage získal druhé místo na EVOHACKS."),
+    bio: tr("Hugo built the EnergoMapa atlas and YEZAM, a lab for identifying music in a recording. He developed ClearMessage independently under the Tým Trampolín name and placed second at EvoHacks2026.",
+      "Hugo vytvořil EnergoMapu a YEZAM, laboratoř pro rozpoznávání hudby v nahrávce. Pod značkou Tým Trampolín samostatně vyvinul ClearMessage a získal druhé místo na EvoHacks2026."),
     detail: tr("He represented the team with Daniel in Olomouc and wrote the team’s account of the island model at the Energy Olympiad. His writing for SHAKE includes a practical exercise about learning with AI.",
       "S Danielem reprezentoval tým v Olomouci a do časopisu SHAKE napsal, jak ve finále Energetické olympiády vznikal model ostrova. Jeho článek o učení s AI doprovází praktické cvičení."),
     work: ["energomapa", "clearmessage", "yezam", "triple-t", "tt-decin", "tour-de-app", "democraticon", "silent-night", "nokitchen", "education-tools", "website-studies", "real-estate-video", "doom-bounce", "ai-radio"],
@@ -112,7 +121,7 @@ export const results = [
     kind: tr("Team", "Tým"), proof: tr("Online results, p. 1", "Školní kolo, s. 1"),
   },
   {
-    id: "evo", date: "2026-10-11", event: tr("EVOHACKS", "EVOHACKS"),
+    id: "evo", date: "2026-10-11", event: tr("EvoHacks2026", "EvoHacks2026"),
     round: tr("AI for Automation", "AI pro automatizaci"),
     value: tr("2nd", "2."), scope: tr("ClearMessage", "ClearMessage"), href: sources.evo,
     kind: tr("Hugo Kubíček", "Hugo Kubíček"), proof: tr("Award on Devpost", "Ocenění na Devpostu"),

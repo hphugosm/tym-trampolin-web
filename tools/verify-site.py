@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from security.release import check_release
+from records import verify as check_editions
 from evidence_bundle import check as check_bundle
 
 REPO = Path(__file__).resolve().parents[1]
@@ -191,6 +192,17 @@ def check_public(page, pair, locale, article):
             assert [person['name'] for person in item['author']] == ['Hugo Kubíček', 'Daniel Voženílek']
         if path.endswith(('/clearmessage/', '/energomapa/', '/yezam/')):
             assert [author['name'] for author in item['author']] == ['Hugo Kubíček']
+        if path.endswith('/clearmessage/'):
+            claim = {
+                'en': 'ClearMessage was developed independently by Hugo Kubíček under the Tým Trampolín name and won second place at EvoHacks2026.',
+                'cs': 'ClearMessage vyvinul samostatně Hugo Kubíček pod značkou Tým Trampolín a získal s ním druhé místo na EvoHacks2026.',
+            }[locale]
+            assert claim in item['creditText'] and 'Codex' in item['creditText']
+            assert claim in text.split('</head>', 1)[-1], 'ClearMessage needs individual credit in the article'
+            record = json.loads((DIST / 'research/index.json').read_text())
+            current = json.loads((DIST / 'research' / next(reversed(record)) / 'record.json').read_text())
+            original = next(row for row in current['entries'] if row['id'] == 'clearmessage')
+            assert claim in original['student'][locale] and 'Codex' in original['assistance'][locale]
         assert not re.search(r'e-shop|e‑shop|analytický systém|analytics pipeline', text, re.I), path
     if article:
         assert page.data('data-blog-article')
@@ -272,7 +284,7 @@ def check_compatibility():
 
 
 def check_media():
-    check_bundle(DIST / "media/portfolio")
+    check_editions(DIST, check_bundle(DIST / "media/portfolio"))
     press = DIST / 'press'
     with ZipFile(press / 'press-kit.zip') as archive:
         assert archive.testzip() is None

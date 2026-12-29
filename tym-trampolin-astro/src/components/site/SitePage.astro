@@ -25,7 +25,7 @@ const title = page === "home" ? "Tým Trampolín — We take leaps." :
 const description = blogEntry?.data.description ?? project?.summary[locale] ?? member?.bio[locale] ?? copy.description;
 const languagePaths = blogEntry ? blogAlternates(blogEntry, await publishedBlogEntries()) : undefined;
 const imageId = projectId ?? member?.id ?? (blogEntry?.data.presentation === "shake-study" ? "shake" :
-  ["academics","forecast","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
+  ["academics","forecast","journal","olympiad","about","journey","blog","projects","collaborate","music","gallery"].includes(page) ? page : "default");
 const ogImage = `/media/og/${imageId}-${locale}.png`;
 const url = new URL(languagePaths?.[locale] ?? Astro.url.pathname, Astro.site).href;
 const creditedPeople = project?.people.map(name => ({ "@type":"Person", name }));
@@ -38,6 +38,7 @@ const schema = {
     name: project.id === "tour-de-app"
       ? (locale === "cs" ? "Naše rozpracovaná aplikace pro Tour de App 2026/27" : "Our application in progress for Tour de App 2026/27")
       : project.title[locale],
+    creditText:project.role[locale],
     ...(project.attribution === "published" ? {publisher: creditedPeople} : {
       author: project.attribution === "team" ? { "@type":"Organization", name:"Tým Trampolín" } : creditedPeople,
     }),
@@ -48,6 +49,10 @@ const schema = {
     author: { "@type":"Person", name:blogEntry.data.author },
     publisher: { "@type":"Organization", name:"Tým Trampolín", url:Astro.site?.href },
     keywords:blogEntry.data.tags, isBasedOn: blogEntry.data.magazine?.url,
+  } : page === "journal" ? {
+    "@type":"CollectionPage", name:copy.title,
+    publisher:{"@type":"Organization",name:"Tým Trampolín",url:Astro.site?.href},
+    hasPart:{"@type":"CreativeWork",name:copy.heading,url:new URL("/research/index.json",Astro.site).href},
   } : page === "forecast" ? {
     "@type":"Article", headline:copy.heading, mainEntityOfPage:url,
     publisher:{"@type":"Organization",name:"Tým Trampolín",url:Astro.site?.href},

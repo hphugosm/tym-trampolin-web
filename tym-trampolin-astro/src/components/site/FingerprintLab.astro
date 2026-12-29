@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import type { Locale } from "../../i18n/routes";
 import { candidates, excerpt, offsets, pairNames, xTime, alignLine, voteText } from "../../scripts/fingerprint";
 import ShareStudy from "./ShareStudy.astro";
@@ -10,6 +11,7 @@ const start = 1;
 <section id="explore" class="match-study" aria-labelledby="fp-title" data-locale={l}>
   <p class="eyebrow">{cs?"Cvičení · umělé časové údaje":"Exercise · synthetic times"}</p>
   <h2 id="fp-title">{cs?"Stačí sedm shod?":"Are seven matches enough?"}</h2>
+  <AnalysisCredit locale={Astro.props.locale} exercise="yezam"/>
   <p class="lede">{cs?"Písmena zastupují sedm různých otisků. Nahrávka A obsahuje všech sedm, nahrávka B jen pět. Ve které najdete větší část úryvku se stejným načasováním?":"Each letter stands for a different fingerprint. Recording A shares all seven with the excerpt. B shares only five. Which recording keeps more of them in time?"}</p>
   <div class="experiment">
     <div class="control">

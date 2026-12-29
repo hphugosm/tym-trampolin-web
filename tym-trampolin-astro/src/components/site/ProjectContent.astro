@@ -48,7 +48,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
         <p class="eyebrow">{progress?(cs?"Průběžná zpráva":"Progress update"):isStudy?(cs?"Případová studie":"Case study"):(cs?"Z archivu":"From the archive")}</p>
         <h1>{p.title[l]}</h1>
         <p class="lede">{p.summary[l]}</p>
-        <p class="byline">{p.credit[l]}</p>
+        <p class="byline">{p.id==="clearmessage" ? (cs?"Jediný autor · Hugo Kubíček":"Sole creator · Hugo Kubíček") : p.credit[l]}</p>
         <div class="actions">
           {flight && <a class="button" href="#explore">{cs?"Porovnat časy":"Compare clocks"}<Arrow dir="down" size={18}/></a>}
           {club && <a class="button" href="#explore">{cs?"Vyzkoušet cvičení":"Try the exercise"}<Arrow dir="down" size={18}/></a>}
@@ -143,6 +143,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
       <p>{p.limit[l]} {p.next[l]}</p>
       <h3>{cs?"Co dokládají zdroje":"What the sources establish"}</h3>
       <p>{p.role[l]}</p>
+      <p class="journal-ref"><a href={pagePath(l,"journal")+"#work-"+p.id}>{cs?"Výzkumný deník · podíl studentů a AI":"Research log · students and AI"}</a></p>
       <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}<Arrow size={15}/></a>)}</div>
     </div>
   </section> : <>
@@ -189,6 +190,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     </div>
     <div class="prose">
       <p>{p.role[l]}</p>
+      <p class="journal-ref"><a href={pagePath(l,"journal")+"#work-"+p.id}>{cs?"Výzkumný deník · podíl studentů a AI":"Research log · students and AI"}</a></p>
       {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}{migration && (p.attendees?.includes(member.name) ? (cs?" · účast":" · participant") : (cs?" · zveřejnění kódu":" · published code"))}{p.id==="democraticon" && (member.id==="vojtech-cakrt" ? (cs?" · soupiska":" · roster") : (cs?" · finále":" · final"))}{p.id==="nokitchen" && (cs?" · podání projektu":" · submission")}{p.id==="silent-night" && (cs?" · zveřejnění verzí":" · release history")}<Arrow size={15}/></a>)}</div>}
       {atlas && <p><a href={pagePath(l,"olympiad")}>{cs?"Co tým skutečně řešil ve finále olympiády":"The team’s actual task in the Olympiad final"}</a></p>}
       {p.id==="ai-radio" && <p><a href={pagePath(l,"music")}>{cs?"Samostatný hudební archiv":"Explore the separate music archive"}</a></p>}

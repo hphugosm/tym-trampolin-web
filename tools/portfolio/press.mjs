@@ -14,6 +14,8 @@ export async function pressFiles({catalogue:d,tools,root,press}) {
     const lines=[
       "TÝM TRAMPOLÍN   /   "+t("PRESS FACTS","PODKLADY PRO MÉDIA")+"   /   29. 12. 2026",
       "We take leaps.",
+      t("Portfolio and later analyses prepared by OpenAI Codex.","Portfolio a navazující analýzy připravil OpenAI Codex."),
+      "https://tymtrampolin.cz"+d.paths.journal[l],
       t("https://tymtrampolin.cz/","https://tymtrampolin.cz/cs/")+"   •   "+d.contact.email,"",
       t("Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the four members study in Prague and Děčín. They build software, analyse public data, design educational materials and experiment with creative technology.",
         "Tři studenti Anglicko-českého gymnázia Amazon v Praze založili Tým Trampolín v lednu 2026 pro soutěž DemocraTICon. Čtyři členové týmu dnes studují v Praze a Děčíně. Vyvíjejí software, analyzují veřejná data, připravují výukové materiály a experimentují s kreativními technologiemi."),
@@ -60,7 +62,7 @@ All ten documents are A4 PDFs with selectable text, linked sources and QR codes 
 • team-facts — plain-text summaries, credits and public links.
 • partner-onepager.pdf — the Czech team profile at its historical filename.
 
-Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. Attribute ClearMessage and its EVOHACKS placement to Hugo Kubíček. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements. YEZAM is Hugo’s individual project. The YEZAM and Triple T test results come from unpublished logs. The illustrations in those two studies were created for the portfolio. Hugo and Daniel are taking part in Tour de App. Their result is pending.
+Use the original spelling Tým Trampolín. The slogan is We take leaps. Keep the two Energy Olympiad rounds distinct. ClearMessage was an individual project by Hugo Kubíček. Tým Trampolín was the name he used to present it. He used Codex during development and testing. The school magazine SHAKE is a source for the team’s own account. The linked competition tables are the sources for placements. YEZAM is Hugo’s individual project. The YEZAM and Triple T test results come from unpublished logs. The illustrations in those two studies were created for the portfolio. Hugo and Daniel are taking part in Tour de App. Their result is pending.
 
 Logo.png is the supplied original. Logo-web.webp is its approved transparent web export. The SVG files use the same raster mask. The dark-background version includes a white field. The geometric mark stays unchanged. Contact the team before reusing the logo or requesting other media. No client footage or standalone portrait collection is included. Screenshots identify the published projects. Their inclusion grants no general reuse rights. Font licenses are enclosed.
 
@@ -76,7 +78,7 @@ Všech deset dokumentů je ve formátu A4 s označitelným textem, odkazy a QR k
 • team-facts — stručné údaje pro redakce, autorství a veřejné odkazy.
 • partner-onepager.pdf — český profil týmu pod původním názvem.
 
-Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. Projekt ClearMessage a umístění na EVOHACKS připisujte Hugovi Kubíčkovi. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny. YEZAM je samostatný projekt Huga Kubíčka. Výsledky testů YEZAM a Triple T vycházejí z neveřejných protokolů. Ilustrace k těmto dvěma studiím vznikly pro portfolio. Tour de App se účastní Hugo a Daniel. Výsledek dosud není znám.
+Název týmu je Tým Trampolín. Slogan zní We take leaps. Rozlišujte online kolo a finále Energetické olympiády. ClearMessage je samostatná práce Huga Kubíčka. Tým Trampolín je značka, pod kterou ji prezentoval. Při vývoji a testování využil Codex. Ve školním časopise SHAKE vyšla reportáž člena týmu. Pořadí dokládají připojené výsledkové listiny. YEZAM je samostatný projekt Huga Kubíčka. Výsledky testů YEZAM a Triple T vycházejí z neveřejných protokolů. Ilustrace k těmto dvěma studiím vznikly pro portfolio. Tour de App se účastní Hugo a Daniel. Výsledek dosud není znám.
 
 Logo.png je dodaný originál. Logo-web.webp je schválený průhledný export. Soubory SVG obsahují stejnou rastrovou masku. Varianta pro tmavé pozadí má bílý podklad. Geometrie znaku se nemění. Před dalším použitím loga nebo při zájmu o jiné materiály kontaktujte tým. Balíček neobsahuje klientská videa ani samostatnou sadu portrétů. Snímky obrazovky ilustrují zveřejněné projekty. Zařazení do balíčku neuděluje obecné oprávnění k dalšímu užití. Licence písem jsou přiložené.
 `;

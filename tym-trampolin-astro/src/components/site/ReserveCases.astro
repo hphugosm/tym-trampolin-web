@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import { pagePath, type Locale } from "../../i18n/routes";
 import { changed } from "../../data/island-results.json";
 import { sources } from "../../data/evidence";
@@ -18,6 +19,7 @@ const rows=[...changed].sort((a,b)=>a.delta-b.delta);
   <div class="column">
     <p class="eyebrow">{cs?"Nový rozbor dat z finále":"A new look at the final data"}</p>
     <h2 id="case-title">{cs?"O minutu rychleji. Ale kdy?":"One minute faster. But when?"}</h2>
+    <AnalysisCredit locale={Astro.props.locale} check="reserve"/>
     <p class="lede">{cs?"S přečerpávací elektrárnou klesl nejdelší čas obnovy rychlé rezervy z 88 na 87 minut. V obou variantách šlo o případ R3-H07. Většinou se ale nezměnilo vůbec nic.":"Adding pumped storage cut the longest time to restore the fast reserve from 88 to 87 minutes. The slowest case was R3-H07 both times. In most cases nothing changed."}</p>
     <figure>
       <div class="matrix" aria-hidden="true">

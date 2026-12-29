@@ -26,13 +26,13 @@ const docs="/press/forecast-note-"+l+".pdf";
       <h1>{t("How much can","Co změní")} <em class="accent">{t("one year","jediný rok")}</em>{t(" change?","?")}</h1>
       <p class="lede">{t("Using last year’s value produced less error in 2024 and 2025. Over all three years, the three-year mean won. What happened in 2023?",
         "Loňská hodnota dala v letech 2024 a 2025 přesnější předpověď. Za celé tři roky ale vyšel lépe tříletý průměr. Co se stalo v roce 2023?")}</p>
-      <p>{t("We compared two ways to predict net migration in 354 municipalities of the Ústí nad Labem Region in Czechia. For each place, we subtract departures from arrivals and predict next year’s balance.",
-        "Ve 354 obcích Ústeckého kraje jsme porovnali dva způsoby předpovědi migračního salda. V každé obci odečteme od počtu přistěhovalých počet vystěhovalých a odhadneme saldo na příští rok.")}</p>
+      <p>{t("This analysis compares two ways of predicting net migration in 354 municipalities in the Ústí nad Labem Region. Both use arrivals minus departures to predict the next year’s balance.",
+        "Rozbor porovnává dva způsoby předpovědi migračního salda ve 354 obcích Ústeckého kraje. Oba používají rozdíl mezi počty přistěhovalých a vystěhovalých k odhadu salda na příští rok.")}</p>
       <div class="actions">
         <a class="button" href="#trace">{t("Trace one forecast","Rozebrat předpověď")}<Arrow dir="down" size={18}/></a>
         <a class="text-link" href={docs} download>{t("One-page brief","Shrnutí na A4")} · PDF <Arrow dir="down" size={16}/></a>
       </div>
-      <p class="origin">{t("Codex prepared this analysis and its code for the portfolio using data from","Rozbor a kód pro toto portfolio připravil Codex nad daty projektu")} <a href={projectPath(l,"tt-decin")}>TT-Decin</a>{t(" after the hackathon.", " po skončení hackathonu.")}</p>
+      <p class="origin">{t("Codex prepared this analysis and its code for the portfolio using data from","Rozbor a kód pro toto portfolio připravil Codex nad daty projektu")} <a href={projectPath(l,"tt-decin")}>TT-Decin</a>{t(" after the hackathon.", " po skončení hackathonu.")} <a href={pagePath(l,"journal")+"#check-rolling-forecast"}>{t("Research log","Výzkumný deník")}</a></p>
     </header>
     <section class="plot" id="compare" aria-labelledby="plot-title">
       <h2 id="plot-title">{t("Error per municipality","Chyba na obec")}</h2>

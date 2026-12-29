@@ -55,9 +55,8 @@ export function academicCVs(data,l){
           t("Published a Python data pipeline and browser atlas with 22 energy indicators. A test flags charging-station records with identical location and operator fields while retaining both rows.",
             "Zveřejnil zpracování dat v Pythonu a webový atlas s 22 energetickými ukazateli. Test označí dobíjecí stanice se shodnými údaji o místě a provozovateli a zachová oba řádky."),
           ref("chargingTest","Test cases · 86c0c22","Testy · 86c0c22"),ref("atlas","Public atlas","Veřejný atlas")),
-        row(t("10–11 Oct 2026","10.–11. října 2026"),"ClearMessage · EVOHACKS",
-          t("Sole listed student creator. Earned second place for a message classifier that explains warning signs. Used Codex for implementation and tests. The published test set had been used before.",
-            "Jediný uvedený studentský autor. Získal druhé místo za klasifikátor, který vysvětluje varovné znaky zpráv. S vývojem a testy pomáhal Codex. Testovací sada byla použita již dříve."),
+        row(t("10–11 Oct 2026","10.–11. října 2026"),"ClearMessage · EvoHacks2026",
+          byId(data.projects,"clearmessage").role[l],
           ref("evo","Devpost · award and creator","Devpost · cena a autor"),citation("clearmessage","evaluation","Evaluation","Vyhodnocení")))+
       section(t("Team competitions and writing","Týmové soutěže a články"),
         energy(t("Daniel Voženílek","Danielem Voženílkem"),true),

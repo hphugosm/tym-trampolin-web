@@ -2,7 +2,7 @@
 import '../../styles/shake-article.css';
 import { articleResults, articleChallenge, articleSources } from '../../data/shake-study';
 import { blogDate, type BlogEntry } from '../../data/blog';
-import type { Locale } from '../../i18n/routes';
+import { pagePath, type Locale } from '../../i18n/routes';
 interface Props { entry: BlogEntry; locale: Locale }
 const { entry, locale } = Astro.props;
 const cs=locale==='cs';
@@ -17,7 +17,7 @@ if(!fragments || fragments.length!==4) throw Error(`SHAKE article ${entry.id} ne
       <div><p class="shake-kicker">{cs?'Vlastní pokus před nápovědou':'An attempt before a hint'}</p><h1>{entry.data.title}</h1><p class="shake-deck">{cs?'Proč vám méně pomoci od umělé inteligence může pomoci lépe se učit.':'Why getting less help from artificial intelligence might actually make you a better student.'}</p><p class="shake-byline"><strong>{entry.data.author}</strong><time datetime={entry.data.publishedAt}>{blogDate(entry.data.publishedAt,locale)}</time><span>5 {cs?'min čtení':'min read'}</span></p><a class="shake-explore" href="#study-challenge">{cs?'Vyzkoušet minipokus':'Try the challenge'} <span aria-hidden="true">↘</span></a></div>
       <div class="shake-hero-art" aria-hidden="true"><div class="shake-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="shake-thirty">30<span>s</span></span><span class="shake-art-caption">{cs?'PROSTOR PRO VLASTNÍ MYŠLENKU':'ROOM FOR YOUR OWN THOUGHT'}</span></div>
     </div>
-    <p class="shake-edition">{cs?'Adaptace autorského textu z říjnového online vydání SHAKE. Výzkum Poulidise, Bastaniové a Bastaniho shrnuje Hugo Kubíček.':'Adapted from the October online issue of SHAKE. Hugo Kubíček explains research by Poulidis, Bastani and Bastani.'} <a href={entry.data.magazine?.url}>{cs?'Původní online článek':'Original online article'} ↗</a></p>
+    <p class="shake-edition">{cs?'Adaptace autorského textu z říjnového online vydání SHAKE. Výzkum Poulidise, Bastaniové a Bastaniho shrnuje Hugo Kubíček.':'Adapted from the October online issue of SHAKE. Hugo Kubíček explains research by Poulidis, Bastani and Bastani.'} <a href={entry.data.magazine?.url}>{cs?'Původní online článek':'Original online article'} ↗</a> {cs?"Webové zpracování upravil Codex.":"Codex edited the web adaptation."} <a href={pagePath(locale,"journal")+"#work-shake"}>{cs?"Podrobnosti o autorství":"Credits and sources"}</a></p>
   </header>
   <div class="shake-prose shake-column shake-opening" set:html={fragments[0]} />
   <Fragment set:html={articleResults(locale)} />

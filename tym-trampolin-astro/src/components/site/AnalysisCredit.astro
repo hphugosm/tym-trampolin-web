@@ -1,0 +1,21 @@
+---
+import { type Locale, pagePath } from "../../i18n/routes";
+import { journal } from "../../data/journal";
+
+interface Props {locale:Locale; check?:string; exercise?:string}
+const {locale,check,exercise}=Astro.props;
+const cs=locale==="cs";
+const target=check ? "check-"+check : "work-"+exercise;
+if(check && !journal.checks.some(c=>c.id===check)) throw Error("Research entry missing for "+check);
+---
+<div class="analysis-credit">
+  <a href={pagePath(locale,"journal")+"#"+target}>
+    {exercise ? (cs?"Cvičení pro portfolio":"Portfolio exercise") : (cs?"Dodatečný rozbor":"Follow-up analysis")}
+    · Codex · <time datetime="2026-12-29">{cs?"29. 12. 2026":"29 Dec 2026"}</time>
+  </a>
+</div>
+<style>
+  .analysis-credit {font:500 .89rem/1.5 var(--body);margin:.85rem 0 1rem;letter-spacing:-.014em}
+  .analysis-credit a {color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+  time {white-space:nowrap}
+</style>

@@ -51,6 +51,10 @@
     "en": "/academics/",
     "cs": "/cs/pro-instituce/"
   },
+  "journal": {
+    "en": "/academics/research-log/",
+    "cs": "/cs/pro-instituce/vyzkumny-denik/"
+  },
   "forecast": {
     "en": "/academics/migration-2023-2025/",
     "cs": "/cs/pro-instituce/migrace-2023-2025/"

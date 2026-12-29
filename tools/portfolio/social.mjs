@@ -54,15 +54,16 @@ export async function renderCards({catalogue:d,render,tab,root}){
   for (const l of ["en","cs"]){
     const t=(en,cs)=>l==="en"?en:cs;
     const entries=[
-      ...["default","projects","academics","forecast","about","journey","blog","olympiad","collaborate","gallery","music","shake"].map(id=>({
+      ...["default","projects","academics","forecast","journal","about","journey","blog","olympiad","collaborate","gallery","music","shake"].map(id=>({
         id,title:id==="default"?"We take<br><em>leaps.</em>":id==="shake"?t("Learning<br>with <em>AI</em>","Učení<br>s <em>AI</em>"):
         id==="academics"?t("Academic<br><em>profile</em>","Akademický<br><em>profil</em>"):
+        id==="journal"?t("Research<br><em>log</em>","Výzkumný<br><em>deník</em>"):
         id==="forecast"?t("Migration<br><em>2023–25</em>","Migrace<br><em>2023–25</em>"):
         id==="olympiad"?t("Energy<br><em>Olympiad</em>","Energetická<br><em>olympiáda</em>"):escape(d.pageCopy[l][id].title),
-        caption:id==="forecast"?t("Research note","Datová studie"):id==="shake"?"SHAKE  /  TT Blog":id==="olympiad"?t("National competition","Celostátní soutěž"):d.pageCopy[l].home.title,
+        caption:id==="journal"?t("Evidence and credits","Doklady a autorství"):id==="forecast"?t("Research note","Datová studie"):id==="shake"?"SHAKE  /  TT Blog":id==="olympiad"?t("National competition","Celostátní soutěž"):d.pageCopy[l].home.title,
       })),
       ...d.team.map(m=>({id:m.id,title:escape(m.name).replace(" ","<br>"),caption:m.focus[l]})),
-      ...d.projects.map(p=>({id:p.id,title:escape(p.title[l]),caption:p.status[l]})),
+      ...d.projects.map(p=>({id:p.id,title:escape(p.title[l]),caption:p.id==="clearmessage"?t("Hugo Kubíček · 2nd at EvoHacks2026","Hugo Kubíček · 2. na EvoHacks2026"):p.status[l]})),
     ];
     for(const {id,title,caption} of entries){
       const cover=covers[id];

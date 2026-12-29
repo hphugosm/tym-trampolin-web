@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import { type Locale } from "../../i18n/routes";
 import { sources, energySource } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
@@ -10,6 +11,7 @@ const data = [[8,1],[14,2],[1273,2],[3292,2]];
   <div>
     <p class="eyebrow">{cs?"Z kódu atlasu · Dobíjení":"Inside the atlas · Charging"}</p>
     <h2 id="charging-title">{cs?"Stejná adresa.":"Same address."}<br/><em class="accent">{cs?"Stejná stanice?":"Same station?"}</em></h2>
+    <AnalysisCredit locale={Astro.props.locale} check="charging"/>
     <p class="byline"><a href={sources.chargingChange}>Hugo Kubíček · 86c0c22 <Arrow size={16}/></a>
       <time datetime="2026-10-27">{cs?"27. října 2026":"27 October 2026"}</time>
     </p>

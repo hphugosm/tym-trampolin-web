@@ -37,7 +37,7 @@ export function books(data,l) {
       </header>
       <main class="paper-content">${body}</main>
       <footer class="print-footer">
-        <div><small>${t("Prague & Děčín, CZ","Praha a Děčín, CZ")} · 29. 12. 2026</small>${link("mailto:"+contact.email,contact.email)}</div>
+        <div><small>${t("Prepared by","Připravil")} OpenAI Codex · 29. 12. 2026</small>${link("mailto:"+contact.email,contact.email)}</div>
         <div class="ref"><small>${escape(action)}</small>${link(href,short)}</div>
         ${qr(href,action)}
       </footer>
@@ -111,10 +111,10 @@ export function books(data,l) {
       [s.final,t("Final standings","Finálové pořadí"),t("PDF · page 2, row 19","PDF · strana 2, řádek 19")]
     ),1,2,s.energy,t("Competition organiser","Pořadatel soutěže"));
   const other=page("evidence",
-    title(t("DemocraTICon and EVOHACKS  /  2026","DemocraTICon a EVOHACKS  /  2026"),
+    title(t("DemocraTICon and EvoHacks2026","DemocraTICon a EvoHacks2026"),
       t("Team and individual <em>results</em>","Tým a <em>jednotlivec</em>"),
-      t("DemocraTICon recognised a team entry. At EVOHACKS, Hugo Kubíček earned the award for an individual project.",
-        "V soutěži DemocraTICon porota hodnotila společnou práci týmu. Ocenění na EVOHACKS získal Hugo Kubíček za vlastní projekt."))+
+      t("Hugo and Daniel made the national final together. Hugo entered EvoHacks2026 on his own.",
+        "V soutěži DemocraTICon porota hodnotila společnou práci týmu. Ocenění na EvoHacks2026 získal Hugo Kubíček za vlastní projekt."))+
     item(t("DemocraTICon · Prague","DemocraTICon · Praha"),t("1st","1. místo"),t("January 2026 · Regional qualification","Leden 2026 · Krajské kolo"),
       t("The roster lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt. The team scored 65 points in 30 minutes. Nationwide, 318 teams from 65 schools entered.",
         "Na soupisce jsou Hugo Kubíček, Daniel Voženílek a Vojtěch Čakrt. Tým získal 65 bodů za 30 minut. Celkem se přihlásilo 318 týmů z 65 škol."),
@@ -123,14 +123,13 @@ export function books(data,l) {
       t("Hugo and Daniel represented the team among 11 finalists. Our course on pluralism and tolerance uses a disagreement in a flower club to explore different points of view.",
         "Hugo a Daniel reprezentovali tým mezi 11 finalisty. V našem kurzu o pluralismu a toleranci vycházíme ze sporu v květinovém klubu a zkoumáme různé pohledy na stejnou situaci."),
       [[s.democracy,t("Organiser’s results","Výsledky pořadatele")],[s.ceremony,t("SHAKE 4 · p. 3","SHAKE 4 · s. 3")],[s.course,t("ELBOT course","Kurz na ELBOTu")],[s.lookupWeb,t("LookUp #7 · 14:02","LookUp č. 7 · 14:02")]])+
-    item("EVOHACKS · ClearMessage",t("2nd","2. místo"),t("10–11 October 2026 · Online · AI for Automation","10.–11. října 2026 · Online · AI for Automation"),
-      t("Devpost lists Hugo Kubíček as the sole creator and records second place. His prototype explains cues in suspicious messages. The public demo replays a recorded example.",
-        "Devpost uvádí jediného autora Huga Kubíčka a druhé místo. Prototyp vysvětluje varovné znaky u podezřelých zpráv. Veřejná ukázka přehrává připravený příklad."),
+    item("EvoHacks2026 · ClearMessage",t("2nd","2. místo"),t("10–11 October 2026 · Online · AI for Automation","10.–11. října 2026 · Online · AI for Automation"),
+      escape(byId(data.projects,"clearmessage").role[l]),
       [[s.evo,t("Devpost · award and creator","Devpost · cena a autor")],[s.clear,t("Recorded demo","Uložená ukázka")],[byId(byId(data.projects,"clearmessage").links,"evaluation").href,t("Evaluation","Vyhodnocení")]])+
-    `<section class="callout"><h2>${t("Reading this record","Jak číst doklady")}</h2><p>${t("Use the organisers’ lists for placements and the school reports for team membership. Project tests describe specific datasets. They do not measure impact on learners or the public.",
+    `<section class="callout"><h2>${t("Reading this record","Jak číst doklady")}</h2><p>${t("Organisers list the placements. School reports identify the students. Project tests cannot establish the impact on learners.",
        "Umístění ověřte v seznamech pořadatelů, složení týmu ve školních zprávách. Testy projektů popisují konkrétní datové sady. Dopad na studenty ani veřejnost jimi nebyl měřen.")}</p></section>`+codes(
         [s.prague,t("Prague standings","Pořadí v Praze"),t("DemocraTICon · PDF, p. 1","DemocraTICon · PDF, s. 1")],
-        [s.evo,t("Award and creator","Ocenění a autor"),"EVOHACKS · Devpost"]
+        [s.evo,t("Award and creator","Ocenění a autor"),"EvoHacks2026 · Devpost"]
       ),2,2,s.democracy,t("DemocraTICon results","Výsledky DemocraTIConu"));
   return [
     {file:"forecast-note",title:defs.forecast,body:forecastNote(l,t,page,title,link,data.paths.forecast[l])},

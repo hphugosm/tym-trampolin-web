@@ -1,4 +1,4 @@
-import { tr, sources } from "./evidence";
+import { tr, sources, clearMessageCredit } from "./evidence";
 import { media } from "./site";
 import { type Locale, pagePath, projectPath } from "../i18n/routes";
 
@@ -26,9 +26,8 @@ export function milestones(l: Locale) {
       detail:tr("Hugo prototyped a station that combined generated audio with an automated presenter. Broadcasting is paused.",
         "Hugo vytvořil prototyp rádia spojující generovaný zvuk s automatickým moderováním. Vysílání je pozastavené."),
       label:tr("See the prototype record","Více o prototypu"),href:projectPath(l,"ai-radio")},
-    {id:"milestone-06", month:"2026-10", date:tr("10–11 October","10.–11. října"),title:tr("ClearMessage at EVOHACKS","ClearMessage na EVOHACKS"),
-      detail:tr("Hugo’s individual prototype earned second place at the AI for Automation hackathon. Hugo evaluated the model’s labels and the app’s warning policy separately.",
-        "Hugův samostatný prototyp obsadil druhé místo v hackathonu AI for Automation. Hugo zvlášť vyhodnotil, jak model třídí zprávy a kdy aplikace zobrazí varování."),
+    {id:"milestone-06", month:"2026-10", date:tr("10–11 October","10.–11. října"),title:tr("ClearMessage at EvoHacks2026","ClearMessage na EvoHacks2026"),
+      detail:clearMessageCredit,
       label:tr("Review the evaluation","Prohlédnout vyhodnocení"),href:projectPath(l,"clearmessage")},
     {id:"milestone-07", month:"2026-10", date:tr("16 October","16. října"), title:tr("First in the Energy Olympiad online round","První v online kole Energetické olympiády"),
       detail:tr("Our 22 points in 59 minutes and 8 seconds put us at the top of the national list and qualified us for the final at CTU.",

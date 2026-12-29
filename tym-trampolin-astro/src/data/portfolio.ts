@@ -1,5 +1,5 @@
 import { projects as original, type Project, type Localized } from "./site.ts";
-import { tr, sources, repo, pages, energySource, messageSource, kitchenSource, decinSource } from "./evidence.ts";
+import { tr, sources, clearMessageCredit, repo, pages, energySource, messageSource, kitchenSource, decinSource } from "./evidence.ts";
 
 export type Topic = "data" | "ai" | "education" | "engineering" | "creative";
 export const topics: Record<Topic, Localized<string>> = {
@@ -114,8 +114,8 @@ const entries: Study[] = [
   },
   {
     id: "clearmessage", title: tr("ClearMessage", "ClearMessage"),
-    summary: tr("A prototype that shows why a message looks suspicious and suggests a next step. Second place at EVOHACKS 2026.",
-      "Prototyp vysvětlí, proč zpráva působí podezřele, a nabídne další krok. Druhé místo na EVOHACKS 2026."),
+    summary: tr("Hugo Kubíček’s prototype explains what makes a message suspicious and suggests a next step. His individual entry placed second at EvoHacks2026.",
+      "Prototyp Huga Kubíčka vysvětlí, proč zpráva působí podezřele, a nabídne další krok. Hugo s tímto samostatným projektem získal druhé místo na EvoHacks2026."),
     status: tr("Research prototype", "Výzkumný prototyp"), date: tr("10–11 Oct 2026", "10.–11. 10. 2026"),
     credit: individual, attribution: "individual", people: [hugo], topics: ["ai", "engineering", "education"],
     stack: ["React", "TypeScript", "Tesseract.js", "FastAPI", "scikit-learn"],
@@ -134,8 +134,7 @@ const entries: Study[] = [
       "Z klasifikace nepoznáme, kdy aplikace zobrazí varování. Při neuvedeném jazyce předala všech 880 zpráv k posouzení a nedokončila žádnou kontrolu. Veřejné demo přehrává předem připravený příklad. Natrénované váhy nejsou dostupné."),
     next: tr("Test on fresh Czech and English samples separately. Ask readers to explain what action they would take after each warning.",
       "Otestovat nové české a anglické zprávy odděleně. Zjistit, jaký krok by čtenáři po jednotlivých varováních zvolili."),
-    role: tr("Devpost lists Hugo as the sole creator. He documents the use of Codex to assist with implementation and tests.",
-      "Devpost uvádí Huga jako jediného autora. V dokumentaci popisuje také využití Codexu při implementaci a testování."),
+    role: clearMessageCredit,
     links: [
       source("demo", sources.clear, "Play the recorded demo", "Přehrát zaznamenané demo", "demo"),
       source("code", repo + "clearmessage-evohacks", "Source code", "Zdrojový kód", "repo"),

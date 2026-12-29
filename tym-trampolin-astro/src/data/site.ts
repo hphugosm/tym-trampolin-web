@@ -137,7 +137,7 @@ export const pageCopy = {
       title: "Our Journey",
       heading: "Our journey",
       description:
-        "Check the 2026 Energy Olympiad, DemocraTICon and EVOHACKS results, then follow our timeline of projects, writing and experiments.",
+        "Check the 2026 Energy Olympiad, DemocraTICon and EvoHacks2026 results, then follow our timeline of projects, writing and experiments.",
     },
     collaborate: {
       title: "Collaborate",
@@ -178,6 +178,11 @@ export const pageCopy = {
       title: "Academic profile",
       heading: "For institutions",
       description: "A guide for universities, scholarship panels and mentors. Explore individual contributions, selected projects, verifiable results and printable materials.",
+    },
+    journal: {
+      title: "Research log and contributions",
+      heading: "Research log",
+      description: "Follow each calculation from data to result. Check the original student work, the use of AI and the analyses prepared for this portfolio.",
     },
     forecast: {
       title: "Testing migration forecasts, 2023–2025",
@@ -224,7 +229,7 @@ export const pageCopy = {
       title: "Naše cesta",
       heading: "Naše cesta",
       description:
-        "Výsledky Energetické olympiády, DemocraTIConu a EVOHACKS 2026. Časová osa projektů, článků a experimentů Týmu Trampolín.",
+        "Výsledky Energetické olympiády, DemocraTIConu a EvoHacks2026. Časová osa projektů, článků a experimentů Týmu Trampolín.",
     },
     collaborate: {
       title: "Spolupráce",
@@ -265,6 +270,11 @@ export const pageCopy = {
       title: "Akademický profil",
       heading: "Pro instituce",
       description: "Podklady pro univerzity, stipendijní komise a mentory. Podíl jednotlivých členů, vybrané projekty, doklady výsledků a materiály k tisku.",
+    },
+    journal: {
+      title: "Výzkumný deník a autorství",
+      heading: "Výzkumný deník",
+      description: "Projděte výpočty od dat po výsledky. U každé práce rozlišujeme podíl studentů, využití AI a pozdější analýzy pro portfolio.",
     },
     forecast: {
       title: "Test předpovědí migrace 2023–2025",
@@ -334,7 +344,7 @@ export const projects: Project[] = [
         title: "ClearMessage",
         category: "Cybersecurity · AI",
         summary:
-          "A research prototype that helps people understand suspicious messages and choose a next step. 2nd place at EVOHACKS 2026.",
+          "A research prototype that helps people understand suspicious messages and choose a next step. 2nd place at EvoHacks2026.",
         status: "Research prototype",
         why: "Suspicious messages can be hard to understand, especially for people less familiar with technology. We wanted to make the warning signs and the next step clearer.",
         made: [
@@ -348,7 +358,7 @@ export const projects: Project[] = [
         title: "ClearMessage",
         category: "Kyberbezpečnost · AI",
         summary:
-          "Výzkumný prototyp pro porozumění podezřelým zprávám a volbu dalšího kroku. 2. místo na EVOHACKS 2026.",
+          "Výzkumný prototyp pro porozumění podezřelým zprávám a volbu dalšího kroku. 2. místo na EvoHacks2026.",
         status: "Výzkumný prototyp",
         why: "V podezřelých zprávách se těžko orientuje, zejména lidem, kteří se v technologiích méně vyznají. Cílem bylo zpřehlednit varovné signály a další postup.",
         made: [
@@ -384,7 +394,7 @@ export const projects: Project[] = [
     ],
     metric: {
       value: "2nd",
-      label: { en: "place · EVOHACKS 2026", cs: "místo · EVOHACKS 2026" },
+      label: { en: "place · EvoHacks2026", cs: "místo · EvoHacks2026" },
     },
   },
   {

@@ -1,4 +1,5 @@
 ---
+import AnalysisCredit from "./AnalysisCredit.astro";
 import type { Locale } from "../../i18n/routes";
 import ShareStudy from "./ShareStudy.astro";
 interface Props {locale:Locale}
@@ -7,8 +8,9 @@ const cs = locale==="cs";
 const labels = cs ? ["Mohou dostat zprávu","Mohou odpovědět"] : ["Can get the news","Can reply"];
 ---
 <section id="explore" class="club" aria-labelledby="club-title" data-locale={locale}>
-  <p class="eyebrow">{cs?"Nové cvičení pro portfolio · 29. 12. 2026":"New portfolio exercise · 29 Dec 2026"}</p>
+  <p class="eyebrow">{cs?"Čtenářský klub · devět členů":"Reading club · nine members"}</p>
   <h2 id="club-title">{cs?"Kdo se může ozvat?":"Who gets a say?"}</h2>
+  <AnalysisCredit locale={Astro.props.locale} exercise="democraticon"/>
   <p class="intro">{cs?"Šest z devíti členů čtenářského klubu chce změny termínů řešit jen ve společném chatu. Je to rychlé. Dva další členy zastihnete jen po telefonu. Devátý si každý týden čte oznámení na nástěnce v knihovně.":
     "Six of the nine members of a book club want to handle schedule changes in a group chat. It’s quick. Two others only take phone calls. The last member checks the library noticeboard every week."}</p>
   <p class="prompt">{cs?"Klub se má sejít za dva týdny. Jak všem včas oznámíte navržený termín a zjistíte, kdo může přijít?":
@@ -74,8 +76,8 @@ const labels = cs ? ["Mohou dostat zprávu","Mohou odpovědět"] : ["Can get the
       </details>
     </div>
   </div>
-  <p class="credit">{cs?"Toto samostatné cvičení vzniklo s pomocí AI při přípravě portfolia v prosinci 2026. Původní soutěžní kurz na ELBOTu pracuje s příběhem květinového klubu. Účinek nového cvičení jsme zatím neměřili.":
-    "This standalone exercise was created with AI assistance for the portfolio in December 2026. The original ELBOT competition course uses a flower club story. We have yet to measure the effect of this exercise."}</p>
+  <p class="credit">{cs?"Původní soutěžní kurz na ELBOTu pracuje s příběhem květinového klubu. Účinek nového cvičení jsme zatím neměřili.":
+    "The original ELBOT competition course uses a flower club story. We have yet to measure the effect of this exercise."}</p>
 </section>
 <script>
   import {studyState} from "../../scripts/study-state";

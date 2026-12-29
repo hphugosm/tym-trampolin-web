@@ -30,10 +30,10 @@ export function workSamples(id:string, locale:Locale): WorkSample[] {
         context:[projectPath(locale,"energomapa")+"#charging",t("Inspect the data and test","Prohlédnout data a test")],
       },
       {
-        date: t("10–11 October 2026","10.–11. října 2026"),project:"ClearMessage · EVOHACKS",
+        date: t("10–11 October 2026","10.–11. října 2026"),project:"ClearMessage · EvoHacks2026",
         title:t("Who receives a warning?","Komu se zobrazí varování?"),
-        text:t("Hugo’s classifier labelled 74 of 88 phishing messages correctly. The application deferred all 88 for review when no language was given. Devpost names Hugo as the sole creator. He reports using Codex for implementation and tests.",
-          "Hugův klasifikátor správně zařadil 74 z 88 phishingových zpráv. Bez údaje o jazyce aplikace předala všech 88 k posouzení. Devpost uvádí Huga jako jediného autora. Při vývoji a testování využil Codex."),
+        text:t("Hugo’s classifier labelled 74 of 88 phishing messages correctly. The application deferred all 88 for review when no language was given. Hugo entered under the Tým Trampolín name as the sole creator, with Codex assistance in development and testing.",
+          "Hugův klasifikátor správně zařadil 74 z 88 phishingových zpráv. Bez údaje o jazyce aplikace předala všech 88 k posouzení. Pod značkou Tým Trampolín soutěžil Hugo jako jediný autor. Při vývoji a testování využil Codex."),
         href:sources.evo,label:t("Creator and award · Devpost","Autor a ocenění · Devpost"),
         printSource:[messageSource+"docs/MODEL_CARD.md",t("Evaluation and review policy","Vyhodnocení a pravidla aplikace")],
         context:[projectPath(locale,"clearmessage")+"?stage=policy#explore",t("Compare the decisions","Porovnat rozhodnutí")],

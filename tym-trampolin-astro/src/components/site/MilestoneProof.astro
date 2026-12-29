@@ -8,7 +8,7 @@ const items = [
   { value: choose(locale, "3rd", "3."), caption: "DemocraTICon", sub: "Olomouc · 2026", href: "https://www.democraticon.cz/", action: choose(locale, "Official result", "Oficiální výsledek") },
   { value: "6 / 3", caption: choose(locale, "Videos / real estate projects", "Videí / realitní projekty"), sub: "RE/MAX", href: projectPath(locale, "real-estate-video"), action: ui[locale].viewProject },
   { value: "AI RADIO", caption: projects.find(p => p.id === "ai-radio")!.text[locale].status, sub: "", href: projectPath(locale, "ai-radio"), action: ui[locale].viewProject },
-  { value: choose(locale, "2nd", "2."), caption: "EVOHACKS · 2026", sub: "ClearMessage", href: projectPath(locale, "clearmessage"), action: ui[locale].viewProject },
+  { value: choose(locale, "2nd", "2."), caption: "EvoHacks2026", sub: "Hugo Kubíček · ClearMessage", href: projectPath(locale, "clearmessage"), action: ui[locale].viewProject },
 ];
 const item = items[index];
 ---
