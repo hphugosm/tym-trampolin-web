@@ -4,6 +4,7 @@ function initLightbox() {
   const items = Array.from(document.querySelectorAll<HTMLAnchorElement>(".gallery-item"));
   if(!dialog?.showModal || !items.length) return;
   const image = dialog.querySelector<HTMLImageElement>("#lightbox-img")!;
+  const source = dialog.querySelector<HTMLAnchorElement>("#lb-source")!;
   const caption = dialog.querySelector<HTMLSpanElement>("#lb-caption")!;
   const counter = dialog.querySelector<HTMLSpanElement>("#lb-counter")!;
   const prev = dialog.querySelector<HTMLButtonElement>("#lb-prev")!;
@@ -15,6 +16,7 @@ function initLightbox() {
   function show(index:number) {
     current=(index+items.length)%items.length;
     const link=items[current];
+    source.href=link.href;
     image.src=link.href;
     image.alt=link.querySelector("img")?.alt || "";
     caption.textContent=image.alt;

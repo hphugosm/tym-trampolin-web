@@ -1,6 +1,8 @@
 ---
 import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
 import { type Study, portfolio, studies, topics } from "../../data/portfolio";
+import { atlasImage } from "../../data/screens";
+import Lightbox from "./Lightbox.astro";
 import { decinSource, members } from "../../data/evidence";
 import Arrow from "./Arrow.astro";
 import Cover from "./Cover.astro";
@@ -30,6 +32,7 @@ const visual = p.id === "triple-t";
 const progress = p.id === "tour-de-app";
 const club = p.id === "democraticon";
 const flight = p.id === "silent-night";
+const screen = flight || p.id==="nokitchen";
 const exercise = recognition || visual;
 const earlyExample = exercise || flight;
 const primary = p.links.find(item => item.kind==="demo");
@@ -63,8 +66,10 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
         {atlas ? <>
           <a class="gallery-item atlas-hero" href="/media/portfolio/atlas-solar.webp"
             aria-label={(cs?"Zvětšit snímek":"Enlarge screenshot") + " 1 · " + atlasDescription}>
-            <img src="/media/portfolio/atlas-solar.webp" width="1440" height="960" loading="eager" fetchpriority="high"
-              alt={atlasDescription}/>
+            <picture>
+              <source type="image/avif" srcset={atlasImage.avif} sizes={atlasImage.sizes}/>
+              <img src="/media/portfolio/atlas-solar.webp" width="1440" height="960" loading="eager" fetchpriority="high" alt={atlasDescription}/>
+            </picture>
             <span aria-hidden="true">+</span>
           </a>
           <figcaption class="note">{cs?
@@ -79,6 +84,15 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
           <figcaption class="note">{cs?
             "Výřez z uložené ukázky. Aplikace zvýraznila požadavek na okamžitou platbu. Veřejná verze přehrává tento příklad v angličtině." :
             "Detail of the recorded demo. The app highlights a demand for immediate payment. The public version replays this example."}</figcaption>
+        </> : screen ? <>
+          <a class="gallery-item recorded-demo" href={`/media/portfolio/${p.id}.webp`}
+            aria-label={(cs?"Zvětšit snímek · ":"Enlarge screenshot · ")+p.title[l]}>
+            <Cover id={p.id} locale={l} detail eager/>
+            <span aria-hidden="true">+</span>
+          </a>
+          <figcaption class="note">{flight
+            ? (cs?"Glóbus po návratu na severní pól. Počítadla dárků a sušenek patří k příběhu.":"The globe after the return to the North Pole. The gift and biscuit counts are part of the fiction.")
+            : (cs?"Návrh týdenního rozpisu pro osm fiktivních domácností. Z 378 porcí jich zbývá přidělit 81.":"A draft week for eight fictional households. The planner leaves 81 of 378 requested servings unfilled.")}</figcaption>
         </> : <Cover id={p.id} locale={l} detail eager/>}
         {exercise && <figcaption class="note">{recognition
           ? (cs?"Ilustrace principu. Každá spojnice váže dva vrcholy v umělém spektru.":"Method illustration. Each line connects two peaks in a synthetic spectrum.")
@@ -193,6 +207,7 @@ const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
     <span>{next.title[l]}</span><Arrow size={44}/>
   </a>
 </article>
+{screen && <Lightbox locale={l}/>}
 <style>
 .back {display:inline-flex;align-items:center;gap:.6rem;font-weight:550;font-size:.95rem;min-height:44px;margin:1.55rem 0 2.75rem}
 .back:hover {color:var(--blue)}

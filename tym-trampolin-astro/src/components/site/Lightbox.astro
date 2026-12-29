@@ -7,6 +7,7 @@ const cs=Astro.props.locale==="cs";
 <dialog id="lightbox" aria-label={cs?"Zvětšený obrázek":"Enlarged image"}>
   <div id="lightbox-surface">
     <div class="tools">
+      <a id="lb-source" target="_blank" rel="noopener noreferrer">{cs?"Plné rozlišení":"Full size"} <Arrow size={16}/><span class="sr-only">{cs?"V nové kartě":"In a new tab"}</span></a>
       <button type="button" id="lb-close" autofocus>{cs?"Zavřít":"Close"} <span aria-hidden="true">×</span></button>
     </div>
     <img id="lightbox-img" alt="" />
@@ -23,7 +24,10 @@ dialog {position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:
 dialog::backdrop {background:#0b0e16ef}
 #lightbox-surface {display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:1rem;height:100%;padding:clamp(.85rem,2vw,2rem)}
 .tools,.bar {width:100%;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
-.tools {justify-content:flex-end}
+.tools {gap:.8rem}
+#lb-source {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.94rem;text-decoration:underline;text-underline-offset:.2em}
+#lb-source:focus-visible {outline-color:white;box-shadow:none}
+.bar:has(button[hidden]) {justify-content:center}
 img {width:auto;height:auto;max-height:100%;max-width:100%;align-self:center;object-fit:contain}
 button {border:1px solid #fff9;border-radius:4rem;min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:.8rem}
 button:hover {background:#ffffff26}

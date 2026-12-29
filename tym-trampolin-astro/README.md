@@ -76,7 +76,7 @@ The optional source work for the island, the municipal print and the three proje
 
 The renderer imports the site's public data, loads fonts locally and checks page widths and footer clearance. It produces tagged PDFs with bookmarks and QR codes. Review all pages at print size and test the links. The ZIP contains the bilingual documents and text, permitted logo versions, usage notes and font licenses. Project or client footage stays outside the press kit. Rebuild and recheck both static outputs after refreshing materials.
 
-If any source WOFF2 changes, rebuild the small Czech character sets with [subset-czech.py](../tools/subset-czech.py). The script checks variable weight axes and glyph advances. The full Latin Extended faces remain in place for other characters.
+If any source WOFF2 changes, rebuild the small Czech and headline character sets with [subset-czech.py](../tools/subset-czech.py). The script checks variable weight axes and glyph advances. The full Latin and Latin Extended faces remain in place for other characters.
 
 ## Publication
 

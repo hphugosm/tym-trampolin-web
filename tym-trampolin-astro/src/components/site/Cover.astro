@@ -21,10 +21,13 @@ const covers: Record<string, string> = {
 };
 const width = id === "energomapa" ? 1330 : id === "clearmessage" ? 1254 : 0;
 const srcset = width ? `${covers[id].replace(".webp", "-sm.webp")} 640w, ${covers[id]} ${width}w` : undefined;
-const optimized = ["energomapa","clearmessage","democraticon","yezam","triple-t","tour-de-app"].includes(id);
+const screenshot = id==="nokitchen" || id==="silent-night";
+const optimized = screenshot || ["energomapa","clearmessage","democraticon","yezam","triple-t","tour-de-app"].includes(id);
 const base = covers[id]?.split("/").pop()?.replace(".webp","");
 const sources = (widths: number[]) => widths.map(w=>`/media/portfolio/responsive/${base}-${w}.avif ${w}w`).join(", ");
-const sizes = (eager ? "" : "auto, ") + "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw";
+const sizes = (eager ? "" : "auto, ") + (screenshot
+  ? "(max-width: 760px) 76vw, (min-width: 1690px) 620px, 36vw"
+  : "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw");
 const cardSizes="(max-width: 704px) 90vw, (min-width: 1680px) 540px, 34vw";
 const description = {
   yezam: tr("An illustration of pairs of peaks in a synthetic spectrum", "Ilustrace dvojic vrcholů v umělém spektru"),

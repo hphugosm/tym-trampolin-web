@@ -76,3 +76,14 @@
   src: url("/fonts/newsreader-cs-wght-italic.woff2") format("woff2");
   unicode-range: U+010C-010F, U+011A-011B, U+0147-0148, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
 }
+
+/* Same variable face and advance widths. Common headings use a smaller
+   subset. The Latin and extended sources still cover other characters. */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/newsreader-headlines-wght-italic.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0, U+00C1, U+00C9, U+00CD, U+00D3, U+00DA, U+00DD, U+00E1, U+00E9, U+00ED, U+00F3, U+00FA, U+00FD, U+2013-2014, U+2018-201A, U+201C-201E, U+2212;
+}

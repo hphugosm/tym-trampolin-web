@@ -6,7 +6,11 @@ const cs=l==="cs";
 ---
 <div class:list={["recorded",{complete:detail}]}>
   <div class="frame">
-    <img src="/media/portfolio/clear-example.webp" alt={detail?(cs?"ClearMessage označí naléhavou žádost o platbu a doporučí ověření přes známý kontakt.":"ClearMessage highlights an urgent payment request and suggests checking with a known contact."):""} width="1440" height="960" loading={detail?"eager":"lazy"} fetchpriority={detail?"high":"auto"} decoding="async" />
+    <picture>
+      <source type="image/avif" srcset="/media/portfolio/responsive/clear-example-760.avif 760w, /media/portfolio/responsive/clear-example-1160.avif 1160w"
+        sizes={detail?"(max-width: 760px) 150vw, (min-width: 1680px) 1100px, 63vw":"auto, (max-width: 800px) 160vw, 52vw"}/>
+      <img src="/media/portfolio/clear-example.webp" alt={detail?(cs?"ClearMessage označí naléhavou žádost o platbu a doporučí ověření přes známý kontakt.":"ClearMessage highlights an urgent payment request and suggests checking with a known contact."):""} width="1440" height="960" loading={detail?"eager":"lazy"} fetchpriority={detail?"high":"auto"} decoding="async" />
+    </picture>
   </div>
 </div>
 <style>

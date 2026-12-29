@@ -352,6 +352,7 @@ async function projects(locale){
   assert.match(await p.locator("#lb-counter").innerText(),/01\s*\/\s*03/);
   await p.locator("#lb-next").tap();
   assert.match(await p.locator("#lightbox-img").getAttribute("src"),/atlas-flows/);
+  assert.match(await p.locator("#lb-source").getAttribute("href"),/atlas-flows\.webp$/);
   await p.locator("#lb-close").tap();
   for(const id of ["clearmessage","tt-decin","nokitchen"]){
     await goto(p,index+id+"/");
@@ -430,6 +431,41 @@ async function magazine(locale){
   await focusIs(p,"#study-prompt");
   assert(await p.locator("#study-prompt").evaluate(t=>t.selectionStart===0&&t.selectionEnd===t.value.length));
   await scan(p,"article-active-"+locale);
+}
+
+async function screenshots(locale) {
+  const p=await opened(390,{hasTouch:true});
+  for (const id of ["nokitchen","silent-night","clearmessage","energomapa"]){
+    await goto(p,paths.projects[locale]+id+"/");
+    const link=p.locator(".opening .gallery-item");
+    const target=await link.getAttribute("href");
+    assert(target.startsWith("/media/portfolio/") && target.endsWith(".webp"));
+    await link.locator("img").evaluate(el=>el.decode());
+    const sizes=await link.locator("img").evaluate(el=>[el.currentSrc,el.naturalWidth]);
+    assert(sizes[1]>0);
+    if(engine==="chromium")assert.match(sizes[0],/\/responsive\/.*?\.avif$/);
+    await link.focus();
+    await p.keyboard.press("Enter");
+    await focusIs(p,"#lb-close");
+    assert.equal(await p.locator("#lb-source").getAttribute("href"),base+target);
+    assert.equal(await p.locator("#lb-source").getAttribute("target"),"_blank");
+    await p.locator("#lightbox-img").evaluate(img=>img.decode());
+    assert.equal(await p.locator("#lightbox-img").evaluate(el=>el.naturalWidth),1440);
+    assert((await p.locator("#lb-caption").textContent()).trim().length>8);
+    if(id==="nokitchen"||id==="silent-night"){
+      assert.equal(await p.locator("#lb-prev:visible,#lb-next:visible").count(),0);
+      await scan(p,id+"-full-"+locale);
+    }
+    await p.keyboard.press("Shift+Tab");
+    // Match the system preference for tabbing to links on macOS, as in navigation().
+    if(engine==="webkit"&&process.platform==="darwin"&&!await p.locator("#lb-source").evaluate(el=>el===document.activeElement)){
+      await p.locator("#lb-close").focus();
+      await p.keyboard.press("Alt+Shift+Tab");
+    }
+    await focusIs(p,"#lb-source");
+    await p.keyboard.press("Escape");
+    await focusIs(p,".opening .gallery-item");
+  }
 }
 
 async function media(locale) {
@@ -1256,6 +1292,7 @@ try{
     await test("Paired migration errors, household decisions and message policy · "+lang,()=>pairedEvidence(lang));
     await test("Island, YEZAM, Triple T and Tour de App · "+lang,()=>experiments(lang));
     await test("SHAKE timer, hints, tabs and copying · "+lang,()=>magazine(lang));
+    await test("Responsive screenshots, originals and keyboard · "+lang,()=>screenshots(lang));
     await test("Media, captions, audio and timeline · "+lang,()=>media(lang));
     await test("Contact, clipboard fallback and preview form · "+lang,()=>contact(lang));
     await test("Isolated newsletter and analytics mocks · "+lang,()=>offlineForms(lang));

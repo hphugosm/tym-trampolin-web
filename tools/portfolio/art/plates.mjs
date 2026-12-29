@@ -16,7 +16,7 @@ const print = async (id,svg) => {
   }
   await sharp(full).resize(1320).webp({quality:91,smartSubsample:true}).toFile(directory+id+".webp");
   for (const w of [480,760,1160]) {
-    const {size}=await sharp(full).resize(w).avif({quality:66,effort:6,chromaSubsampling:"4:4:4"}).toFile(directory+"responsive/"+id+"-"+w+".avif");
+    const {size}=await sharp(full).resize(w).avif({quality:id==="yezam"?52:66,effort:id==="yezam"?7:6,chromaSubsampling:"4:4:4"}).toFile(directory+"responsive/"+id+"-"+w+".avif");
     console.log(id,w,size);
   }
 };

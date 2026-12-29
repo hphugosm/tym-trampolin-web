@@ -6,6 +6,7 @@ import { blogAlternates, publishedBlogEntries, type BlogEntry } from "../../data
 import { pageCopy } from "../../data/site";
 import { members, sources } from "../../data/evidence";
 import { island } from "../../data/island";
+import { atlasImage } from "../../data/screens";
 import { getStudy } from "../../data/portfolio";
 import { type Locale, type PageKey } from "../../i18n/routes";
 interface Props {
@@ -58,7 +59,7 @@ const schema = {
   languagePaths={languagePaths} ogType={blogEntry ? "article" : "website"}>
   <Fragment slot="priority">
     {page === "home" && <link rel="preload" as="image" type="image/avif" imagesrcset={island.avif} imagesizes={island.sizes} fetchpriority="high" />}
-    {projectId === "energomapa" && <link rel="preload" as="image" href="/media/portfolio/atlas-solar.webp" fetchpriority="high" />}
+    {projectId === "energomapa" && <link rel="preload" as="image" type="image/avif" imagesrcset={atlasImage.avif} imagesizes={atlasImage.sizes} fetchpriority="high" />}
   </Fragment>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,"\\u003c")} />
   <Navigation slot="navigation" active={page} locale={locale} languagePaths={languagePaths} />

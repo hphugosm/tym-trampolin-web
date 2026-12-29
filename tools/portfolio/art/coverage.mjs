@@ -56,8 +56,8 @@ const artwork=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}
 const image = sharp(artwork);
 const save=name=>fileURLToPath(new URL(name,dest));
 await image.clone().resize(1050).webp({quality:89,smartSubsample:true}).toFile(save("solar-print.webp"));
-for(const width of [640,1050,1560]){
-  await image.clone().resize(width).avif({quality:68,effort:6,chromaSubsampling:"4:4:4"})
+for(const width of [640,760,1050,1560]){
+  await image.clone().resize(width).avif({quality:52,effort:7,chromaSubsampling:"4:4:4"})
     .toFile(save("responsive/solar-print-"+width+".avif"));
 }
 console.log("Solar print: 6,258 shapes, 4,484 with assigned licensed capacity.");
