@@ -1,3 +1,11 @@
+# Archiv editorialu a návaznost na Astro
+
+Aktivní web se sestavuje v [tym-trampolin-astro](../tym-trampolin-astro/README.md). Z tohoto adresáře se při přípravě GitHub Pages používá [prepare-production.mjs](prepare-production.mjs), seznam [původních adres](migration/legacy-routes.json) a historické soubory v `dist/`. Skript kontroluje návaznost URL a do sestaveného webu přidává pouze chybějící archivní soubory. Starší HTML, sitemapu a další šablony nepřenáší přes výstup Astro.
+
+Následující popisy verzí a tehdejší postupy sestavení jsou historické.
+
+---
+
 # V1.10 — přímé projekty, český článek, logo a doména
 
 Obě projektová CTA úvodu vedou přímo do lokálního katalogu v příslušném jazyce. Starý stručný modal je odpojený z aplikace a nevstupuje do výsledného balíčku. Český článek /cs/blog/ai-ktera-pomaha-tim-ze-neporadi/ obsahuje celý překlad, graf, minipokus, nápovědy, rozhovory, prompt i zdroje. Jazykový přepínač vede mezi dvěma verzemi stejného článku; anglická cesta zůstává zachovaná.

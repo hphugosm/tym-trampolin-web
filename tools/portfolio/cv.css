@@ -1,0 +1,15 @@
+.cv .paper-content {font-size:10.35pt;line-height:1.425}
+.cv h1 {margin-bottom:2.6mm}
+.cv-school {font-weight:600;font-size:12pt}
+.cv-role {margin-top:1mm;color:var(--grey)}
+.cv-section h2 {border-top:.65pt solid var(--ink);padding-top:2.8mm;margin:5.7mm 0 3mm;font-size:15.5pt}
+.cv-section article {display:grid;grid-template-columns:37mm 1fr;gap:3mm}
+.cv-section article+article {margin-top:3mm;border-top:.5pt solid var(--line);padding-top:3mm}
+.cv-period {font-weight:600;font-size:9.4pt;line-height:1.35;color:var(--blue)}
+.cv-section h3 {font-size:12.4pt;margin-bottom:1.2mm}
+.cv-refs {font-size:9pt;line-height:1.44;margin-top:1.15mm;font-weight:550}
+.cv-refs a {display:inline}
+.cv aside {background:var(--pale);margin-top:5.7mm;padding:3.8mm 4.2mm;break-inside:avoid}
+.cv aside h2 {font-size:11.2pt;margin-bottom:1.4mm}
+.cv aside p {font-size:9.25pt;line-height:1.4;color:#303748}
+.cv aside p+p {margin-top:1.2mm}

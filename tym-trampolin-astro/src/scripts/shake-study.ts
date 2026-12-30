@@ -10,6 +10,8 @@ function initShakeArticle() {
   const article = document.querySelector<HTMLElement>("[data-shake-article]");
   if (!article || article.dataset.ready) return;
   article.dataset.ready = "true";
+  const cs = article.dataset.locale === "cs";
+  const t = (en: string, czech: string) => cs ? czech : en;
   const controller = new AbortController();
   const { signal } = controller;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,6 +35,7 @@ function initShakeArticle() {
   const submit = get<HTMLButtonElement>("[data-submit]");
   const nextHint = get<HTMLButtonElement>("[data-next-hint]");
   const reset = get<HTMLButtonElement>("[data-reset]");
+  const skipWait = get<HTMLButtonElement>("[data-skip-wait]");
   const timer = get("[data-timer]");
   const timerValue = get("[data-timer-value]");
   const ring = article.querySelector<SVGCircleElement>("[data-timer-ring]")!;
@@ -60,7 +63,7 @@ function initShakeArticle() {
     const seconds = Math.ceil(remaining / 1000);
     if (seconds !== lastSecond) {
       timerValue.textContent = `00:${String(seconds).padStart(2, "0")}`;
-      timer.setAttribute("aria-label", `Thinking time: ${seconds} seconds remaining`);
+      timer.setAttribute("aria-label", t(`Thinking time, ${seconds} seconds remaining`, `Čas na přemýšlení, zbývá ${seconds} sekund`));
       lastSecond = seconds;
     }
     ring.style.strokeDashoffset = String(100 * (1 - remaining / DURATION_MS));
@@ -78,7 +81,7 @@ function initShakeArticle() {
     setPhase("ready");
     start.hidden = true;
     submit.hidden = false;
-    status.textContent = "Time's up. What did you come up with? Submit your attempt, or select ‘I'm not sure’, to unlock a hint.";
+    status.textContent = t("Time's up. What did you come up with? Submit your attempt, or select ‘I'm not sure’, to unlock a hint.", "Čas uplynul. Na co jste přišli? Odešlete svůj pokus nebo zvolte „Nevím jistě“ a otevřete si nápovědu.");
   };
 
   start.addEventListener("click", () => {
@@ -86,28 +89,42 @@ function initShakeArticle() {
     setPhase("running");
     deadline = Date.now() + DURATION_MS;
     start.disabled = true;
-    start.textContent = "Thinking time…";
+    start.textContent = t("Thinking time…", "Čas na přemýšlení…");
     reset.hidden = false;
-    status.textContent = "Your 30 seconds have started. Think through the question and record your attempt. Hints will be available after the timer finishes and you submit.";
+    status.textContent = t("Your 30 seconds have started. Think through the question and record your attempt. Hints will be available after the timer finishes and you submit.", "Vašich 30 sekund začalo. Zkuste úlohu vyřešit a zapsat svůj postup. Můžete také pokračovat bez časovače.");
     updateCountdown();
     countdown = window.setInterval(updateCountdown, 100);
     form.querySelector<HTMLInputElement>('input[name="jacket-answer"]')?.focus({ preventScroll: true });
   }, { signal });
+
+  skipWait.addEventListener("click", () => {
+    if (!["idle", "running"].includes(phase)) return;
+    stopCountdown();
+    setPhase("ready");
+    displayTime(0);
+    start.hidden = true;
+    skipWait.hidden = true;
+    submit.hidden = false;
+    reset.hidden = false;
+    status.textContent = t("Continue at your own pace. Record your attempt, then ask for a hint.", "Pokračujte vlastním tempem. Zaznamenejte svůj pokus a otevřete nápovědu.");
+    submit.focus({preventScroll: true});
+  }, {signal});
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (phase !== "ready") return;
     const answer = form.querySelector<HTMLInputElement>('input[name="jacket-answer"]:checked');
     if (!answer && !reasoning.value.trim()) {
-      status.textContent = "Choose an answer, explain what you tried, or select ‘I'm not sure’ before requesting a hint.";
+      status.textContent = t("Choose an answer, explain what you tried, or select ‘I'm not sure’ before requesting a hint.", "Než požádáte o nápovědu, zvolte odpověď, popište svůj postup nebo vyberte „Nevím jistě“.");
       form.querySelector<HTMLInputElement>('input[name="jacket-answer"]')?.focus();
       return;
     }
     setPhase("attempted");
+    skipWait.hidden = true;
     fieldset.disabled = true;
     submit.hidden = true;
     nextHint.hidden = false;
-    status.textContent = "Attempt recorded on this page. Take a small hint when you're ready.";
+    status.textContent = t("Attempt recorded on this page. Take a small hint when you're ready.", "Pokus je zaznamenaný pouze na této stránce. Až budete chtít, otevřete první nápovědu.");
     nextHint.focus({ preventScroll: true });
   }, { signal });
 
@@ -115,21 +132,21 @@ function initShakeArticle() {
     if (phase === "attempted") {
       setPhase("hint1");
       firstHint.hidden = false;
-      nextHint.textContent = "Show Hint 2";
-      status.textContent = "Hint 1 is now available. Try applying it before requesting another.";
+      nextHint.textContent = t("Show Hint 2", "Zobrazit nápovědu 2");
+      status.textContent = t("Hint 1 is now available. Try applying it before requesting another.", "První nápověda je otevřená. Zkuste ji použít před otevřením další.");
     } else if (phase === "hint1") {
       setPhase("hint2");
       secondHint.hidden = false;
-      nextHint.textContent = "Reveal Full Explanation";
-      status.textContent = "Hint 2 is now available. Work through both steps, then reveal the explanation if you need it.";
+      nextHint.textContent = t("Reveal Full Explanation", "Zobrazit celé vysvětlení");
+      status.textContent = t("Hint 2 is now available. Work through both steps, then reveal the explanation if you need it.", "Druhá nápověda je otevřená. Projděte oba kroky a podle potřeby zobrazte celé vysvětlení.");
     } else if (phase === "hint2") {
       setPhase("complete");
       nextHint.hidden = true;
       solution.hidden = false;
       completion.hidden = false;
       continueLink.hidden = false;
-      reset.textContent = "Try Again";
-      status.textContent = "The full explanation is now available. The final price is €96.";
+      reset.textContent = t("Try Again", "Zkusit znovu");
+      status.textContent = t("The full explanation is now available. The final price is €96.", "Celé vysvětlení je otevřené. Výsledná cena je 96 €.");
       // The activating button is now hidden. Move focus to the explanation
       // so keyboard readers keep a useful position in the flow.
       solution.tabIndex = -1;
@@ -145,15 +162,16 @@ function initShakeArticle() {
     fieldset.disabled = false;
     start.disabled = false;
     start.hidden = false;
-    restoreButton(start, "Start My 30 Seconds", "→");
+    skipWait.hidden = false;
+    restoreButton(start, t("Start My 30 Seconds", "Spustit mých 30 sekund"), "→");
     submit.hidden = true;
     nextHint.hidden = true;
-    nextHint.textContent = "Show Hint 1";
+    nextHint.textContent = t("Show Hint 1", "Zobrazit nápovědu 1");
     firstHint.hidden = secondHint.hidden = solution.hidden = completion.hidden = true;
     reset.hidden = continueLink.hidden = true;
-    reset.textContent = "Start over";
+    reset.textContent = t("Start over", "Začít znovu");
     solution.removeAttribute("tabindex");
-    status.textContent = "Start the timer and try the question before looking at a hint.";
+    status.textContent = t("Start the timer and try the question before looking at a hint.", "Spusťte časovač nebo pokračujte vlastním tempem. Před nápovědou zkuste zaznamenat svůj postup.");
     displayTime(DURATION_MS);
     start.focus({ preventScroll: true });
   }, { signal });
@@ -204,15 +222,15 @@ function initShakeArticle() {
       prompt.focus();
       prompt.select();
       prompt.setSelectionRange(0, prompt.value.length);
-      try { copied = document.execCommand("copy"); } catch { copied = false; }
+      // Keep the text selected so the visitor can use the native Copy command.
     }
-    copyStatus.textContent = copied ? "Copied to clipboard. Paste it into a new ChatGPT conversation."
-      : "The complete prompt is selected. Press Ctrl+C or Command+C, or use your device's Copy command, then paste it into ChatGPT.";
+    copyStatus.textContent = copied ? t("Copied to clipboard. Paste it into a new ChatGPT conversation.", "Zkopírováno. Vložte prompt do nového rozhovoru v ChatGPT.")
+      : t("The complete prompt is selected. Press Ctrl+C or Command+C, or use your device's Copy command, then paste it into ChatGPT.", "Celý prompt je vybraný. Stiskněte Ctrl+C nebo Command+C, případně použijte příkaz Kopírovat svého zařízení, a vložte jej do ChatGPT.");
     if (copied) {
       window.clearTimeout(copyLabelTimeout);
-      copyButton.textContent = "Copied to clipboard";
+      copyButton.textContent = t("Copied to clipboard", "Zkopírováno do schránky");
       copyLabelTimeout = window.setTimeout(() => {
-        restoreButton(copyButton, "Copy Study Mode Prompt", "↗");
+        restoreButton(copyButton, t("Copy Study Mode Prompt", "Zkopírovat studijní prompt"), "↗");
       }, 3000);
     }
   }, { signal });
@@ -235,7 +253,7 @@ function initShakeArticle() {
     }
   }, { signal });
 
-  const progress = document.querySelector<HTMLElement>("[data-reading-progress]")!;
+  const progress = article.querySelector<HTMLElement>("[data-reading-progress]")!;
   const drawReadingProgress = () => {
     progressFrame = undefined;
     const end = article.offsetTop + article.offsetHeight - window.innerHeight;

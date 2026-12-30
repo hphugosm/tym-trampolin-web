@@ -1,0 +1,92 @@
+---
+import type { Locale } from "../../i18n/routes";
+import { tr } from "../../data/evidence";
+import { island } from "../../data/island";
+interface Props { id: string; locale: Locale; detail?: boolean; eager?: boolean }
+const {id,locale:l,detail,eager} = Astro.props;
+const covers: Record<string, string> = {
+  energomapa: "/media/portfolio/energy-print.webp",
+  yezam: "/media/portfolio/yezam.webp",
+  "triple-t": "/media/portfolio/triple-t.webp",
+  "tour-de-app": "/media/portfolio/tour-de-app.webp",
+  clearmessage: "/media/portfolio/letter-print.webp",
+  democraticon: "/media/team-trio.webp",
+  "tt-decin": "/media/portfolio/migration-print.svg",
+  nokitchen: "/media/portfolio/nokitchen.webp",
+  "silent-night": "/media/portfolio/silent-night.webp",
+  "website-studies": "/media/portfolio/skyring.webp",
+  "education-tools": "/media/portfolio/school.webp",
+  "real-estate-video": "/banners/ai-videa-card.jpg",
+  "doom-bounce": "/media/doom_title.webp",
+};
+const width = id === "energomapa" ? 1330 : id === "clearmessage" ? 1254 : 0;
+const srcset = width ? `${covers[id].replace(".webp", "-sm.webp")} 640w, ${covers[id]} ${width}w` : undefined;
+const screenshot = id==="nokitchen" || id==="silent-night";
+const optimized = screenshot || ["energomapa","clearmessage","democraticon","yezam","triple-t","tour-de-app"].includes(id);
+const base = covers[id]?.split("/").pop()?.replace(".webp","");
+const sources = (widths: number[]) => widths.map(w=>`/media/portfolio/responsive/${base}-${w}.avif ${w}w`).join(", ");
+const sizes = (eager ? "" : "auto, ") + (screenshot
+  ? "(max-width: 760px) 76vw, (min-width: 1690px) 620px, 36vw"
+  : "(max-width: 760px) 90vw, (min-width: 1680px) 890px, 52vw");
+const cardSizes="(max-width: 704px) 90vw, (min-width: 1680px) 540px, 34vw";
+const description = {
+  yezam: tr("An illustration of pairs of peaks in a synthetic spectrum", "Ilustrace dvojic vrcholů v umělém spektru"),
+  "triple-t": tr("An orange and white striped ribbon twisting in three dimensions", "Bíle a oranžově pruhovaná stuha stočená v prostoru"),
+  "tour-de-app": tr("An illustrated course with a starting line and a series of turns", "Ilustrace trati se startovní čárou a sérií zatáček"),
+  energomapa: tr("Illustration of the power grid", "Ilustrace elektrické sítě"),
+  clearmessage: tr("Illustration of a sealed message", "Ilustrace zapečetěné zprávy"),
+  democraticon: tr("Award ceremony at the DemocraTICon final", "Předávání cen ve finále DemocraTIConu"),
+  "tt-decin": tr("Municipalities of the Ústí nad Labem Region", "Obce Ústeckého kraje"),
+  nokitchen: tr("NoKitchen’s weekly planner", "Týdenní plánovač NoKitchen"),
+  "silent-night": tr("The fictional flight tracker", "Přehled fiktivního letu"),
+  "website-studies": tr("SkyRing, a product website study", "SkyRing, studie produktového webu"),
+  "education-tools": tr("School seminar quiz", "Kvíz pro výběr semináře"),
+  "real-estate-video": tr("Concept art for a possible renovation", "Ilustrační vizualizace možné rekonstrukce"),
+  "doom-bounce": tr("Game title screen", "Úvodní obrazovka hry"),
+} as const;
+---
+<div class:list={["cover",id,{detail}]} aria-hidden={detail ? undefined : "true"}>
+  {id === "island" ? <picture>
+    <source type="image/avif" srcset={island.avif} sizes={cardSizes}/>
+    <img alt="" src="/media/portfolio/responsive/island-880.webp" srcset={island.webp} sizes={cardSizes}
+      width="1000" height="680" loading="eager" fetchpriority="high"/>
+  </picture> : id === "ai-radio" ? <svg viewBox="0 0 760 460" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    {Array.from({length:84},(_,i) => {
+      const h = Math.abs(Math.cos(i*.067)*Math.sin(i*.18))*145 + Math.abs(Math.sin(i*.65))*33+5;
+      return <path stroke={i%13===0 ? "#fd673e" : "#b2c8ff"} stroke-width="4" d={`M${48+i*8},${230-h}v${2*h}`}/>;
+    })}
+  </svg> :
+    <picture>
+      {optimized && <>
+        <source type="image/avif" media="(max-width: 760px)" srcset={sources([480,760])} sizes={sizes} />
+        <source type="image/avif" srcset={sources([480,760,1160])} sizes={sizes} />
+      </>}
+      <img alt={detail ? description[id as keyof typeof description]?.[l] : ""} src={covers[id]} srcset={srcset} sizes={srcset ? sizes : undefined} loading={eager?"eager":"lazy"} decoding="async" width="1200" height="800" />
+    </picture>
+  }
+</div>
+<style>
+.cover {overflow:hidden; position:relative; background:#e2e2de; height:var(--cover-height,clamp(16rem,30.5vw,34rem)); display:grid;place-items:center}
+.cover img,.cover svg {width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+:global(a:is(:hover,:focus-visible)) .cover img,:global(a:hover) .cover svg {transform:scale(1.035)}
+.island {background:#dfe8ff}
+.island::before {content:"";position:absolute;background:var(--vermilion);width:29%;aspect-ratio:1;border-radius:50%;left:23%;top:7%}
+.island img {object-fit:contain}
+.energomapa,.ai-radio {background:var(--blue)}
+.yezam,.triple-t {background:#0e0f14}
+.tour-de-app {background:#fc5722}
+.clearmessage {background:#ff5424}
+.democraticon img {object-position:center 46%}
+.tt-decin {background:#dce7d4}
+:is(.nokitchen,.education-tools,.silent-night) {background:#d9e3cb}
+.silent-night {background:#10182b}
+.education-tools {background:#dfe3f2}
+:is(.nokitchen,.education-tools,.silent-night) img {width:84%;height:84%;inset:8%;object-fit:contain;filter:drop-shadow(0 1.1rem 1.2rem #1114)}
+.detail {height:auto;aspect-ratio:1.74}
+.detail.clearmessage {aspect-ratio:1;max-width:42rem}
+.detail.ai-radio svg {height:auto;top:50%;transform:translateY(-50%)}
+@media(max-width:47.5rem){
+  .cover:not(.detail) {height:auto;aspect-ratio:1.38}
+  .cover.clearmessage {aspect-ratio:1.23}
+}
+</style>

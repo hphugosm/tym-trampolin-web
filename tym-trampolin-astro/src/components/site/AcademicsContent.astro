@@ -1,0 +1,218 @@
+---
+import { Image } from "astro:assets";
+import robot from "../../assets/images/robot.webp";
+import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
+import { members, sources, tr, editionsAsOf } from "../../data/evidence";
+import { contact } from "../../data/site";
+import { getStudy } from "../../data/portfolio";
+import MemberList from "./MemberList.astro";
+import ResultList from "./ResultList.astro";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const downloads=[
+  {id:"team-profile", title:tr("Team Academic Profile","Akademický profil týmu")},
+  {id:"selected-projects", title:tr("Selected Projects Portfolio","Portfolio vybraných projektů")},
+  {id:"achievements", title:tr("Achievements & Evidence","Výsledky a doklady")},
+  {id:"forecast-note", title:tr("Migration research note","Studie migrace")},
+  {id:"solar-method", title:tr("Solar capacity worksheet","Pracovní list o fotovoltaice")},
+];
+const experiments = [
+  ["yezam",tr("When does the quieter sound win?","Kdy zvítězí tišší zvuk?")],
+  ["triple-t",tr("Can the average frame rate hide a pause?","Skryje průměrná snímková frekvence výpadek?")],
+  ["silent-night",tr("Why does the clock go back 33 minutes?","Proč v Praze ukazují hodiny o 33 minut méně?")],
+] as const;
+const examples = [
+  ["energomapa",tr("Data engineering","Datové inženýrství"),tr("What would disappear if we kept just one row for each group of matching charging records?","Co by z mapy zmizelo, kdybychom opakované záznamy dobíjecích stanic sloučili?")],
+  ["clearmessage",tr("Machine learning","Strojové učení"),tr("How many of 88 phishing messages does the model recognise? How many trigger a warning?","Kolik z 88 podvodných zpráv model rozpozná a u kolika aplikace skutečně varuje?")],
+  ["tt-decin",tr("Forecast evaluation","Vyhodnocování předpovědí"),tr("Compare forecast errors for municipalities and the region against a simple moving average.","Porovnejte chyby předpovědi v obcích a kraji s jednoduchým klouzavým průměrem.")],
+  ["democraticon",tr("Learning design","Návrh výuky"),tr("Try a book club decision. Can all nine members hear about a proposal and respond before a vote?","Vyzkoušejte si rozhodnutí čtenářského klubu. Může všech devět členů před hlasováním reagovat na návrh?")],
+  ["nokitchen",tr("Decision support","Podpora rozhodování"),tr("See what changes when a food bank accepts a late donation in a simulated week.","Vyzkoušejte, co se stane, když potravinová banka v modelovém týdnu přijme dodatečný dar.")],
+] as const;
+---
+<div class="wrap">
+  <header class="page-intro">
+    <div>
+      <p class="eyebrow">{cs?"Pro univerzity, nadace a mentory":"For universities, foundations and mentors"}</p>
+      <h1>{cs?"Akademický":"Academic"}<br/><em class="accent">{cs?"profil":"profile"}</em></h1>
+      <p class="lede">{cs?"Tým Trampolín vznikl na Anglicko-českém gymnáziu Amazon v Praze. Dnes má čtyři členy z Prahy a Děčína. V portfoliu najdete software, analýzy dat i výukové materiály." : "Tým Trampolín began at Anglicko-české gymnázium Amazon, a secondary school in Prague. We now have four members in Prague and Děčín. Our portfolio brings together software, data studies and teaching materials."}</p>
+      <div class="actions">
+        <a href="#results" class="button">{cs?"Ověřit výsledky":"Verify results"} <Arrow dir="down" size={18}/></a>
+        <a class="text-link" href={pagePath(l,"journal")}>{cs?"Výzkumný deník":"Research log"} <Arrow dir="right" size={18}/></a>
+        <a href="#contributions" class="text-link">{cs?"Zapojení členů":"Meet the members"} <Arrow dir="down" size={18}/></a>
+      </div>
+    </div>
+    <section class="documents" id="downloads" aria-labelledby="d-heading">
+      <h2 class="eyebrow" id="d-heading">{cs?"Podklady k tisku":"Application materials"} · <time datetime={editionsAsOf.press}>{editionsAsOf.press.slice(5,7)} / {editionsAsOf.press.slice(0,4)}</time></h2>
+      <ul>
+        {downloads.map((doc,i)=><li>
+          <a class="doc" href={`/press/${doc.id}-${l}.pdf`} download data-track="academic_download" data-track-meta={JSON.stringify({document:doc.id,locale:l})}>
+            <span class="mono">0{i+1}</span><span>{doc.title[l]}<small class="mono">PDF · A4 · {l.toUpperCase()}</small></span><Arrow dir="down" size={22}/>
+          </a>
+        </li>)}
+      </ul>
+      <div class="document-footer">
+        <a href="/press/press-kit.zip" download data-track="press_kit_download">{cs?"Vše pro média":"Press kit"} · ZIP <Arrow dir="down" size={17}/></a>
+        <a href={pagePath(cs?"en":"cs","academics")+"#downloads"} lang={cs?"en":"cs"} hreflang={cs?"en":"cs"}>{cs?"English PDFs":"PDF v češtině"} <Arrow size={16}/></a>
+      </div>
+    </section>
+  </header>
+  <p class="edition-note">
+    {cs?"Texty portfolia, nové rozbory a tiskové podklady připravil OpenAI Codex.":"OpenAI Codex prepared the portfolio text, follow-up analyses and print materials."}
+    <a href={pagePath(l,"journal")+"#production"}>{cs?"Jak vzniklo toto vydání":"How this edition was made"}</a>
+  </p>
+  <section id="results" aria-labelledby="r-heading">
+    <div class="section-top">
+      <h2 id="r-heading">{cs?"Ověřitelné výsledky":"Verified results"}</h2>
+      <a href={pagePath(l,"olympiad")} class="text-link">{cs?"Energetická olympiáda":"Energy Olympiad"} <Arrow size={17}/></a>
+    </div>
+    <p class="lede">{cs?"Název soutěže vede k popisu práce. Odkaz na konci řádku otevírá výsledky pořadatele nebo záznam na Devpostu.":"Open an event to read about the work. The last link in each row leads to the organiser’s results or the award on Devpost."}</p>
+    <ResultList locale={l}/>
+  </section>
+  <section class="section split skills" aria-labelledby="methods">
+    <div>
+      <p class="eyebrow">{cs?"Software a výzkum":"Software and research"}</p>
+      <h2 id="methods">{cs?"Metody v praxi":"Methods in practice"}</h2>
+      <p>{cs?"Vyberte si otázku a změňte jeden předpoklad. U každé studie najdete popis postupu, výsledky a jejich omezení." : "Choose a question and change one assumption. Each study explains the method, what we found and the limits of the result."}</p>
+      <a class="text-link" href={pagePath(l,"projects")}>{cs?"Celé portfolio":"Full portfolio"} <Arrow dir="right" size={18}/></a>
+      <section id="reproduce" aria-labelledby="rerun">
+        <h3 id="rerun">{cs?"Ověřte si výpočty":"Check the calculations"}</h3>
+        <p>{cs?"V deseti tabulkách najdete data o fotovoltaice, dobíjení, migraci, ostrovní síti, rozdělení jídel, časech fiktivního letu a klasifikaci SMS. Osm výpočtů si zopakujete bez internetu v tabulkovém procesoru nebo v Pythonu.":"Ten tables cover solar capacity, charging, migration, island storage, meal allocations, a fictional flight and message classification. Repeat eight calculations offline in a spreadsheet or Python."}</p>
+        <a class="text-link" href="/media/portfolio/reproduce.zip" download>{cs?"Data, návod a skripty":"Data, guide and scripts"} · ZIP <Arrow dir="down" size={17}/></a>
+        <small>{cs?"Návod v češtině i angličtině · Python 3.9+":"Instructions in English and Czech · Python 3.9+"}</small>
+      </section>
+      <section class="creative" aria-labelledby="creative">
+        <h3 id="creative">{cs?"Zvuk, obraz a čas":"Sound, image and time"}</h3>
+        <ul>{experiments.map(([id,question])=><li><a href={projectPath(l,id)+"#explore"}>
+          <span>{getStudy(id).title[l]}</span>
+          {question[l]}<Arrow size={19}/>
+        </a></li>)}</ul>
+      </section>
+    </div>
+    <ul>
+      {examples.map(([id,skill,task])=><li>
+        <a href={projectPath(l,id)+(id==="energomapa"?"#charging":"#explore")} class="example">
+          <span class="mono">{skill[l]}</span>
+          <h3>{getStudy(id).title[l]}</h3>
+          <p>{task[l]}</p><small>{getStudy(id).credit[l]}</small><Arrow size={26}/>
+        </a>
+      </li>)}
+    </ul>
+  </section>
+  <a class="report" href={pagePath(l,"forecast")}>
+    <span class="mono">{cs?"Navazující rozbor od Codexu · Migrace":"Follow-up by Codex · Migration"}</span>
+    <span>{cs?"Co změní jediný rok?":"How much can one year change?"}</span>
+    <Arrow size={32}/>
+  </a>
+  <section id="contributions" aria-labelledby="contribution-heading">
+    <div class="section-top">
+      <h2 id="contribution-heading">{cs?"Práce a účast členů":"Work and participation"}</h2>
+      <a class="text-link" href={pagePath(l,"about")}>{cs?"O týmu":"Meet the team"} <Arrow size={17}/></a>
+    </div>
+    <MemberList members={members} locale={l}/>
+    <p class="note">{cs?"Na osobních profilech rozlišujeme autorství, společnou práci a soutěžní účast. Každý profil si můžete vytisknout na jednu stranu A4 i s odkazy na zdroje.":"Profiles distinguish authorship, shared work and competition entries. Each profile prints on one A4 page with links to the sources."}</p>
+  </section>
+  <section class="section split teaching" id="teaching" aria-labelledby="teaching-title">
+    <figure>
+      <Image src={robot} widths={[440,720,1080]} sizes="(max-width:760px) 90vw, 37vw" quality={82} format="webp" loading="lazy"
+        alt={cs?"Model dvoukolového robota při sledování čáry":"Model of a two-wheeled robot following a line"}/>
+      <figcaption class="mono">{cs?"Výukový robot · Ilustrace pro portfolio":"Teaching robot · Portfolio illustration"}</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">{cs?"Pro učitele":"For teachers"}</p>
+      <h2 id="teaching-title">{cs?"Od dílny k výuce":"Teaching beyond school"}</h2>
+      <p>{cs?<><a href={memberPath(l,"honza-smrz")}>Honza Smrž</a> učí děti v <a href={sources.robotics}>kroužku robotiky na ČVUT</a>. V Ostravě-Porubě pomáhal jako lektor dětem ze tří škol ukázat, co jim ve čtvrti chybí. <a href={sources.workshop}>V reportáži z dílny</a> děti představují své návrhy z kostek.</>:
+        <><a href={memberPath(l,"honza-smrz")}>Honza Smrž</a> teaches in a <a href={sources.robotics}>robotics club at CTU</a>. At a workshop in Ostrava he helped children from three schools show what their neighbourhood was missing. <a href={sources.workshop}>In the TV report</a> the children present ideas they built from toy bricks.</>}</p>
+      <p>{cs?<>Pro seniory a veřejnost jsme na platformě ELBOT připravili <a href={sources.course}>sedm lekcí o pluralismu</a>. Příběh květinového klubu jsme pro toto portfolio obměnili. Zkuste se třídou vyřešit spor o termín schůzky a za týden se ke stejnému principu vrátit na jiném příkladu.</>:
+        <>Our team made a <a href={sources.course}>seven-lesson course on pluralism</a> for older adults and the public on ELBOT. We adapted the flower club premise for this portfolio. Try the book club exercise with a class, then revisit the question a week later in a new setting.</>}</p>
+      <div class="actions">
+        <a class="button" href={projectPath(l,"democraticon")+"#explore"}>{cs?"Kdo se může ozvat?":"Who gets a say?"} <Arrow size={18}/></a>
+        <a class="text-link" href={projectPath(l,"energomapa")+"#lesson"}>{cs?"Úloha s daty o fotovoltaice":"Solar data exercise"} <Arrow size={17}/></a>
+      </div>
+    </div>
+  </section>
+  <section class="section invitation split" id="collaboration">
+    <div>
+      <p class="eyebrow">{cs?"Spolupráce":"Collaboration"}</p>
+      <h2>{cs?"Kde nám můžete pomoci":"Where a mentor could help"}</h2>
+    </div>
+    <div>
+      <p class="lede">{cs?"Hledáme někoho, kdo s námi navrhne nezávislý test klasifikátoru zpráv, zkontroluje srovnání migračních modelů nebo pomůže ověřit, co si čtenáři odnesou z krátkého kurzu.":"We welcome help designing an independent test of the message classifier, checking the comparison of migration forecasts or assessing what learners retain from a short course."}</p>
+      <p>{cs?"S podporou nadace bychom chtěli předem určit pravidla pro příští předpověď, zveřejnit ji ještě před vydáním výsledků ČSÚ a pak otevřeně porovnat chyby. Uvítáme i příležitost představit postup na studentském semináři.":"With a foundation’s support we would like to set the rules for the next forecast in advance, publish it before the official figures arrive and then report the errors. We would welcome a chance to present the method at a student seminar."}</p>
+      <div class="actions">
+        <a class="button" href={`mailto:${contact.email}`}>{contact.email} <Arrow size={17}/></a>
+        <a class="text-link" href={pagePath(l,"collaborate")+"#collab-mentor"}>{cs?"Navrhnout konzultaci":"Propose a review"} <Arrow size={17}/></a>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+.edition-note {margin:0 0 2.25rem;font-size:.96rem;color:var(--muted);max-width:64em}
+.edition-note a {color:var(--blue)}
+.report {display:flex;align-items:center;gap:1.55rem;padding:1.55rem 1.85rem;background:var(--wash);color:var(--blue);margin-bottom:3rem}
+.report span+span {font:560 clamp(1.45rem,2.38vw,2.6rem)/1.13 var(--display);letter-spacing:-.043em}
+.report :global(svg) {margin-left:auto}
+.report:hover {background:#dce4ff}
+@media (max-width:48rem){.report{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;padding:1.25rem}.report .mono{grid-column:span 2}}
+.page-intro {display:grid;grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,7.5rem)}
+h1 {font-size:clamp(3.2rem,7.65vw,8.5rem)}
+h1 .accent {display:inline-block;margin-top:.04em}
+.documents {background:var(--blue);color:white;padding:clamp(1.7rem,3.2vw,3.75rem)}
+.documents h2 {color:white;font-size:.81rem;padding-bottom:1.75rem}
+.documents h2::before {background:#ff794c}
+ul {list-style:none;padding:0}
+.doc {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(.65rem,1.5vw,1.65rem);align-items:center;border-top:1px solid #ffffff72;padding-block:clamp(1rem,1.8vw,2.25rem);font:540 clamp(1.25rem,2.04vw,2.3rem)/1.07 var(--display);letter-spacing:-.05em}
+.doc .mono {color:#dae4ff}
+.doc small {display:block;margin-top:.65rem;font-size:.7rem;letter-spacing:.07em}
+.doc:hover :global(.arrow){transform:translateY(4px)}
+.document-footer {display:flex;justify-content:space-between;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;border-top:1px solid #ffffff72;padding-top:1.25rem}
+.document-footer a {display:inline-flex;align-items:center;gap:.4rem;font-size:.93rem;min-height:38px;font-weight:550}
+.documents a:hover,.documents a:focus-visible {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
+#results .lede {margin-bottom:1.75rem;max-width:45em}
+.split h2 {margin-top:.45em;font-size:clamp(2rem,3.5vw,4rem);max-width:11em}
+.split p:not(.eyebrow,.lede){margin-top:1.1rem;font-size:clamp(1rem,1.18vw,1.26rem);max-width:39em;color:#3b3e46}
+.skills {border-top:1px solid var(--ink);gap:clamp(2rem,6.8vw,8rem);padding-top:2.55rem}
+.skills .text-link {margin-top:1.25rem}
+#reproduce {margin-top:2.5rem;padding:clamp(1.25rem,2.1vw,2.15rem);background:var(--wash)}
+#reproduce h3,.creative h3 {font-size:clamp(1.6rem,2.32vw,2.5rem)}
+#reproduce p:not(.eyebrow,.lede) {font-size:1rem}
+#reproduce small {display:block;margin-top:.85rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.creative {margin-top:2.5rem}
+.creative ul {margin-top:1.15rem}
+.creative li {border-bottom:1px solid var(--line)}
+.creative a {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.32rem 1rem;padding-block:1rem;font-size:1rem;line-height:1.42}
+.creative a:hover {color:var(--blue)}
+.creative span {color:var(--blue);font-size:.875rem;font-weight:550}
+.creative :global(svg) {grid-column:2;grid-row:1/3}
+.example {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem 1.15rem;align-items:center;border-bottom:1px solid var(--line);padding-block:1.75rem}
+.example .mono,.example:hover {color:var(--blue)}
+.example :global(svg) {grid-column:2;grid-row:1/5}
+.example small {font-size:.875rem;font-weight:550;color:var(--muted)}
+.split .example p:not(.lede){margin-top:0;font-size:1rem}
+li:first-child .example {padding-top:0}
+.note {margin-top:1.25rem}
+.teaching {align-items:center;border-top:1px solid var(--ink);padding-top:clamp(2rem,4vw,4.5rem)}
+.teaching img {width:100%;height:auto;display:block}
+.teaching figcaption {color:var(--muted);font-size:.77rem;line-height:1.45;margin-top:.7rem}
+.teaching h2 {max-width:15em}
+.teaching p a {color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
+.teaching .actions {margin-top:1.5rem;gap:.65rem 1.55rem}
+.invitation {background:var(--wash);padding:clamp(1.5rem,3.6vw,4.2rem)}
+.invitation .actions {margin-top:1.6rem}
+@media(max-width:59rem){
+ .page-intro {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.45rem}
+ h1 {font-size:7vw}
+ .documents {padding:1.35rem}
+ .documents h2{font-size:.73rem}
+ .document-footer a {font-size:.85rem}
+}
+@media(max-width:47.5rem){
+ .teaching figure {order:1}
+ .page-intro,.split {grid-template-columns:minmax(0,1fr);gap:2rem}
+ h1 {font-size:clamp(2.4rem,12.5vw,5.75rem)}
+ .doc {font-size:clamp(1.15rem,4.65vw,1.7rem)}
+ .document-footer {padding-top:.75rem}
+ .example {padding-block:1.35rem}
+}
+</style>

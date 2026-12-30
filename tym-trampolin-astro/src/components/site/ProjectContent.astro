@@ -1,182 +1,281 @@
 ---
-import { choose, projects, ui, type Project } from "../../data/site";
-import { pagePath, type Locale } from "../../i18n/routes";
-import ProjectVisual from "./ProjectVisual.astro";
-import ProjectCard from "./ProjectCard.astro";
-import CollaborationCTA from "./CollaborationCTA.astro";
-interface Props {
-  locale: Locale;
-  project: Project;
-}
-const { locale, project } = Astro.props;
-const t = project.text[locale];
-const labels = ui[locale];
-const relatedIds: Record<string, string[]> = {
-  "clearmessage": ["ai-radio", "education-tools"],
-  "real-estate-video": ["website-studies", "doom-bounce"],
-  "website-studies": ["education-tools", "real-estate-video"],
-  "education-tools": ["website-studies", "clearmessage"],
-  "ai-radio": ["clearmessage", "doom-bounce"],
-};
-const related = (relatedIds[project.id] ?? []).map(id => projects.find(p => p.id === id)!).filter(Boolean);
+import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
+import { type Study, portfolio, studies, topics } from "../../data/portfolio";
+import { atlasImage } from "../../data/screens";
+import Lightbox from "./Lightbox.astro";
+import { decinSource, members } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+import Cover from "./Cover.astro";
+import ClearResult from "./ClearResult.astro";
+import EnergyExplorer from "./EnergyExplorer.astro";
+import ClubLesson from "./ClubLesson.astro";
+import ChargingRecords from "./ChargingRecords.astro";
+import SolarLesson from "./SolarLesson.astro";
+import FingerprintLab from "./FingerprintLab.astro";
+import FlightClock from "./FlightClock.astro";
+import FrameLab from "./FrameLab.astro";
+import StudyLab from "./StudyLab.astro";
+import MigrationPairs from "./MigrationPairs.astro";
+import StudyFigures from "./StudyFigures.astro";
+import AtlasHistory from "./AtlasHistory.astro";
+interface Props {locale: Locale; project: Study}
+const {locale:l, project:p} = Astro.props;
+const cs = l === "cs";
+const isStudy = studies.includes(p);
+const atlas = p.id === "energomapa";
+const atlasDescription = cs ? "EnergoMapa Česka se zobrazeným výkonem fotovoltaických elektráren." :
+  "EnergoMapa Česka showing licensed solar capacity.";
+const migration = p.id === "tt-decin";
+const lab = ["tt-decin","nokitchen","clearmessage"].includes(p.id);
+const recognition = p.id === "yezam";
+const visual = p.id === "triple-t";
+const progress = p.progress;
+const asOf = progress && new Date(progress.asOf).toLocaleDateString(cs?"cs-CZ":"en-GB",{dateStyle:"long",timeZone:"UTC"});
+const club = p.id === "democraticon";
+const flight = p.id === "silent-night";
+const screen = flight || p.id==="nokitchen";
+const exercise = recognition || visual;
+const earlyExample = exercise || flight;
+const primary = p.links.find(item => item.kind==="demo");
+const code = p.links.find(item => item.kind==="repo");
+const credits = members.filter(member => p.people.includes(member.name) || p.attendees?.includes(member.name));
+const next = portfolio[(portfolio.indexOf(p)+1)%portfolio.length];
 ---
-
-<article data-project-detail={project.id}>
-  <div class="detail-stage cyber-shell">
-  <header class="project-heading">
-    <div class="max-w-[80rem] mx-auto">
-      <a href={pagePath(locale, "projects")} class="link-button mb-8">
-        ← {labels.allProjects}
-      </a>
-      <p class="eyebrow mb-5">{t.category}</p>
-      <h1 class="display-lg text-white mb-6" data-decode>{t.title}</h1>
-      <p class="text-lg md:text-xl text-[var(--color-text-secondary)] max-w-3xl leading-relaxed mb-8">
-        {t.summary}
-      </p>
-      <dl class="flex flex-wrap gap-x-10 gap-y-5 text-sm">
-        <div>
-          <dt class="label !text-[0.62rem] text-[var(--color-text-muted)] mb-2">
-            {labels.status}
-          </dt>
-          <dd class="text-[var(--color-brand)]">{t.status}</dd>
-        </div>
-        <div>
-          <dt class="label !text-[0.62rem] text-[var(--color-text-muted)] mb-2">
-            {labels.author}
-          </dt>
-          <dd class="text-white">{project.authors.join(", ")}</dd>
-        </div>
-        <div>
-          <dt class="label !text-[0.62rem] text-[var(--color-text-muted)] mb-2">
-            {labels.year}
-          </dt>
-          <dd class="text-white">{project.year}</dd>
-        </div>
-      </dl>
-    </div>
-  </header>
-  <div class="detail-art">
-    <div>
-      <ProjectVisual project={project} locale={locale} eager={true} />
-    </div>
-  </div>
-  </div>
-  <section class="rule px-5 md:px-10 py-14">
-    <div class="max-w-[80rem] mx-auto grid lg:grid-cols-[2fr_1fr] gap-12">
-      <div
-        class="max-w-3xl space-y-10"
-        data-track-view="project_detail_view"
-        data-track-meta={JSON.stringify({ project: project.id, locale })}
-      >
-        <div>
-          <h2 class="display-sm text-white mb-4">{labels.why}</h2>
-          <p class="text-[var(--color-text-secondary)] leading-relaxed">
-            {t.why}
-          </p>
-        </div>
-        <div>
-          <h2 class="display-sm text-white mb-4">{labels.made}</h2>
-          {t.made.map((paragraph) => (
-            <p class="text-[var(--color-text-secondary)] leading-relaxed mb-4">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-        {t.note && (
-          <p class="text-sm text-[var(--color-text-secondary)] leading-relaxed border-l-2 border-[var(--color-brand)] pl-5">
-            {t.note}
-          </p>
-        )}
-        <div>
-          <h2 class="display-sm text-white mb-4">{labels.next}</h2>
-          <p class="text-[var(--color-text-secondary)] leading-relaxed">
-            {t.next}
-          </p>
+<article class="wrap case" data-project-detail={p.id} data-track-view="project_detail_view" data-track-meta={JSON.stringify({project:p.id,locale:l})}>
+  <header class="case-intro">
+    <a class="back" href={pagePath(l,"projects")}><Arrow dir="left" size={18}/>{cs?"Všechny projekty":"All projects"}</a>
+    <div class="opening">
+      <div>
+        <p class="eyebrow">{progress?(cs?"Průběžná zpráva":"Progress update"):isStudy?(cs?"Případová studie":"Case study"):(cs?"Z archivu":"From the archive")}</p>
+        <h1>{p.title[l]}</h1>
+        <p class="lede">{p.summary[l]}</p>
+        <p class="byline">{p.id==="clearmessage" ? (cs?"Jediný autor · Hugo Kubíček":"Sole creator · Hugo Kubíček") : p.credit[l]}</p>
+        <div class="actions">
+          {flight && <a class="button" href="#explore">{cs?"Porovnat časy":"Compare clocks"}<Arrow dir="down" size={18}/></a>}
+          {club && <a class="button" href="#explore">{cs?"Vyzkoušet cvičení":"Try the exercise"}<Arrow dir="down" size={18}/></a>}
+          {exercise && <a class="button" href="#explore">{recognition?(cs?"Porovnat otisky":"Match fingerprints"):(cs?"Porovnat snímky":"Compare frames")}<Arrow dir="down" size={18}/></a>}
+          {progress && <a class="button" href="#method">{cs?"Průběh soutěže":"Round update"}<Arrow dir="down" size={18}/></a>}
+          {(atlas || lab) && <a class="button" href="#explore">{atlas || migration ? (cs?"Prozkoumat data":"Explore data") :
+            p.id==="nokitchen" ? (cs?"Porovnat scénáře":"Compare scenarios") : (cs?"Zobrazit výsledky":"See the results")}<Arrow dir="down" size={18}/></a>}
+          {primary && <a class={atlas || lab || club || flight?"text-link":"button"} href={primary.href}>{primary.label[l]} <Arrow size={18}/></a>}
+          {code && !lab && !atlas && <a class="text-link" href={code.href}>{code.label[l]} <Arrow size={18}/></a>}
+          {exercise && <a class="text-link" href="#results">{cs?"Výsledky testů":"Test results"} <Arrow dir="down" size={18}/></a>}
+          {!primary && !exercise && !progress && <a class="text-link" href="#method">{cs?"O projektu":"About this project"} <Arrow dir="down" size={18}/></a>}
         </div>
       </div>
-      <aside class="border-t lg:border-t-0 lg:border-l border-[var(--color-line)] pt-7 lg:pt-0 lg:pl-8">
-        <h2 class="label text-white mb-5">{labels.technology}</h2>
-        <ul class="flex flex-wrap gap-2 mb-9">
-          {project.stack.map((technology) => (
-            <li class="text-sm text-[var(--color-text-secondary)] border border-[var(--color-line)] px-3 py-1">
-              {technology}
-            </li>
-          ))}
-        </ul>
-        {project.links.length > 0 && (
-          <>
-            <h2 class="label text-white mb-5">{labels.evidence}</h2>
-            <div class="flex flex-col gap-4">
-              {project.links.map((link) => (
-                <a
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={
-                    link.href.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  class="text-sm text-[var(--color-brand)] underline underline-offset-4"
-                >
-                  {link.label[locale]} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-        {project.id === "real-estate-video" && (
-          <a href={pagePath(locale, "collaborate")} class="btn-outline mt-2">
-            {choose(locale, "Discuss a video project", "Probrat video projekt")}
+      <figure>
+        {atlas ? <>
+          <a class="gallery-item atlas-hero" href="/media/portfolio/atlas-solar.webp"
+            aria-label={(cs?"Zvětšit snímek":"Enlarge screenshot") + " 1 · " + atlasDescription}>
+            <picture>
+              <source type="image/avif" srcset={atlasImage.avif} sizes={atlasImage.sizes}/>
+              <img src="/media/portfolio/atlas-solar.webp" width="1440" height="960" loading="eager" fetchpriority="high" alt={atlasDescription}/>
+            </picture>
+            <span aria-hidden="true">+</span>
           </a>
-        )}
-      </aside>
+          <figcaption class="note">{cs?
+            "Výkon fotovoltaických elektráren k 1. říjnu 2026. Součet 3 142,9 MW zahrnuje 4 484 z 6 258 území s přiřazenými záznamy." :
+            "Licensed solar capacity on 1 October 2026. The 3,142.9 MW total covers 4,484 of 6,258 areas with matching records."}</figcaption>
+        </> : p.id==="clearmessage" ? <>
+          <a class="gallery-item recorded-demo" href="/media/portfolio/clear-example.webp"
+            aria-label={cs?"Zvětšit snímek 1 · Ukázka vysvětlení v ClearMessage":"Enlarge screenshot 1 · Explanation in ClearMessage"}>
+            <ClearResult locale={l} detail/>
+            <span aria-hidden="true">+</span>
+          </a>
+          <figcaption class="note">{cs?
+            "Výřez z uložené ukázky. Aplikace zvýraznila požadavek na okamžitou platbu. Veřejná verze přehrává tento příklad v angličtině." :
+            "Detail of the recorded demo. The app highlights a demand for immediate payment. The public version replays this example."}</figcaption>
+        </> : screen ? <>
+          <a class="gallery-item recorded-demo" href={`/media/portfolio/${p.id}.webp`}
+            aria-label={(cs?"Zvětšit snímek · ":"Enlarge screenshot · ")+p.title[l]}>
+            <Cover id={p.id} locale={l} detail eager/>
+            <span aria-hidden="true">+</span>
+          </a>
+          <figcaption class="note">{flight
+            ? (cs?"Glóbus po návratu na severní pól. Počítadla dárků a sušenek patří k příběhu.":"The globe after the return to the North Pole. The gift and biscuit counts are part of the fiction.")
+            : (cs?"Návrh týdenního rozpisu pro osm fiktivních domácností. Z 378 porcí jich zbývá přidělit 81.":"A draft week for eight fictional households. The planner leaves 81 of 378 requested servings unfilled.")}</figcaption>
+        </> : <Cover id={p.id} locale={l} detail eager/>}
+        {exercise && <figcaption class="note">{recognition
+          ? (cs?"Ilustrace principu. Každá spojnice váže dva vrcholy v umělém spektru.":"Method illustration. Each line connects two peaks in a synthetic spectrum.")
+          : (cs?"Studie pro tento web. Stejný objekt si můžete níže prohlédnout ve dvou časových režimech.":"A study made for this page. Compare the same form on two clocks below.")}</figcaption>}
+        {migration && <figcaption class="note">
+          {cs?"Saldo stěhování v roce 2025 v poměru k počtu obyvatel 1. ledna. Přírůstek mělo 226 obcí (modrá), úbytek 116 (oranžová), nulové saldo 12 (bílá). Nejsytější odstín značí změnu o 2,125 % a více." :
+          "2025 net migration as a share of the population on 1 January. There were 226 gains (blue), 116 losses (orange) and 12 municipalities with no net change (white). The darkest shade starts at a change of 2.125% in either direction."}
+          {" "}<a href={decinSource+"data/radar-provenance.md"}>{cs?"Přepočet dat ČSÚ":"Derived from CZSO data"}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ČÚZK / RÚIAN.
+        </figcaption>}
+        {p.id==="real-estate-video" && <figcaption class="note">{cs?"Ilustrační vizualizace. Klientská videa nejsou součástí tohoto portfolia.":"Illustrative concept. Client footage is excluded from this portfolio."}</figcaption>}
+        {p.id==="democraticon" && <figcaption class="note">{cs?"Předávání cen v Olomouci, duben 2026":"Award ceremony in Olomouc, April 2026"}</figcaption>}
+      </figure>
+    </div>
+    <dl class="facts">
+      <div><dt>{cs?"Období":"When"}</dt><dd>{p.date[l]}</dd></div>
+      <div><dt>{cs?"Stav":"Status"}</dt><dd>{p.status[l]}</dd></div>
+      {progress ? <div><dt>{cs?"K datu":"As of"}</dt><dd><time datetime={progress.asOf}>{asOf}</time></dd></div>
+        : <div><dt>{cs?"Nástroje":"Tools"}</dt><dd>{p.stack.join(" · ")}</dd></div>}
+      <div><dt>{cs?"Témata":"Topics"}</dt><dd>{p.topics.map(topic => <a href={pagePath(l,"projects")+"?topic="+topic}>{topics[topic][l]}</a>)}</dd></div>
+    </dl>
+    {isStudy && <nav class="sections" aria-label={cs?"Obsah případové studie":"In this case study"}>
+      {!earlyExample && <a href="#method">{cs?"Metoda":"Method"}</a>}
+      {(atlas||lab||earlyExample||club) && <a href="#explore">{cs?"Ukázka":"Explore"}</a>}
+      {earlyExample && <a href="#method">{cs?"Metoda":"Method"}</a>}
+      {migration && <a href="#pairs">{cs?"Citlivost":"Sensitivity"}</a>}
+      {atlas && <a href="#lesson">{cs?"Pracovní list":"Worksheet"}</a>}
+      <a href="#results">{cs?"Vyhodnocení":"Evaluation"}</a>
+      {atlas && <a href="#charging">{cs?"Dobíjení":"Charging"}</a>}
+      {atlas && <a href="#versions">{cs?"Verze":"Versions"}</a>}
+      <a href="#credits">{cs?"Autorství":"Credits"}</a>
+      <a href="#references">{cs?"Zdroje":"Sources"}</a>
+    </nav>}
+  </header>
+  {progress ? <section id="method" class="case-row split progress">
+    <div>
+      <p class="eyebrow">{cs?"Ze zápisníku týmu":"Team log"}</p>
+      <h2>{progress.heading[l]}</h2>
+      <ol>
+        {progress.events.map(event=><li><time datetime={event.when}>{event.label[l]}</time>{event.text[l]}</li>)}
+      </ol>
+    </div>
+    <div class="prose">
+      <h3>{p.question[l]}</h3>
+      <p>{p.motivation[l]}</p>
+      <p>{p.finding[l]}</p>
+      <p>{p.limit[l]} {p.next[l]}</p>
+      <h3>{cs?"Co dokládají zdroje":"What the sources establish"}</h3>
+      <p>{p.role[l]}</p>
+      <p class="journal-ref"><a href={pagePath(l,"journal")+"#work-"+p.id}>{cs?"Výzkumný deník · podíl studentů a AI":"Research log · students and AI"}</a></p>
+      <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}<Arrow size={15}/></a>)}</div>
+    </div>
+  </section> : <>
+  {recognition && <FingerprintLab locale={l}/>}
+  {visual && <FrameLab locale={l}/>}
+  {flight && <FlightClock locale={l}/>}
+  <div id="method" class="case-row split">
+    <div>
+      <p class="eyebrow">{isStudy ? (cs?"Výchozí otázka":"The question") : (cs?"Záměr":"The brief")}</p>
+      <h2>{p.question[l]}</h2>
+    </div>
+    <div class="prose">
+      <p>{p.motivation[l]}</p>
+      {p.method.length>0&&<h3>{cs?"Jak projekt funguje":"How it works"}</h3>}
+      {p.method.map(text=><p>{text[l]}</p>)}
+    </div>
+  </div>
+  {atlas && <><EnergyExplorer locale={l}/><SolarLesson locale={l}/></>}
+  {club && <ClubLesson locale={l}/>}
+  {lab && <StudyLab id={p.id} locale={l}/>}
+  {migration && <MigrationPairs locale={l}/>}
+  <section class="case-row split" id="results">
+    <div>
+      <p class="eyebrow">{cs?"Vyhodnocení":"Evaluation"}</p>
+      <h2>{cs?"Výsledek a omezení":"Results and limits"}</h2>
+    </div>
+    <div class="prose">
+      <p>{p.finding[l]}</p>
+      <p>{p.limit[l]}</p>
+      {migration && <p>{cs?"Od roku 2022 statistika obyvatel zahrnuje i některé držitele dočasné ochrany. Při srovnání let se tedy mění i definice sledované populace.":"The population definition changed in 2022 to include people with temporary protection under specified conditions. This complicates comparisons across years."}{" "}<a href={decinSource+"data/radar-provenance.md"}>{cs?"Poznámky k datům":"Data notes"}</a></p>}
+      {(atlas||migration||p.id==="nokitchen"||p.id==="clearmessage") && <p><a href={pagePath(l,"academics")+"#reproduce"}>{cs?"Ověřit výpočty v tabulce nebo Pythonu":"Repeat the calculations in a spreadsheet or Python"} <Arrow size={16}/></a></p>}
+      <h3>{cs?"Další krok":"Next step"}</h3>
+      <p>{p.next[l]}</p>
+      {migration&&<p><a href={pagePath(l,"forecast")}>{cs?"Navazující rozbor 2023–2025":"Follow-up analysis, 2023–2025"} <Arrow size={16}/></a>{" "}
+        {cs?"Codex pro toto portfolio porovnal dvě jednoduchá pravidla. Všech 2 124 vstupních řádků souhlasí se zdrojovými sešity ČSÚ.":"For this portfolio, Codex compared two simple rules. All 2,124 input rows matched the original CZSO spreadsheets."}</p>}
     </div>
   </section>
-  {project.studies && (
-    <section class="rule px-5 md:px-10 py-14">
-      <div class="max-w-[80rem] mx-auto">
-        <h2 class="display-sm text-white mb-8">{labels.evidence}</h2>
-        <div class="grid md:grid-cols-2 gap-5">
-          {project.studies.map((study) => (
-            <div class="border border-[var(--color-line)] p-6 md:p-8">
-              <h3 class="text-xl text-white mb-3">{study.title}</h3>
-              <p class="text-sm text-[var(--color-text-secondary)] mb-6">
-                {study.description[locale]}
-              </p>
-              <div class="flex flex-wrap gap-6">
-                <a
-                  class="link-button"
-                  href={study.href}
-                  data-track="project_demo_click" data-track-meta={JSON.stringify({project: project.id, study: study.title, locale})}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {labels.openDemo} ↗
-                </a>
-                <a
-                  class="link-button"
-                  href={study.repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {labels.viewCode} ↗
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-</article>
-<section class="rule px-5 md:px-10 py-16">
-  <div class="max-w-[80rem] mx-auto">
-    <h2 class="display-sm text-white mb-8">{labels.related}</h2>
-    <div class="grid md:grid-cols-2 gap-6">
-      {related.map((p) => (
-        <ProjectCard project={p} locale={locale} />
-      ))}
+  {atlas && <><ChargingRecords locale={l}/><AtlasHistory locale={l} /></>}
+  <StudyFigures locale={l} id={p.id} />
+  <section class="case-row split credits" id="credits">
+    <div>
+      <p class="eyebrow">{cs?"Autorství":"Credits"}</p>
+      <h2>{p.id==="democraticon" ? (cs?"Soupiska a společná práce":"Roster and shared work") : (cs?"Kdo se zapojil":"Who contributed")}</h2>
     </div>
-  </div>
-</section>
-<CollaborationCTA locale={locale} />
+    <div class="prose">
+      <p>{p.role[l]}</p>
+      <p class="journal-ref"><a href={pagePath(l,"journal")+"#work-"+p.id}>{cs?"Výzkumný deník · podíl studentů a AI":"Research log · students and AI"}</a></p>
+      {credits.length>0 && <div class="people">{credits.map(member=><a href={memberPath(l,member.id)}>{member.name}{migration && (p.attendees?.includes(member.name) ? (cs?" · účast":" · participant") : (cs?" · zveřejnění kódu":" · published code"))}{p.id==="democraticon" && (member.id==="vojtech-cakrt" ? (cs?" · soupiska":" · roster") : (cs?" · finále":" · final"))}{p.id==="nokitchen" && (cs?" · podání projektu":" · submission")}{p.id==="silent-night" && (cs?" · zveřejnění verzí":" · release history")}<Arrow size={15}/></a>)}</div>}
+      {atlas && <p><a href={pagePath(l,"olympiad")}>{cs?"Co tým skutečně řešil ve finále olympiády":"The team’s actual task in the Olympiad final"}</a></p>}
+      {p.id==="ai-radio" && <p><a href={pagePath(l,"music")}>{cs?"Samostatný hudební archiv":"Explore the separate music archive"}</a></p>}
+    </div>
+  </section>
+  </>}
+  {p.links.length>0 && <section class="references split" id="references">
+    <h2>{exercise?(cs?"K metodě":"Further reading"):progress?(cs?"Pravidla a termíny":"Format and dates"):(cs?"Zdroje a ukázky":"Sources and demos")}</h2>
+    <ul>{p.links.map(link=><li><a class="reference" href={link.href}>
+      <span>{link.label[l]}</span>
+      <small class="mono">{link.href.startsWith("http") ? new URL(link.href).hostname.replace(/^www\./,"") : "tymtrampolin.cz"}</small>
+      <Arrow size={20}/>
+    </a></li>)}</ul>
+  </section>}
+  <a class="next" href={projectPath(l,next.id)}>
+    <span class="eyebrow" id="next-project-title">{cs?"Další projekt":"Next project"}</span>
+    <span>{next.title[l]}</span><Arrow size={44}/>
+  </a>
+</article>
+{screen && <Lightbox locale={l}/>}
+<style>
+.back {display:inline-flex;align-items:center;gap:.6rem;font-weight:550;font-size:.95rem;min-height:44px;margin:1.55rem 0 2.75rem}
+.back:hover {color:var(--blue)}
+.opening {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,4vw,4.5rem)}
+.opening h1 {font-size:clamp(3rem,5.55vw,6.35rem);letter-spacing:-.061em;line-height:1.02;margin:.32em 0;hyphens:auto}
+.opening .lede {max-width:29em;color:#383c44}
+.opening .actions {margin-top:1.75rem}
+.opening figcaption {margin-top:.9rem;font-size:.9rem}
+.atlas-hero {display:block;position:relative;cursor:zoom-in;background:#123d9b url(/media/portfolio/energy-print-sm.webp) center/cover;padding:5.7%;
+  background-image:image-set(url(/media/portfolio/responsive/energy-print-480.avif) type("image/avif"),url(/media/portfolio/energy-print-sm.webp) type("image/webp"))}
+.atlas-hero img {width:100%;height:auto;box-shadow:0 .4rem 1.8rem #04194977}
+.recorded-demo {display:block;position:relative;cursor:zoom-in}
+.recorded-demo span,.atlas-hero span {position:absolute;bottom:3.6%;right:3.6%;display:grid;place-items:center;width:2.7rem;height:2.7rem;font-size:1.55rem;background:var(--ink);color:white;border-radius:50%}
+.recorded-demo span{top:3.6%;bottom:auto}
+.recorded-demo:hover span,.atlas-hero:hover span {color:var(--ink);background:white}
+.sections {display:flex;flex-wrap:wrap;gap:0 clamp(1.2rem,2.4vw,2.6rem);padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--blue)}
+.sections a {display:inline-flex;align-items:center;min-height:44px;font-weight:550;gap:.45rem}
+.sections a::after {content:"↓";line-height:1;font-family:var(--body)}
+.sections a:hover {text-decoration:underline;text-underline-offset:.25em}
+.byline {margin-top:1.35rem;font-size:.96rem;font-weight:600}
+.facts {border-block:1px solid var(--ink);display:grid;grid-template-columns:1fr 1.1fr 1.45fr 1fr;gap:var(--gap);margin-top:clamp(2.5rem,5vw,5.6rem);padding:1.5rem 0}
+dt {color:var(--muted);font:500 .75rem/1.45 var(--mono);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.6rem}
+dd {font-size:.98rem;font-weight:510}
+dd a {display:inline-flex;align-items:center;min-height:30px;margin-right:.8rem;color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+.case-row {margin-block:clamp(3.2rem,6.25vw,6.75rem)}
+.split {grid-template-columns:minmax(0,4fr) minmax(0,6.2fr);gap:clamp(2.2rem,6.5vw,7.5rem)}
+.split h2 {font-size:clamp(2rem,3.2vw,3.65rem);letter-spacing:-.055em;line-height:1.12}
+.eyebrow + h2 {margin-top:.6em}
+.case-row .prose h3 {font-size:clamp(1.45rem,2.1vw,2.35rem)}
+.credits,.references {border-top:1px solid var(--ink);padding-top:2rem}
+.progress ol {border-left:1px solid var(--blue);padding:0 0 0 1.3rem;list-style:none;margin:2.5rem 0 0 .45rem}
+.progress li {position:relative;font-size:1.04rem;font-weight:550}
+.progress li+li {margin-top:1.65rem}
+.progress time {display:block;color:var(--blue);font:500 .84rem var(--mono);letter-spacing:-.03em;margin-bottom:.3rem}
+.progress li::before {content:"";position:absolute;left:calc(-1.3rem - 7px);top:0;width:13px;height:13px;border:2px solid var(--blue);background:var(--blue);border-radius:50%}
+.progress li:last-child::before {background:var(--paper)}
+.people {display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;font-size:.98rem;font-weight:550}
+.people a {display:inline-flex;gap:.3rem;align-items:center;min-height:34px}
+.references ul {list-style:none;padding:0}
+.reference {display:flex;align-items:center;gap:1.25rem;padding:1.25rem 0;border-bottom:1px solid var(--line);font-size:clamp(1rem,1.3vw,1.4rem);font-weight:550;line-height:1.35}
+li:first-child .reference {padding-top:.55rem}
+.reference small {margin-left:auto;color:var(--muted);font-size:.75rem}
+.reference:hover {color:var(--blue)}
+.next {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--wash);padding:clamp(1.5rem,3.5vw,4rem);margin-top:var(--space);gap:1.2rem;color:var(--blue)}
+.next:hover {background:#dce4ff}
+.next span:first-child {grid-column:span 2}
+.next span:nth-child(2) {font:560 clamp(1.95rem,4.45vw,5rem)/1.07 var(--display);letter-spacing:-.06em;overflow-wrap:anywhere}
+@media(max-width:62rem){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reference small {display:none}
+  .reference {justify-content:space-between}
+  .opening h1 {font-size:clamp(2.55rem,5.35vw,4.7rem)}
+  .opening :global(.detail) {aspect-ratio:1.15}
+  .opening :global(.tt-decin img){object-fit:contain;background:#dbe5ff}
+}
+@media(max-width:47.5rem){
+  .opening,.split {grid-template-columns:minmax(0,1fr);gap:1.55rem}
+  .opening h1 {font-size:clamp(2.1rem,10vw,4.45rem)}
+  .back {margin:1rem 0 1.5rem}
+  .opening .actions {margin-top:1.3rem}
+  .opening :global(.detail) {aspect-ratio:1.5}
+  .opening :global(.clearmessage.detail) {aspect-ratio:1.25}
+  .facts {margin-top:2rem;gap:1.25rem}
+  dd {font-size:.89rem}
+  dt {font-size:.75rem}
+  .next {padding:min(1.5rem,7vw);column-gap:min(1.2rem,4vw)}
+  .next :global(.arrow){width:1.75rem}
+}
+</style>

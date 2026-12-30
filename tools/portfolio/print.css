@@ -1,0 +1,155 @@
+@page {size:A4; margin:0}
+:root {
+  --blue:#173da5;
+  --ink:#10121a;
+  --grey:#454b59;
+  --line:#b3b8c5;
+  --pale:#edf1fb;
+  --orange:#f25529;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',Arial,sans-serif;
+  --serif:'Newsreader',Georgia,serif;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul,figure,dl,dd {margin:0;padding:0}
+body {font:10.45pt/1.39 var(--body);letter-spacing:-.02em;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+p {text-wrap:pretty}
+ul,ol {list-style:none}
+b,strong {font-weight:655}
+a {color:var(--blue);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.52pt}
+em {font:italic 490 1.075em/.88 var(--serif);letter-spacing:-.04em;color:var(--blue)}
+h1,h2,h3 {font-family:var(--display);line-height:1.04;font-weight:600;letter-spacing:-.045em;text-wrap:balance}
+h1 {font-size:35pt;line-height:1.04;margin-bottom:3.7mm}
+h2 {font-size:16.5pt;letter-spacing:-.037em}
+h3 {font-size:12pt}
+small,.small {font-size:8.85pt;line-height:1.37;color:var(--grey);letter-spacing:-.017em}
+.paper {position:relative;background:white;width:210mm;height:296.8mm;padding:12.5mm 15.8mm 11.6mm;display:flex;flex-direction:column;break-after:page}
+.paper:last-child {break-after:auto}
+.print-header,.print-footer,.titlebar,.row,.figure-block,.scale-label,.navline,.print-links {display:flex;align-items:center;justify-content:space-between}
+.print-header {border-bottom:1pt solid var(--ink);padding-bottom:3.1mm;flex:none;margin-bottom:7mm}
+.brand {display:flex;gap:2.55mm;align-items:center;font:700 14.6pt/1 var(--display);letter-spacing:-.057em}
+.brand img {width:9mm;height:auto}
+.kicker,.stamp,.counter {font:630 7.8pt/1.27 var(--body);text-transform:uppercase;letter-spacing:.068em}
+.stamp,.counter {font-size:7.45pt;color:var(--grey)}
+.stamp span {font-weight:650;color:var(--blue);margin-left:3.2mm}
+.kicker {color:var(--blue);margin-bottom:2.5mm}
+.kicker::before {content:"";display:inline-block;width:1.75mm;height:1.75mm;background:var(--orange);margin-right:2.2mm;vertical-align:.12mm}
+.paper-content {flex:none}
+.print-footer {position:absolute;bottom:10.2mm;left:15.8mm;right:15.8mm;border-top:1pt solid var(--ink);padding-top:2.4mm;gap:3mm}
+.print-footer a {text-decoration:none;font-weight:590;font-size:9.4pt}
+.print-footer small {display:block;margin-bottom:.75mm;font-size:8.5pt}
+.print-footer .ref {margin-left:auto;text-align:right}
+.qr {display:block;width:17.2mm;height:17.2mm;margin-right:-1.6mm;background:white}
+.intro {font-size:12.2pt;line-height:1.38;color:#292e39;letter-spacing:-.024em}
+.profile h1,.evidence h1 {font-size:36.5pt}
+.profile .intro {max-width:170mm}
+.part {margin-top:7mm}
+.rule-heading {border-top:.84pt solid var(--ink);padding-top:3mm;margin-bottom:3.1mm}
+.row {padding:2.8mm 0;border-top:.57pt solid var(--line);gap:4mm;justify-content:flex-start}
+.rank {font:italic 515 19.5pt/1 var(--serif);letter-spacing:-.04em;color:var(--blue);min-width:12.5mm}
+.row a {margin-left:auto;font-size:9.3pt;font-weight:590;white-space:nowrap}
+.row p {font-size:10pt;flex:1}
+.people .row {align-items:baseline;padding:2.4mm 0}
+.people .row b {min-width:39mm;font:625 11.6pt/1.24 var(--display);letter-spacing:-.025em}
+.callout {padding:4.7mm 5.2mm;background:var(--pale);margin-top:5.4mm}
+.callout h2 {margin-bottom:2.1mm;color:var(--blue)}
+.callout p {font-size:10.2pt}
+.study h1 {font-size:31.5pt}
+.study .contents {font-size:8.45pt;font-weight:525;color:var(--grey);margin:-3mm 0 3.8mm;border-bottom:.65pt solid var(--line);padding-bottom:2.55mm;line-height:1.25}
+.study .contents + .kicker {margin-bottom:1.3mm}
+.study .contents ~ .figure-block {margin-top:3mm}
+.study .contents ~ .line {margin-top:2.4mm;padding-top:2.4mm}
+.study .contents ~ .figure-block .chart {gap:1.55mm;padding:3.3mm}
+.people .row b a {font-size:10.4pt}
+.study .intro {font-family:var(--display);font-size:14.2pt;font-weight:545;line-height:1.18;letter-spacing:-.024em}
+.figure-block {margin:5.3mm 0 4.8mm;align-items:stretch;gap:4mm}
+.figure-block .image {width:49%;aspect-ratio:1.55;background:#edf0f7;display:grid;place-items:center;flex:none}
+.image img {display:block;width:100%;height:auto;max-height:56.2mm;object-fit:contain}
+.chart {flex:1;padding:4.1mm;background:var(--pale);display:flex;flex-direction:column;justify-content:center;gap:2.2mm}
+.chart h2 {font-size:13.6pt}
+.chart strong {color:var(--blue);font:615 26pt/1 var(--display);letter-spacing:-.045em}
+.chart p {font-size:9.3pt;line-height:1.34}
+.chart .small {font-size:8.5pt}
+.chart .tallies {display:grid;grid-template-columns:repeat(22,1fr);gap:1mm}
+.chart .tallies i {aspect-ratio:1;background:var(--blue)}
+.chart .tallies .lost {background:white;border:1pt solid #973411}
+.scale-label {font:560 8.6pt/1.15 var(--body)}
+.bar {background:#d2d9e8;height:2.35mm;margin-top:1mm}
+.bar b {display:block;height:100%;background:var(--blue)}
+.bar.alt b {background:#30384e}
+.trace {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35mm;margin-block:1mm}
+.trace div {border-top:1.5pt solid var(--blue);padding-top:2mm;font-size:9pt;font-weight:570}
+.trace b {display:block;font:600 16pt var(--display);color:var(--blue)}
+.study .method {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}
+.study .method p,.study .line p {font-size:10.05pt;line-height:1.4;color:#252a35}
+.study h3 {margin-bottom:1.8mm}
+.study .line {border-top:.6pt solid var(--line);padding-top:3mm;margin-top:3mm;display:grid;grid-template-columns:33.5mm minmax(0,1fr);gap:4mm}
+.study .line h3 {font-size:11.05pt;line-height:1.22}
+.study .line + .line {padding-top:2.8mm;margin-top:2.8mm}
+.study .line a {font-size:9.2pt;font-weight:570;display:inline;margin-right:2.9mm}
+.study .links {border-top-color:var(--ink)}
+.study .links p {line-height:1.65}
+.evidence .item {padding-top:4.5mm;border-top:.6pt solid var(--line);margin-top:5.35mm}
+.evidence .item h2 {font-size:19.2pt}
+.evidence .item .mark {font:italic 510 24pt/.85 var(--serif);color:var(--blue);letter-spacing:-.045em}
+.evidence .item p {margin-top:2.5mm;font-size:10.4pt}
+.evidence .item a {font-size:9.4pt;font-weight:580;display:inline-block;margin:2.2mm 3.2mm 0 0}
+.evidence .by {font-size:9.1pt;color:var(--grey);font-weight:550;margin-top:2mm}
+.evidence .proof-grid {display:grid;grid-template-columns:1fr 1fr;gap:7.5mm;margin-top:6mm}
+.evidence .proof-grid h2 {font-size:15pt;margin-bottom:2.3mm}
+.evidence .proof-grid p{font-size:9.75pt;line-height:1.42}
+.evidence .proof-grid a{font-size:9.5pt;margin-top:2.5mm;display:inline-block;font-weight:550}
+.evidence .counts {display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:6.5mm 0}
+.counts li {background:var(--pale);padding:3mm 3.5mm}
+.counts strong {display:block;font:600 21pt/1.1 var(--display);color:var(--blue);letter-spacing:-.05em}
+.counts small {font-size:8.7pt}
+.evidence .index-list {display:grid;grid-template-columns:40mm minmax(0,1fr);gap:2mm 4mm}
+.index-list dt {font-size:9.5pt;font-weight:650}
+.index-list dd {font-size:9.4pt;color:var(--grey)}
+.index-list a {font-weight:555}
+
+.sample {margin:3mm 0 0;font-size:10.4pt;line-height:1.4;color:#323642}
+.profile .people {margin-top:5mm}
+.study .figure-block {margin-bottom:2.5mm}
+.tools {color:var(--blue);font-size:9pt;font-weight:590;letter-spacing:0;word-spacing:.35mm;margin-bottom:3.85mm}
+.print-links {border-top:.65pt solid var(--line);margin-top:4.7mm;padding-top:2.35mm;gap:6mm}
+.print-links>div {display:flex;align-items:center;width:50%;gap:3mm}
+.print-links .qr {width:23mm;height:23mm;margin-left:-1.55mm}
+.print-links small {display:block;margin-top:1mm}
+.lesson .context {margin:4.7mm 0 2mm}
+.lesson table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:5mm 0}
+.lesson th,.lesson td {border-bottom:.65pt solid var(--line);padding:2.55mm 1.4mm;text-align:right}
+.lesson thead th {font-size:9.55pt;color:var(--blue);border-block:1pt solid var(--ink)}
+.lesson th:first-child {text-align:left;padding-left:0}
+.lesson .equation {padding:3mm 4mm;background:var(--pale);font:600 13pt/1.26 var(--display);letter-spacing:-.02em;color:var(--blue)}
+.lesson .task {margin-top:5mm;display:grid;grid-template-columns:12mm 1fr;gap:3mm}
+.lesson .task b {font:italic 500 21pt/1 var(--serif);color:var(--blue)}
+.lesson h2 {font-size:15pt;margin-bottom:1.75mm}
+.lesson .write {height:7mm;border-bottom:.65pt solid var(--line)}
+.lesson .source-row {margin-top:5.5mm;font-size:8.8pt;color:var(--grey)}
+.lesson .workings {display:grid;grid-template-columns:1fr 1fr;gap:6mm;background:var(--pale);padding:4.5mm;font-variant-numeric:tabular-nums}
+.lesson .workings p {margin:1.45mm 0}
+.lesson .workings strong {color:var(--blue)}
+.lesson .workings small {display:block;margin-top:3mm}
+.lesson .explain {margin-top:6mm}
+.forecast h1 {font-size:33pt}
+.forecast h2 {font-size:15.5pt;margin:5mm 0 1.65mm}
+.forecast p+p {margin-top:2mm}
+.forecast table {table-layout:fixed;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:5mm 0 0;text-align:left}
+.forecast caption {text-align:left;color:var(--blue);font-size:9.6pt;font-weight:600;margin-bottom:1.55mm}
+.forecast th,.forecast td {font-weight:550;font-size:10pt;border-bottom:.55pt solid var(--line);padding:1.45mm 1.5mm}
+.forecast tr>:first-child {width:23mm;padding-left:0}
+.forecast tr>:nth-child(2) {width:21mm;text-align:right;padding-right:4mm}
+.forecast thead th {font-size:9pt;background:var(--pale);border-top:1pt solid var(--ink)}
+.forecast tbody tr:last-child>* {border-block:1pt solid var(--ink);font-weight:650}
+.forecast .strip {display:grid;grid-template-columns:1fr 15mm;align-items:center;text-align:right}
+.forecast .strip i {display:block;height:3.1mm;background:var(--blue)}
+.forecast .strip i.average {background:repeating-linear-gradient(130deg,#bf400e 0pt 2pt,#ffb999 2pt 2.8pt)}
+.forecast .byline {padding-left:3.2mm;border-left:1.5pt solid var(--blue);font-size:9.3pt;margin-top:3.6mm;color:var(--grey);line-height:1.34}
+.forecast .citations {font-size:9.4pt;margin-top:3mm}
+.forecast .print-footer a {font-size:8.7pt}
+.forecast .equation {padding:3mm 4mm;background:var(--pale);color:var(--blue);font:550 10.6pt/1.35 var(--body);margin-top:3mm}
+.chart .clocks {border-collapse:collapse;font-size:9.6pt;line-height:1.15;font-variant-numeric:tabular-nums}
+.chart .clocks th,.chart .clocks td {text-align:right;padding:1.25mm 0;border-bottom:.5pt solid #8698c6}
+.chart .clocks th:first-child {text-align:left}
+.chart .clocks tbody td:last-child {color:var(--blue);font-weight:620}

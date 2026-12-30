@@ -1,5 +1,6 @@
 // Reaktivní stav ledgeru. Optimistické updaty → UI reaguje okamžitě,
 // při chybě se vrátí zpět. Derived stores přepočítají karty/tabulku/grafy samy.
+import { signedIn } from '../../scripts/dashboard';
 import { writable, derived, get } from 'svelte/store';
 import type { Transaction, NewTransaction, Filters } from './types';
 import { supabaseRepository as repo } from './repository';
@@ -31,15 +32,27 @@ function stamp(action: string) {
   return { at: new Date().toISOString(), action };
 }
 
+let loadId = 0;
+export function forgetLedger() {
+  loadId++;
+  transactions.set([]);
+  loading.set(false);
+  loadError.set('unauthorized');
+  toast.set(null);
+  resetFilters();
+}
+
 export async function load() {
+  const request = ++loadId;
   loading.set(true);
   loadError.set(null);
   try {
-    transactions.set(await repo.list());
+    const data = await repo.list();
+    if (loadId === request && signedIn()) transactions.set(data);
   } catch (e: any) {
-    loadError.set(e?.message === 'unauthorized' ? 'unauthorized' : 'load-failed');
+    if (request === loadId) loadError.set(e?.message === 'unauthorized' ? 'unauthorized' : 'load-failed');
   } finally {
-    loading.set(false);
+    if (loadId === request) loading.set(false);
   }
 }
 
@@ -50,7 +63,7 @@ export async function addTx(data: NewTransaction): Promise<boolean> {
     flash('Přidáno');
     return true;
   } catch (e: any) {
-    if (e?.message === 'unauthorized') { document.dispatchEvent(new Event('tt:authfail')); }
+    if (!signedIn()) return false;
     flash('Uložení selhalo', 'err');
     return false;
   }
@@ -59,16 +72,18 @@ export async function addTx(data: NewTransaction): Promise<boolean> {
 export async function updateTx(id: string, patch: Partial<Transaction>) {
   const before = get(transactions);
   const prev = before.find((t) => t.id === id);
-  if (!prev) return;
+  if (!prev) return false;
   const history = [...(prev.history || []), stamp('upraveno: ' + Object.keys(patch).join(', '))];
   // optimisticky
   transactions.update((list) => list.map((t) => (t.id === id ? { ...t, ...patch, history } : t)));
   try {
     await repo.update(id, { ...patch, history });
+    return true;
   } catch (e: any) {
+    if (!signedIn()) return false;
     transactions.set(before); // revert
-    if (e?.message === 'unauthorized') document.dispatchEvent(new Event('tt:authfail'));
     flash('Změna se neuložila', 'err');
+    return false;
   }
 }
 
@@ -79,15 +94,15 @@ export async function removeTx(id: string) {
     await repo.remove(id);
     flash('Smazáno');
   } catch (e: any) {
+    if (!signedIn()) return false;
     transactions.set(before);
-    if (e?.message === 'unauthorized') document.dispatchEvent(new Event('tt:authfail'));
     flash('Mazání selhalo', 'err');
   }
 }
 
 export async function duplicateTx(t: Transaction) {
   const { id, createdAt, updatedAt, history, ...rest } = t;
-  await addTx({ ...(rest as NewTransaction), title: rest.title + ' (kopie)' });
+  return addTx({ ...(rest as NewTransaction), title: rest.title + ' (kopie)' });
 }
 
 export function resetFilters() {

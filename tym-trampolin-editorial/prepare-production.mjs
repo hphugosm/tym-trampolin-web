@@ -1,71 +1,119 @@
-import {cp,readFile,writeFile,mkdir,stat,readdir,rm,rename} from 'node:fs/promises';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {ungateKilometry} from './migration/ungate-kilometry.mjs';
+// Assemble Pages from the tested Astro build. Legacy assets are compatibility
+// files only. Never copy a second HTML tree on top of the application.
+import { cp, copyFile, readFile, writeFile, mkdir, lstat, readdir, rm, rename, mkdtemp } from 'node:fs/promises';
+import { dirname, join, relative, resolve, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
 
-// Build upstream Astro first. This command only prepares a sibling artifact;
-// it never changes DNS, pushes source, or publishes either website.
-const root=path.dirname(fileURLToPath(import.meta.url));
-const parent=path.dirname(root);
-const options=Object.fromEntries(process.argv.slice(2).map(arg=>{const i=arg.indexOf('=');if(i<0)throw Error('Expected --option=/absolute/path');return [arg.slice(0,i),path.resolve(arg.slice(i+1))];}));
-const upstream=options['--upstream']||path.join(parent,'tym-trampolin-production-source','tym-trampolin-astro','dist');
-const editorial=path.join(root,'dist');
-const destination=options['--destination']||path.join(parent,'tym-trampolin-production');
-if([root,editorial,upstream,parent,path.parse(destination).root].includes(destination))throw Error('Destination must be a separate artifact directory.');
-const staging=destination+'.preparing';
-const preview='https://tym-trampolin-editorial.woodsy-toast-3721.chatgpt.site';
-const production='https://tymtrampolin.cz';
-const exists=async p=>{try{return (await stat(p)).isFile();}catch{return false;}};
-const routeFile=(base,route)=>path.join(base,route.split('#')[0].replace(/^\//,''),route.split('#')[0].endsWith('/')?'index.html':'');
-const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-async function files(base){const out=[];for(const item of await readdir(base,{withFileTypes:true})){const p=path.join(base,item.name);if(item.isDirectory())out.push(...await files(p));else if(item.isFile())out.push(p);}return out;}
-const required=['tym_trampolin_doom.html','kilometry-jdes.html','doom_manual.html','sw_doom.js','manifest_doom.json','doom_icon_192.png','doom_icon_512.png','doom.mp3','tracking.js','media/album/tym-trampolin-digital-album.zip'];
+const root = dirname(fileURLToPath(import.meta.url));
+const parent = dirname(root);
+const options = Object.fromEntries(process.argv.slice(2).map(arg => {
+  const match=arg.match(/^--(upstream|public|destination)=(.+)$/);
+  if (!match) throw Error('Expected --upstream, --public or --destination with a path');
+  return [match[1], resolve(match[2])];
+}));
+const upstream = options.upstream || join(parent,'tym-trampolin-astro','dist');
+const original = options.public || join(parent,'tym-trampolin-astro','public');
+const legacy = join(root,'dist');
+const target = options.destination || join(parent,'production-dist');
+const marker = '.tt-astro-artifact';
+const inside = (a,b) => a===b || b.startsWith(a+sep);
+for (const path of [original,upstream,root,join(parent,'tym-trampolin-astro')]) {
+  assert(!inside(target,path) && !inside(path,target),'Destination must be separate from all sources');
+}
+async function inspect(file) {
+  try {return await lstat(file);}
+  catch (error) {if (error.code === 'ENOENT') return null; throw error;}
+}
+const present = async file => (await inspect(file))?.isFile();
+async function list(dir) {
+  const out=[];
+  for(const entry of await readdir(dir,{withFileTypes:true})) {
+    const path=join(dir,entry.name);
+    if(entry.isDirectory()) out.push(...await list(path));
+    else if(entry.isFile()) out.push(path);
+    else throw new Error('Unsupported asset: '+path);
+  }
+  return out;
+}
+const current=await inspect(target);
+if(current) {
+  assert(current.isDirectory() && await present(join(target,marker)),
+    'Refusing to replace an unmanaged directory. Select an empty destination path.');
+}
 const admins=['','ai','doom','finance','github','infra','logs','projekty','spoluprace','uspechy','web'];
-for(const name of required)if(!await exists(path.join(upstream,name)))throw Error('Upstream build missing: '+name);
-for(const name of admins)if(!await exists(path.join(upstream,'admin',name,'index.html')))throw Error('Upstream dashboard build missing: '+name);
-if(!await exists(path.join(editorial,'cs/index.html')))throw Error('Build the editorial website first.');
-await rm(staging,{recursive:true,force:true});
-await mkdir(staging,{recursive:true});
-await cp(upstream,staging,{recursive:true});
-await cp(editorial,staging,{recursive:true});
-// User-approved public play: transform only the merged artifact, never upstream.
-const kilometryFile=path.join(staging,'kilometry-jdes.html');
-await writeFile(kilometryFile,ungateKilometry(await readFile(kilometryFile,'utf8')));
-// The historical runner still requests this fallback filename.
-await cp(path.join(staging,'HymnaTT_original.mp3'),path.join(staging,'HymnaTT.mp3'));
-// Exact origin replacement leaves all unrelated services and same-domain games intact.
-for(const file of await files(staging))if(/\.(?:html|xml|txt)$/i.test(file)){
- const text=await readFile(file,'utf8');if(text.includes(preview))await writeFile(file,text.replaceAll(preview,production));
+const required=['CNAME','robots.txt','sitemap.xml','sitemap-index.xml','sitemap-0.xml',
+ 'tym_trampolin_doom.html','kilometry-jdes.html','doom_manual.html','sw_doom.js','manifest_doom.json',
+ 'doom_icon_192.png','doom_icon_512.png','doom.mp3','tracking.js','HymnaTT.mp3',
+ 'media/album/tym-trampolin-digital-album.zip','press/press-kit.zip','academics/index.html',
+ 'cs/pro-instituce/index.html','landing/index.html',
+ ...admins.map(name=>join('admin',name,'index.html'))];
+for(const file of required) assert(await present(join(upstream,file)),'Missing Astro output: '+file);
+const runner=await readFile(join(upstream,'kilometry-jdes.html'),'utf8');
+assert(!/hasAccess|GAME_ACCESS_KEY|GAME_USER_KEY|tt_game_access|tt_game_user|vyplň newsletter/.test(runner),
+  'Kilometry must be playable without registration.');
+const files=await list(upstream);
+const oldFiles=await list(legacy);
+const publicFiles=await list(original);
+const routes=JSON.parse(await readFile(join(root,'migration/legacy-routes.json'),'utf8'));
+await mkdir(dirname(target),{recursive:true});
+const staging=await mkdtemp(join(dirname(target),'.prepare-site-'));
+const out=join(staging,'dist');
+try {
+  await cp(upstream,out,{recursive:true});
+  let added=0;
+  for(const path of oldFiles) {
+    const rel=relative(legacy,path);
+    const file=join(out,rel);
+    if(await present(file)) continue;
+    // No silent loss of public routes or fallback to stale archived content.
+    assert(['assets','landing','media','press'].includes(rel.split(sep)[0]) &&
+      !['.html','.xml'].includes(extname(rel)), 'Missing migrated URL: /'+rel);
+    await mkdir(dirname(file),{recursive:true});
+    await copyFile(path,file);
+    added++;
+  }
+  for(const path of publicFiles) assert(await present(join(out,relative(original,path))), 'Lost public file: '+path);
+  for(const path of files) {
+    const dest=join(out,relative(upstream,path));
+    assert(await present(dest),'Missing staged file: '+dest);
+    if (['.html','.xml','.txt'].includes(extname(path))) {
+      assert((await readFile(path)).equals(await readFile(dest)),'Astro output changed: '+path);
+    }
+  }
+  const routeFile=route=>join(out,route.split('#')[0],'index.html');
+  for(const [from,to] of Object.entries(routes)){
+    assert((await readFile(routeFile(from),'utf8')).includes('url='+to+'"'),'Wrong redirect: '+from);
+    const html=await readFile(routeFile(to),'utf8');
+    const fragment=to.split('#')[1];
+    if(fragment) assert(html.includes('id="'+fragment+'"'),'Lost fragment at '+to);
+  }
+  const worker=await readFile(join(out,'sw_doom.js'),'utf8');
+  const core=worker.match(/const CORE\s*=\s*\[([\s\S]*?)\]/)?.[1];
+  assert(core,'Missing service worker cache list');
+  for(const match of core.matchAll(/['"]([^'"]+)['"]/g)) {
+    assert(await present(join(out,match[1])),'Service worker dependency missing: '+match[1]);
+  }
+  for(const name of admins) {
+    const html=await readFile(join(out,'admin',name,'index.html'),'utf8');
+    for(const match of html.matchAll(/(?:src|href)=["'](\/_assets\/[^"'#?]+)/g)) {
+      assert(await present(join(out,match[1])),'Dashboard dependency missing: '+match[1]);
+    }
+  }
+  await writeFile(join(out,'.nojekyll'),'');
+  await writeFile(join(out,marker),'Generated by prepare-production.mjs\n');
+  const previous=join(staging,'previous');
+  if(current) await rename(target,previous);
+  try {await rename(out,target);}
+  catch (error) {
+    if(current) await rename(previous,target);
+    throw error;
+  }
+  console.log(`Prepared ${target} with ${admins.length} admin pages, ${Object.keys(routes).length} redirects and ${added} legacy assets. No publication performed.`);
+} finally {
+  // Remove only this process's temporary directory. Retain the previous
+  // artifact if both installation and rollback fail.
+  if (!await inspect(join(staging,'previous')) || await present(join(target,marker))) {
+    await rm(staging,{recursive:true,force:true});
+  }
 }
-const routes=JSON.parse(await readFile(path.join(root,'migration/legacy-routes.json'),'utf8'));
-for(const [from,to] of Object.entries(routes)){
- const target=routeFile(staging,to);
- if(!await exists(target))throw Error('Legacy redirect has no destination: '+from+' → '+to);
- if(to.includes('#')){const html=await readFile(target,'utf8');const fragment=to.split('#')[1];if(!html.includes('id="'+fragment+'"')&&!html.includes("id='"+fragment+"'"))throw Error('Legacy fragment missing: '+to);}
- const out=routeFile(staging,from);
- if(!await exists(out)){
-  await mkdir(path.dirname(out),{recursive:true});
-  await writeFile(out,`<!doctype html><html lang="cs"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${escape(to)}"><link rel="canonical" href="${production}${escape(to.split('#')[0])}"><title>Přesměrování — Tým Trampolín</title><p><a href="${escape(to)}">Pokračovat na novou stránku</a></p></html>`);
- }
-}
-await cp(path.join(staging,'press/team-profile-cs.pdf'),path.join(staging,'press/partner-onepager.pdf'));
-await writeFile(path.join(staging,'CNAME'),'tymtrampolin.cz\n');
-await writeFile(path.join(staging,'.nojekyll'),'');
-// Service worker install is all-or-nothing: every CORE member must survive.
-const sw=await readFile(path.join(staging,'sw_doom.js'),'utf8');
-const core=sw.match(/const CORE\s*=\s*\[([\s\S]*?)\]/)?.[1];
-if(!core)throw Error('Unable to verify DOOM service worker CORE');
-for(const match of core.matchAll(/['"]([^'"]+)['"]/g))if(!await exists(path.join(staging,match[1])))throw Error('DOOM service worker dependency missing: '+match[1]);
-for(const name of required)if(!await exists(path.join(staging,name)))throw Error('Merged package missing: '+name);
-for(const name of admins)if(!await exists(path.join(staging,'admin',name,'index.html')))throw Error('Merged dashboard missing: '+name);
-// Retain the complete deployed public inventory, including URLs embedded in game code.
-const originalPublic=options['--public']||path.join(parent,'tym-trampolin-production-source','tym-trampolin-astro','public');
-for(const file of await files(originalPublic)){
- const relative=path.relative(originalPublic,file);
- if(!await exists(path.join(staging,relative)))throw Error('Historical public URL missing: /'+relative);
-}
-// The original compiled dashboard imports remain under _assets, never overwritten.
-for(const file of await files(path.join(staging,'admin'))){if(!file.endsWith('.html'))continue;const html=await readFile(file,'utf8');for(const match of html.matchAll(/(?:src|href)=["'](\/_assets\/[^"'#?]+)/g))if(!await exists(path.join(staging,match[1].slice(1))))throw Error('Dashboard dependency missing: '+match[1]);}
-await rm(destination,{recursive:true,force:true});
-await rename(staging,destination);
-console.log(`Prepared ${destination}: ${admins.length} dashboard routes, ${Object.keys(routes).length} legacy routes, original games and downloads retained. No publication performed.`);

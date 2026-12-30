@@ -1,4 +1,22 @@
 ---
-import { legacyPages } from '../../i18n/routes';
-return Astro.redirect(legacyPages.projekty, 301);
+import { legacyPages } from "../../i18n/routes";
+const destination=legacyPages.projekty;
 ---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(destination,Astro.site)} />
+    <title>Projekty — Tým Trampolín</title>
+    <script is:inline define:vars={{destination}}>
+      const target = new URL(destination, location.origin);
+      const topic = new URLSearchParams(location.search).get("topic");
+      if (topic && /^[a-z]+$/.test(topic)) target.searchParams.set("topic", topic);
+      if (/^#(archive|studies|project-index|(?:tab|panel)-[a-z0-9-]+)$/.test(location.hash)) target.hash = location.hash;
+      location.replace(target);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+  </head>
+  <body><a href={destination}>Přejít na projekty</a></body>
+</html>

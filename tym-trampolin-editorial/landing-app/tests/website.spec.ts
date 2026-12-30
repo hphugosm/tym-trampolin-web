@@ -16,8 +16,8 @@ test.afterEach(async ({ page }) => {
   expect(browserErrors.get(page) || []).toEqual([]);
 });
 
-async function ready(page: Page) {
-  await page.goto("/");
+async function ready(page: Page, path = "/") {
+  await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("canvas")).toHaveAttribute(
     "data-geometry-id",
@@ -71,52 +71,31 @@ async function expectCompactResults(page: Page) {
   expect(gap).toBeLessThanOrEqual(100);
 }
 
-test("native navigation, compact content, and project catalog keyboard lifecycle", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+for (const cs of [false, true]) {
+  test(`${cs ? "Czech" : "English"} landing links to the catalogue and preserves the section on a language change`,async ({page})=>{
+    await ready(page, cs ? "/cs/" : "/");
+    for (const id of chapters) await expect(page.locator(`#${id}`)).toHaveCount(1);
+    await expect(page.locator("h1")).toContainText(cs ? "HISTORIE" : "HISTORY");
+    await expect(page.locator('a[href="mailto:team@tymtrampolin.cz"]')).toHaveCount(1);
+    const nav = page.getByRole("navigation", {name: cs ? "Hlavní navigace" : "Main navigation"});
+    const projects = cs ? "/cs/projekty/" : "/projects/";
+    await expect(nav.getByRole("link", {name: cs ? "Projekty" : "Projects"})).toHaveAttribute("href",projects);
+    await expect(page.locator("#hero .primary-link")).toHaveAttribute("href",projects);
+    const catalogue = page.locator("#projects .primary-link");
+    await expect(catalogue).toHaveAttribute("href",projects);
+    await expect(catalogue).toHaveAccessibleName(cs ? "Prozkoumejte projekty" : "Explore projects");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("#about .principles")).toHaveCount(0);
+    await expect(page.locator("#projects article")).toHaveCount(0);
+    await expect(page.locator("#results")).toContainText("EVOHACKS");
+    await expect(page.locator("#team")).toContainText("Hugo Kubíček");
+    await page.getByRole("link", {name: cs ? "Poznej tým" : "Meet the team"}).press("Enter");
+    await expect(page).toHaveURL(/#team$/);
+    await expect(page.locator("#team h2")).toBeInViewport();
+    await expect(nav.locator("a[hreflang]")).toHaveAttribute("href",cs ? "/#team" : "/cs/#team");
+    await expectCompactResults(page);
   });
-  await ready(page);
-  for (const id of chapters)
-    await expect(page.locator(`#${id}`)).toHaveCount(1);
-  await expect(page.locator("h1")).toContainText("HISTORIE");
-  await expect(
-    page.locator('a[href="mailto:team@tymtrampolin.cz"]'),
-  ).toHaveCount(2);
-  await page
-    .getByRole("navigation", { name: "Hlavní navigace" })
-    .getByRole("link", { name: "Projekty" })
-    .click();
-  await expect(page).toHaveURL(/#projects$/);
-  await expect(page.locator("#projects h2")).toBeInViewport();
-  await expect(page.locator("#about .principles")).toHaveCount(0);
-  await expect(page.locator("#projects article")).toHaveCount(0);
-  const exploreProjects = page.getByRole("button", {
-    name: "Prozkoumejte projekty",
-    exact: true,
-  });
-  await exploreProjects.click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await dialog
-    .getByRole("button", { name: "ClearMessage", exact: true })
-    .click();
-  await expect(dialog).toContainText("ClearMessage");
-  await expect(dialog.getByRole("link", { name: "Devpost" })).toHaveAttribute(
-    "href",
-    /devpost.com/,
-  );
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
-  await expect(exploreProjects).toBeFocused();
-  await expectCompactResults(page);
-  await expect(page.locator("#results")).toContainText("EVOHACKS");
-  await expect(page.locator("#team")).toContainText("Hugo Kubíček");
-  expect(errors).toEqual([]);
-});
+}
 
 for (const width of [375, 390])
   test(`mobile ${width}px keeps navigation, content and controls accessible`, async ({
@@ -132,23 +111,23 @@ for (const width of [375, 390])
     const menu = page.locator(".menu-toggle");
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await page
-      .getByRole("navigation", { name: "Hlavní navigace" })
-      .getByRole("link", { name: "Tým", exact: false })
-      .click();
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await expect(page).toHaveURL(/#team$/);
-    await expect(page.locator("#team h2")).toBeInViewport();
-    await menu.click();
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
+    await expect(page.getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "About", exact: true })).toHaveAttribute("href", "/about/");
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+    await page.getByRole("link", {name:"Meet the team"}).click();
+    await expect(page).toHaveURL(/#team$/);
+    await expect(page.locator("#team h2")).toBeInViewport();
     await expectCompactResults(page);
     await expectCompactTeam(page);
     for (const id of chapters) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       if (id === "projects") {
-        const exploreProjects = page.getByRole("button", {
-          name: "Prozkoumejte projekty",
+        const exploreProjects = page.getByRole("link", {
+          name: "Explore projects",
           exact: true,
         });
         await expect(exploreProjects).toBeInViewport();
@@ -175,7 +154,7 @@ test("reduced motion retains all content and illustrations without loading the 3
   await expect(page.locator(".static-mode")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(
-    page.getByRole("img", { name: /Statická ilustrace/ }),
+    page.getByRole("img", { name: /Static illustration/ }),
   ).toHaveCount(6);
   for (const id of chapters)
     await expect(page.locator(`#${id} h1, #${id} h2`).first()).toBeVisible();
@@ -200,7 +179,7 @@ test("unavailable WebGL retains the complete static experience", async ({
   await expect(page.locator(".static-mode")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(
-    page.getByRole("img", { name: /Statická ilustrace/ }),
+    page.getByRole("img", { name: /Static illustration/ }),
   ).toHaveCount(6);
   await expect(page.locator("#contact")).toContainText("team@tymtrampolin.cz");
 });
@@ -456,7 +435,7 @@ async function expectCompactTeam(page: Page) {
 }
 
 test('content cleanup preserves result evidence and completes the team profile', async ({ page }) => {
-  await ready(page);
+  await ready(page, "/cs/");
   await expect(page.locator('.chapter-lead > .eyebrow, #hero .chapter-bottom, .portrait-index, #results .list-footnote')).toHaveCount(0);
   expect(await page.locator('body').innerText()).not.toMatch(/[↗↓→←]/u);
   const honza = page.locator('.person').filter({ has: page.getByRole('heading', { name: 'Honza Smrz', exact: true }) });
@@ -464,8 +443,8 @@ test('content cleanup preserves result evidence and completes the team profile',
   await expect(honza).not.toContainText(/doplnění|připravujeme|Nový člen/);
   await expect(page.locator('#results h3').getByRole('link', { name: 'EVOHACKS' })).toHaveAttribute('href', /devpost\.com/);
   await expect(page.locator('#results h3').getByRole('link', { name: 'DemocraTICon' })).toHaveAttribute('href', /democraticon\.org/);
-  await page.getByRole('button', { name: 'Prozkoumejte projekty', exact: true }).click();
-  expect(await page.getByRole('dialog').innerText()).not.toMatch(/[↗↓→←]/u);
+  await expect(page.getByRole('link', { name: 'Prozkoumejte projekty', exact: true })).toHaveAttribute('href', '/cs/projekty/');
+  await expect(page.locator('#future .primary-link')).toHaveAttribute('href', '/cs/spoluprace/#collab-choice-title');
 });
 
 test('773px tablet keeps the team photograph close to its introduction', async ({ page }) => {

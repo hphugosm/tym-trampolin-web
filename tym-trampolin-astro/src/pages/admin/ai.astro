@@ -6,7 +6,7 @@ import Donut from '../../components/dashboard/Donut.astro';
 import TrendChart from '../../components/dashboard/TrendChart.astro';
 import { MOCK_AI as a } from '../../data/dashboard/mock';
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', day: '2-digit', month: '2-digit' });
 const remaining = a.higgsfieldCreditsTotal - a.higgsfieldCreditsUsed;
 ---
 <DashboardLayout title="AI Usage" active="ai">
@@ -17,7 +17,7 @@ const remaining = a.higgsfieldCreditsTotal - a.higgsfieldCreditsUsed;
     <Panel title="AI náklady — celkem" eyebrow="Ledger" accent="violet" source="live" span={2} bodyClass="flex flex-col justify-center">
       <div class="dash-kpi-num" data-k="aitotal" style="font-size:2rem;">—</div>
       <div class="dash-kpi-label">za tento měsíc (kategorie AI / provider)</div>
-      <a href="finance/" class="link-button mt-3 !text-[0.7rem]">Spravovat v ledgeru →</a>
+      <a href="/admin/finance/" class="link-button mt-3 !text-[0.7rem]">Spravovat v ledgeru →</a>
     </Panel>
 
     <Panel title="Higgsfield kredity" eyebrow="Zbývá" accent="violet" source={a.meta.source} note={a.meta.note} span={2} bodyClass="flex flex-col items-center">
@@ -46,12 +46,15 @@ const remaining = a.higgsfieldCreditsTotal - a.higgsfieldCreditsUsed;
   </div>
 
   <script>
+    import { onOverview, signedIn } from '../../scripts/dashboard';
     import { supabaseRepository } from '../../features/finance/repository';
     import { aiCostsByProvider, fmtCZK } from '../../features/finance/service';
 
-    async function render() {
+    onOverview("ai", async () => {
+      const page = document.body;
       try {
         const txs = await supabaseRepository.list();
+        if (page !== document.body || !signedIn()) return;
         const byProvider = aiCostsByProvider(txs);
         const total = byProvider.reduce((s, p) => s + p.value, 0);
         const totalEl = document.querySelector('[data-k="aitotal"]');
@@ -65,12 +68,10 @@ const remaining = a.higgsfieldCreditsTotal - a.higgsfieldCreditsUsed;
               }).join('')
             : '<p class="dash-muted text-sm">Zatím žádné AI náklady — přidej je v ledgeru (kategorie AI).</p>';
         }
-      } catch (e) {
-        if ((e as Error).message === 'unauthorized') document.dispatchEvent(new Event('tt:authfail'));
+      } catch {
+        const box = page.querySelector('[data-fill="aicost"]');
+        if (box && signedIn()) box.textContent = 'Výdaje se nepodařilo načíst. Zkuste obnovení.';
       }
-    }
-    render();
-    document.addEventListener('tt:auth', render);
-    document.addEventListener('astro:page-load', render);
+    });
   </script>
 </DashboardLayout>

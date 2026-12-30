@@ -6,8 +6,10 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {projectArtwork,artProjectIds} from './project-art.mjs';
 const require=createRequire(import.meta.url);
-let sharp;try{sharp=require('sharp')}catch{const root=process.env.SITES_NODE_MODULES||'/Users/hugo/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules';sharp=require(path.join(root,'sharp'))}
 const root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'social');
+const sharp = require(require.resolve("sharp", {
+  paths: [root, path.join(root, "../tools/portfolio"), path.join(root, "../tym-trampolin-astro")],
+}));
 const fontCache=await mkdtemp(path.join(tmpdir(),'tt-social-fonts-'));
 const fontConfig=path.join(fontCache,'fonts.conf');
 await writeFile(fontConfig,`<fontconfig><dir>${out}/fonts</dir><cachedir>${fontCache}</cachedir></fontconfig>`);

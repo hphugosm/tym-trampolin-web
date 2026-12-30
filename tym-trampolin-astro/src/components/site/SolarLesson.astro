@@ -1,0 +1,64 @@
+---
+import AnalysisCredit from "./AnalysisCredit.astro";
+import type {Locale} from "../../i18n/routes";
+import { projectPath } from "../../i18n/routes";
+import { solarProblem } from "../../data/solar-problem";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const rows=solarProblem(l);
+const test=projectPath(l,"energomapa")+"?metric=per-person&area=CZ031&population=known#explore";
+---
+<section class="lesson split" id="lesson" aria-labelledby="lesson-title">
+  <div>
+    <p class="eyebrow">{cs?"Do výuky · 10 minut":"Classroom exercise · 10 min"}</p>
+    <h2 id="lesson-title">{cs?"Koho počítáme?":"Whom do we count?"}</h2>
+    <AnalysisCredit locale={Astro.props.locale} check="solar"/>
+    <p>{cs?"Stejný výkon, dva různé počty obyvatel. Stačí kalkulačka. Stranu s řešením můžete rozdat později.":"One capacity figure, two population counts. All you need is a calculator. Hand out the answer key separately."}</p>
+    <div class="actions">
+      <a class="button" download href={`/press/solar-method-${l}.pdf`}>{cs?"Pracovní list a řešení":"Worksheet and answers"} · PDF <Arrow dir="down" size={18}/></a>
+      <a class="text-link" href={test}>{cs?"Ověřit na mapě":"Check on the map"} <Arrow dir="up" size={16}/></a>
+    </div>
+  </div>
+  <div>
+    <p class="lede">{cs?"Ve kterém kraji připadá na jednoho obyvatele větší evidovaný výkon solárních elektráren?":"Which region has more recorded solar capacity per person?"}</p>
+    <table>
+      <caption>{cs?"Výkon ERÚ k 1. říjnu 2026 a počty obyvatel z roku 2025":"ERÚ capacity on 1 October 2026 and 2025 population"}</caption>
+      <thead><tr><td></td>{rows.map(row=><th scope="col">{row.name}</th>)}</tr></thead>
+      <tbody>
+        <tr><th scope="row">{cs?"Přiřazený výkon":"Assigned capacity"} (MW)</th>{rows.map(r=><td>{r.mw}</td>)}</tr>
+        <tr><th scope="row">{cs?"Obyvatelé území s údajem":"Residents of areas with data"}</th>{rows.map(r=><td>{r.known}</td>)}</tr>
+        <tr><th scope="row">{cs?"Všichni obyvatelé":"All residents"}</th>{rows.map(r=><td>{r.all}</td>)}</tr>
+      </tbody>
+    </table>
+    <p>{cs?"Vynásobte výkon v MW tisícem a vydělte jej nejprve počtem obyvatel území s údajem a poté celkovou populací kraje. Porovnejte pořadí podle obou výpočtů.":"Multiply MW by 1,000. Divide first by the population of areas with records, then by the entire population of each region. Compare the rankings."}</p>
+    <details>
+      <summary>{cs?"Zobrazit postup a řešení":"Show the calculation and answer"}</summary>
+      <p>{cs?"V územích s údajem vede Jihočeský kraj. Při započtení všech obyvatel se pořadí obrátí.":"South Bohemia leads within the covered areas. Using the full population reverses the order."}</p>
+      {rows.map(r=><div class="math"><strong>{r.name} · {r.coverage}{cs?" % obyvatel v územích s údajem":"% population coverage"}</strong>
+        <p>{r.mw} × 1 000 ÷ {r.known} ≈ {r.rateKnown} {cs?"kW/os.":"kW/person"}</p>
+        <p>{r.mw} × 1 000 ÷ {r.all} ≈ {r.rateAll} {cs?"kW/os.":"kW/person"}</p>
+      </div>)}
+      <p>{cs?"První podíl platí pro území, k nimž známe výkon. Druhý rozpočítává stejný výkon na více lidí. Neříká nám, kolik neznámého výkonu v registru chybí.":"The first ratio describes areas for which we know the capacity. The second spreads that same total across more people. Neither tells us how much capacity is missing from the register."}</p>
+    </details>
+  </div>
+</section>
+<style>
+.lesson {margin:clamp(3.2rem,6.25vw,6.75rem) 0}
+h2 {font-size:clamp(2rem,3.55vw,4rem);margin:.42em 0;max-width:9em}
+.eyebrow~p {max-width:26em}
+.actions {margin-top:1.55rem}
+.lesson table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:1.3rem 0}
+caption {font-size:.875rem;color:var(--muted);text-align:left;padding-bottom:.6em}
+td,th {border-bottom:1px solid var(--line);padding:.75em .44em;text-align:right}
+th {font-weight:550}
+th:first-child {text-align:left;padding-left:0}
+thead th {color:var(--blue)}
+details {margin-top:1.2rem;border-top:1px solid var(--line)}
+summary {padding:.8rem 0;font-weight:600}
+.math {margin-block:1.1rem;font-variant-numeric:tabular-nums}
+.math p {font-size:.95rem;line-height:1.75}
+@media (max-width:62rem){.lesson {grid-template-columns: minmax(0,1fr);gap:1.65rem}h2 {max-width:none}.eyebrow~p {max-width:41em}}
+@media(max-width:32rem){.lesson table{font-size:.815rem;letter-spacing:-.034em}td,th{padding:.75em .28em}th:first-child{width:38%}.actions a{font-size:.83rem}}
+</style>

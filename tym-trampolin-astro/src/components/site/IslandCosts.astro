@@ -1,0 +1,131 @@
+---
+import type { Locale } from "../../i18n/routes";
+import { sources } from "../../data/evidence";
+import { basePrice, estimate, formatted, variants } from "../../scripts/island-cost";
+import Arrow from "./Arrow.astro";
+import ShareStudy from "./ShareStudy.astro";
+interface Props {locale: Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const {bn, unit, comparison}=formatted(l);
+---
+<section id="calculator" class="costs section" aria-labelledby="price-title" data-locale={l}>
+  <p class="eyebrow">{cs?"Experiment · čtyři varianty":"Experiment · four designs"}</p>
+  <h2 id="price-title">{cs?"Kdy se vyplatí větší baterie?":"When does a bigger battery cost less?"}</h2>
+  <div class="bench">
+    <div>
+      <p class="guide">{cs?"Porovnejte 16 a 24 GWh. Písmeno P označuje variantu s přečerpávací elektrárnou o výkonu 475 MW a využitelné energii 2,3 GWh. Všechny čtyři mají stejný výkon baterie 12 GW.":"Compare 16 and 24 GWh. The letter P adds a 475 MW pumped-storage plant with 2.3 GWh of deliverable energy. All four keep the battery power at 12 GW."}</p>
+      <div class="price-input" hidden>
+        <label for="battery-price">{cs?"Cena kapacity baterie":"Battery capacity price"}</label>
+        <div class="current"><span data-price>{unit(basePrice)}</span>
+          <button type="button" class="under" data-reset>{cs?"Výchozí cena":"Reset price"}</button>
+        </div>
+        <input id="battery-price" type="range" min="75" max="300" step="5" value={basePrice} aria-describedby="hint" aria-valuetext={unit(basePrice)} />
+        <div class="ends" aria-hidden="true"><span>{unit(75)}</span><span>{unit(300)}</span></div>
+        <p id="hint" class="note">{cs?"Zkuste 115 a pak 120 €/kWh. Co se ve srovnání změní?":"Try €115 and then €120 per kWh. What changes in the comparison?"}</p>
+      </div>
+      <ShareStudy locale={l}/>
+    </div>
+    <div>
+      <div class="table-wrap">
+        <table>
+          <caption>{cs?"Modelové náklady v mld. € při ceně ":"Model costs in € billions at "}<span data-price>{unit(basePrice)}</span></caption>
+          <thead><tr>
+            <th scope="col">{cs?"Varianta":"Design"}</th><th scope="col">{cs?"Investice":"Upfront"}</th>
+            <th scope="col">{cs?"Za 25 let":"25 years"}</th><th scope="col">{cs?"Obnova":"Recovery"}</th>
+          </tr></thead>
+          <tbody>
+            {variants.map(id=>{
+              const row=estimate(id,basePrice);
+              return <tr data-id={id} class:list={{compared:id==="F16P"||id==="F24"}}>
+                <th scope="row">{id}</th>
+                <td data-capex>{bn(row.capex)}</td><td data-lcc>{bn(row.lcc)}</td><td>{row.restore} min</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="insight" aria-live="polite" aria-atomic="true">{comparison(basePrice)}</p>
+      <p class="note">{cs?"Obnova rychlé rezervy v nejpomalejším z 88 případů. Ceny mění náklady. Průběh provozu přebíráme z uložených scénářů.":"Recovery is the slowest fast-reserve restoration across 88 cases. Price changes affect costs only. Operations come from the stored runs."}</p>
+    </div>
+  </div>
+  <details>
+    <summary>{cs?"Jak počítáme náklady":"How to reproduce the costs"}</summary>
+    <div class="prose">
+      <p>{cs?"Výchozí hodnoty pocházejí z kalkulačky ze 13. listopadu 2026. Sloupec za 25 let udává současnou hodnotu celkových nákladů včetně počáteční investice. Používáme reálná eura roku 2026 bez DPH. Kalkulačka opakuje jeden provozní rok (central-W). V něm na 168 hodin vypadne výroba z obnovitelných zdrojů, zároveň nastane porucha přenosového koridoru a jednoho vodíkového modulu.":"The starting values come from the 13 November 2026 calculator. The 25-year column is the present value of total costs including the initial investment, in real 2026 euros before VAT. It repeats one operating year (central-W), with 168 hours of zero renewable generation and a joint outage of a transmission corridor and a hydrogen module."}</p>
+      <p>{cs?"Od nové ceny odečtěte 150 €/kWh. Rozdíl vynásobte kapacitou v kWh. O tuto částku se změní investice. Do celkových nákladů započítejte také roční provoz ve výši 2 %, výměnu v 15. roce a odečtěte zbylou třetinu hodnoty ve 25. roce. Při diskontní sazbě 5 % je výsledný násobek změny investice přibližně 1,66446.":"Subtract €150/kWh from the new price and multiply by battery capacity in kWh. This gives the change in upfront cost. The total also includes 2% annual operating costs and replacement in year 15, less one third of the asset value remaining in year 25. Discounting at 5% gives a multiplier of about 1.66446 on the change in upfront cost."}</p>
+      <p>{cs?"Náklady F16P a F24 se vyrovnají přibližně při 117,48 €/kWh. Tato dvojice se liší výkonem i kapacitou úložišť. Bod zvratu sám neurčuje nejvhodnější řešení. Ceny jsou modelové a nedokládají ani místní geologii, ani vývoj cen v příštích 25 letech.":"F16P and F24 break even at about €117.48/kWh. They offer different storage capabilities. The crossing alone cannot select a design. The assumed prices give no evidence of geological suitability or future market conditions."}</p>
+    </div>
+  </details>
+  <div class="actions">
+    <a class="text-link" href={sources.calculator}>{cs?"Původní kalkulačka":"Full calculator in Czech"} <Arrow size={17}/></a>
+    <a class="text-link" href={sources.calculatorCode}>{cs?"Kód a data z finále":"Code and frozen data"} <Arrow size={17}/></a>
+  </div>
+</section>
+<script>
+  import { studyState } from "../../scripts/study-state";
+  import { basePrice, estimate, formatted, prices, variants } from "../../scripts/island-cost";
+  const root=document.querySelector<HTMLElement>("#calculator")!;
+  const state=studyState(root,{price:prices.map(String)});
+  const price=root.querySelector<HTMLInputElement>("#battery-price")!;
+  const {bn,unit,comparison}=formatted(root.dataset.locale==="cs"?"cs":"en");
+  function paint(value: number) {
+    for (const id of variants) {
+      const row=root.querySelector(`[data-id="${id}"]`)!;
+      const {capex,lcc}=estimate(id,value);
+      row.querySelector("[data-capex]")!.textContent=bn(capex);
+      row.querySelector("[data-lcc]")!.textContent=bn(lcc);
+    }
+    price.value=String(value);
+    price.setAttribute("aria-valuetext",unit(value));
+    root.querySelectorAll("[data-price]").forEach(node=>node.textContent=unit(value));
+    root.querySelector(".insight")!.textContent=comparison(value);
+  }
+  function restore() { paint(Number(state.read().get("price")??basePrice)); }
+  restore();
+  root.querySelector<HTMLElement>(".price-input")!.hidden=false;
+  price.addEventListener("input",()=>{paint(price.valueAsNumber);state.preview({price:price.value});});
+  price.addEventListener("change",()=>state.save({price:price.value}));
+  root.querySelector("[data-reset]")!.addEventListener("click",()=>{
+    paint(basePrice);
+    state.save({});
+  });
+  window.addEventListener("popstate",restore);
+</script>
+<style>
+.costs {border-top:1px solid currentColor;padding-top:2rem}
+h2 {max-width:21em;margin:.4em 0 .76em}
+.bench {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(2rem,4vw,5rem)}
+.guide {font-size:clamp(1rem,1.3vw,1.33rem);max-width:34em;line-height:1.55}
+.price-input {margin-top:1.7rem;border-top:1px solid var(--line);padding-top:1.25rem}
+label {font-weight:550}
+.current,.ends {display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.current span {font:570 clamp(1.7rem,2.4vw,2.45rem)/1.14 var(--display);letter-spacing:-.06em;color:var(--blue)}
+.current button {min-height:44px;font-size:.86rem}
+input {display:block;cursor:pointer;width:100%;margin:0;height:44px;accent-color:var(--blue)}
+.ends {margin-bottom:1rem;font:500 .84rem var(--mono)}
+table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+caption {text-align:left;margin-bottom:.75rem;font-weight:600;font-size:clamp(1rem,1.2vw,1.3rem)}
+th,td {padding:.85rem 1.6%;text-align:right;border-bottom:1px solid var(--line)}
+thead th {font-size:.87rem;font-weight:500;color:var(--muted);border-top:1px solid var(--ink)}
+tbody {font-size:clamp(1rem,1.53vw,1.65rem)}
+th:first-child {text-align:left}
+tbody tr.compared {background:var(--wash);color:var(--blue)}
+.insight {font:550 clamp(1.4rem,2vw,2.25rem)/1.2 var(--display);letter-spacing:-.04em;margin-block:1.25rem .65rem}
+details {margin:2rem 0 1rem;border-block:1px solid var(--line)}
+summary {padding:1rem 0;font-weight:570}
+details div {padding:.4rem 0 1.7rem}
+@media (max-width:56rem) {
+  .bench {grid-template-columns:minmax(0,1fr);gap:1.25rem}
+  .guide {max-width:42rem}
+}
+@media (max-width:31rem) {
+  table {table-layout:fixed}
+  th,td {padding:.7rem 0;letter-spacing:-.045em;overflow-wrap:anywhere}
+  thead th {font-size:.79rem}
+  th:first-child {width:22%}
+  tbody {font-size:clamp(.83rem,3.8vw,1.05rem)}
+  caption {font-size:.975rem}
+}
+@media print {.price-input {display:none}}
+</style>

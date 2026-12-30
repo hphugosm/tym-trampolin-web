@@ -1,7 +1,7 @@
 ---
 import { choose, contact, pageCopy } from "../../data/site";
 import type { Locale, PageKey } from "../../i18n/routes";
-import PageHeading from "./PageHeading.astro";
+import Arrow from "./Arrow.astro";
 interface Props {
   locale: Locale;
   page: Extract<PageKey, "privacy" | "cookies" | "accessibility">;
@@ -13,8 +13,8 @@ const sections = {
       heading: choose(locale, "Who we are", "Kdo jsme"),
       text: choose(
         locale,
-        `This website presents Team Trampolin, a student team from Gymnázium Amazon in Prague. Contact Hugo at ${contact.email} about visitor data.`,
-        `Web představuje Tým Trampolín, studentský tým Gymnázia Amazon v Praze. S dotazy na údaje návštěvníků kontaktujte Huga na ${contact.email}.`,
+        `This website presents Tým Trampolín, a student team based in Prague and Děčín. Contact Hugo at ${contact.email} about visitor data.`,
+        `Web představuje Tým Trampolín, studentský tým z Prahy a Děčína. S dotazy na údaje návštěvníků kontaktujte Huga na ${contact.email}.`,
       ),
     },
     {
@@ -37,8 +37,8 @@ const sections = {
       ),
       text: choose(
         locale,
-        "The website records named events such as project views and collaboration clicks in Supabase. The client sends the event, page path, and time without an email or visitor identifier. GitHub Pages hosts the website; service providers may process connection information under their own policies.",
-        "Web zaznamenává pojmenované události, například prohlédnutí projektu a kliknutí na spolupráci, do Supabase. Klient odesílá událost, cestu stránky a čas bez e-mailu nebo identifikátoru návštěvníka. Web hostuje GitHub Pages; poskytovatelé služeb mohou zpracovávat informace o připojení podle vlastních pravidel.",
+        "The website records named events such as project views and collaboration clicks in Supabase. The client sends the event, its context (such as the project or language), page path and time without an email or visitor identifier. The site skips these events when the browser signals Global Privacy Control or Do Not Track. GitHub Pages hosts the website. Service providers may process connection information under their own policies.",
+        "Web zaznamenává pojmenované události, například prohlédnutí projektu a kliknutí na spolupráci, do Supabase. Klient odesílá událost, související kontext (například projekt či jazyk), cestu stránky a čas bez e-mailu nebo identifikátoru návštěvníka. Při aktivní volbě Global Privacy Control nebo Do Not Track v prohlížeči web tyto události neodesílá. Web hostuje GitHub Pages. Poskytovatelé služeb mohou zpracovávat informace o připojení podle vlastních pravidel.",
       ),
     },
     {
@@ -49,8 +49,16 @@ const sections = {
       ),
       text: choose(
         locale,
-        "External demos have their own behaviour and privacy information. The original games may load leaderboards and other services. A project description does not mean personal input is accepted by its public demo; ClearMessage’s public demo replays a recorded result.",
-        "Externí dema mají vlastní chování a informace o soukromí. Původní hry mohou načítat žebříčky a další služby. Popis projektu neznamená, že jeho veřejné demo přijímá osobní vstupy; veřejné demo ClearMessage přehrává zaznamenaný výsledek.",
+        "External demos have their own behaviour and privacy information. The original games may load leaderboards and other services. A project description does not mean personal input is accepted by its public demo. ClearMessage’s public demo replays a recorded result.",
+        "Externí dema mají vlastní chování a informace o soukromí. Původní hry mohou načítat žebříčky a další služby. Popis projektu neznamená, že jeho veřejné demo přijímá osobní vstupy. Veřejné demo ClearMessage přehrává zaznamenaný výsledek.",
+      ),
+    },
+    {
+      id: "games",
+      heading: choose(locale, "Game scores", "Výsledky her"),
+      text: choose(locale,
+        "Kilometry Jdeš keeps scores on this device. DOOM Bounce reads public rankings from Supabase. Posting is off by default. If you opt in for this visit, your nickname, score and game statistics, including the mode and any challenge date or race time, are sent to Supabase and may appear publicly. Choose a nickname without personal details. Turn sharing off in the game settings to stop new submissions. Contact us about removing an earlier score.",
+        "Kilometry Jdeš ukládá skóre v zařízení. DOOM Bounce načítá veřejné žebříčky ze Supabase. Sdílení je ve výchozím stavu vypnuté. Pokud je pro tuto návštěvu zapnete, na Supabase se odešle přezdívka, skóre a herní statistiky včetně režimu, případného data výzvy či dosaženého času. Tyto údaje se mohou veřejně zobrazit. Zvolte přezdívku bez osobních údajů. V nastavení hry vypnete sdílení dalších výsledků. O odstranění staršího výsledku nám napište."
       ),
     },
     {
@@ -75,8 +83,8 @@ const sections = {
       heading: choose(locale, "Project storage", "Úložiště projektů"),
       text: choose(
         locale,
-        "The original games and interactive projects may use local browser storage for progress or preferences. External services loaded by a game or demo follow their own rules.",
-        "Původní hry a interaktivní projekty mohou používat lokální úložiště prohlížeče pro postup nebo nastavení. Externí služby načtené hrou nebo demem mají vlastní pravidla.",
+        "The original games use local browser storage for progress, scores, nicknames and preferences. The choice to share new results ends when the game reloads. External services loaded by a game or demo follow their own rules.",
+        "Původní hry ukládají do prohlížeče postup, skóre, přezdívku a nastavení. Volba sdílet další výsledky při opětovném načtení hry zanikne. Externí služby načtené hrou nebo demem mají vlastní pravidla.",
       ),
     },
     {
@@ -109,34 +117,28 @@ const sections = {
       heading: choose(locale, "Known limitations", "Známá omezení"),
       text: choose(
         locale,
-        "The original canvas games are not fully accessible to screen readers and their interfaces remain in Czech. External demos may have different accessibility support. We welcome feedback and do not claim a complete accessibility audit.",
-        "Původní canvas hry nejsou plně přístupné čtečkám obrazovky a jejich rozhraní zůstává v češtině. Externí dema mohou mít odlišnou podporu přístupnosti. Uvítáme zpětnou vazbu; netvrdíme, že web prošel kompletním auditem přístupnosti.",
+        "The original canvas games are in Czech and have limited screen reader support. External demos vary. For a text version of the printable material, use the academic profile and the linked studies. Please report any barrier by email.",
+        "Původní hry na plátně canvas jsou v češtině a mají omezenou podporu čteček obrazovky. U externích ukázek se přístupnost liší. Podklady k tisku jsou k dispozici také v textové podobě na stránce akademického profilu a v odkazovaných studiích. Pokud narazíte na překážku, napište nám.",
       ),
     },
   ],
 }[page];
 ---
 
-<PageHeading
-  label={choose(
-    locale,
-    "Website information · October 2026",
-    "Informace o webu · Říjen 2026",
-  )}
-  heading={pageCopy[locale][page].heading}
-/>
-<section class="max-w-[80rem] mx-auto px-5 md:px-10 pb-16">
-  <div class="max-w-3xl space-y-9">
-    {sections.map((section) => (
-      <section>
-        <h2 class="text-xl text-white mb-3">{section.heading}</h2>
-        <p class="text-[var(--color-text-secondary)] leading-relaxed">
-          {section.text}
-        </p>
-      </section>
-    ))}
-    <a href={`mailto:${contact.email}`} class="link-button">
-      {contact.email} ↗
-    </a>
-  </div>
-</section>
+<article class="wrap">
+  <header class="page-intro">
+    <p class="eyebrow">{choose(locale,"Website information · December 2026","Informace o webu · prosinec 2026")}</p>
+    <h1>{pageCopy[locale][page].heading}</h1>
+  </header>
+  {sections.map((section) => <section class="split" id={"id" in section ? section.id : undefined}>
+    <h2>{section.heading}</h2>
+    <p class="prose">{section.text}</p>
+  </section>)}
+  <a href={`mailto:${contact.email}`} class="text-link">{contact.email} <Arrow size={16}/></a>
+</article>
+<style>
+h1 {max-width:16em}
+section {padding:2rem 0;border-top:1px solid var(--line);gap:clamp(1rem,4vw,4.5rem)}
+h2 {font-size:clamp(1.65rem,2.4vw,2.75rem);letter-spacing:-.05em;line-height:1.16}
+.text-link {margin-top:1.45rem;font-size:1.2rem}
+</style>

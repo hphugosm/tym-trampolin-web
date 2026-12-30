@@ -1,3 +1,4 @@
+import { csvCell } from '../../scripts/export-cell';
 // Čisté výpočty nad transakcemi — žádný stav, žádné UI. Testovatelné.
 import type { Transaction, Filters, Summary, ProjectSummary } from './types';
 import { AI_PROVIDERS, projectLabel } from './config';
@@ -113,8 +114,8 @@ export function categoryBreakdown(txs: Transaction[], type: 'income' | 'expense'
 
 export function toCSV(txs: Transaction[]): string {
   const head = ['datum', 'nazev', 'projekt', 'kategorie', 'typ', 'castka', 'stav', 'klient', 'faktura', 'poznamka'];
-  const esc = (s: unknown) => `"${String(s ?? '').replace(/"/g, '""')}"`;
-  const rows = txs.map((t) => [t.date, t.title, projectLabel(t.project), t.category, t.type, t.amount, t.status, t.client ?? '', t.invoiceNumber ?? '', t.note].map(esc).join(','));
+
+  const rows = txs.map((t) => [t.date, t.title, projectLabel(t.project), t.category, t.type, t.amount, t.status, t.client ?? '', t.invoiceNumber ?? '', t.note].map(csvCell).join(','));
   return [head.join(','), ...rows].join('\n');
 }
 

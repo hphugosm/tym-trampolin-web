@@ -1,0 +1,50 @@
+---
+import type { Locale } from "../../i18n/routes";
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const cs=Astro.props.locale==="cs";
+---
+<dialog id="lightbox" aria-label={cs?"Zvětšený obrázek":"Enlarged image"}>
+  <div id="lightbox-surface">
+    <div class="tools">
+      <a id="lb-source" target="_blank" rel="noopener noreferrer">{cs?"Plné rozlišení":"Full size"} <Arrow size={16}/><span class="sr-only">{cs?"V nové kartě":"In a new tab"}</span></a>
+      <button type="button" id="lb-close" autofocus>{cs?"Zavřít":"Close"} <span aria-hidden="true">×</span></button>
+    </div>
+    <img id="lightbox-img" alt="" />
+    <div class="bar">
+      <button type="button" id="lb-prev" aria-label={cs?"Předchozí obrázek":"Previous image"}><Arrow dir="left" size={26}/></button>
+      <p role="status" aria-atomic="true"><span id="lb-counter" class="mono"></span> <span id="lb-caption"></span></p>
+      <button type="button" id="lb-next" aria-label={cs?"Další obrázek":"Next image"}><Arrow dir="right" size={26}/></button>
+    </div>
+  </div>
+</dialog>
+<script>import "../../scripts/lightbox";</script>
+<style>
+dialog {position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;border:0;margin:0;color:white;background:#0b0e16f7}
+dialog::backdrop {background:#0b0e16ef}
+#lightbox-surface {display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:1rem;height:100%;padding:clamp(.85rem,2vw,2rem)}
+.tools,.bar {width:100%;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.tools {gap:.8rem}
+#lb-source {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.94rem;text-decoration:underline;text-underline-offset:.2em}
+#lb-source:focus-visible {outline-color:white;box-shadow:none}
+.bar:has(button[hidden]) {justify-content:center}
+img {width:auto;height:auto;max-height:100%;max-width:100%;align-self:center;object-fit:contain}
+button {border:1px solid #fff9;border-radius:4rem;min-height:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;gap:.8rem}
+button:hover {background:#ffffff26}
+button:focus-visible {outline-color:white;box-shadow:none}
+#lb-close {padding:0 1.15rem;font-size:.95rem}
+#lb-close span {font:400 1.6rem/1 var(--body)}
+.bar {max-width:66rem}
+.bar p {text-align:center;max-width:44rem;font-size:.95rem}
+.mono {color:#b4c8ff;margin-right:.65rem;white-space:nowrap}
+@media(max-width:44rem){
+ .bar {gap:.6rem}
+ .bar p{font-size:.77rem}
+ .mono {display:block;margin-bottom:.3rem}
+}
+@media(max-height:31rem){
+ #lightbox-surface {padding:.6rem;gap:.5rem}
+ button {min-width:44px;min-height:44px}
+ .bar p{font-size:.77rem}
+}
+</style>

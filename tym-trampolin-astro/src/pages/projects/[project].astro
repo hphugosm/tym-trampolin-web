@@ -1,0 +1,12 @@
+---
+import SitePage from "../../components/site/SitePage.astro";
+import ProjectContent from "../../components/site/ProjectContent.astro";
+import { portfolio, getStudy } from "../../data/portfolio";
+export function getStaticPaths() {
+  return portfolio.filter(p => p.id !== "doom-bounce").map(p => ({params:{project:p.id}}));
+}
+const project=getStudy(Astro.params.project!);
+---
+<SitePage locale="en" page="projects" projectId={project.id}>
+  <ProjectContent locale="en" project={project} />
+</SitePage>

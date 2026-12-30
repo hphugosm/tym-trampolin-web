@@ -1,0 +1,120 @@
+---
+import { type Locale, pagePath } from "../../i18n/routes";
+import { island } from "../../data/island";
+import Arrow from "./Arrow.astro";
+interface Props {locale: Locale; inStudy?: boolean}
+const {inStudy = false} = Astro.props;
+const sizes = "auto, " + (inStudy ? "(max-width: 760px) 90vw, (max-width: 1690px) 32vw, 540px" : island.sizes);
+const {locale:l} = Astro.props;
+const cs = l === "cs";
+const plant = [
+  { id: "wind", x: 16, y: 14, to: "242 163", value: "60", unit:"GW",
+    name: cs ? "Vítr" : "Wind", detail: cs ? "Navržený výkon turbín" : "Proposed wind capacity" },
+  { id: "solar", x: 13, y: 76, to: "267 471", value: "5", unit:"GW",
+    name: cs ? "Slunce" : "Solar", detail: cs ? "Špičkový výkon panelů" : "Peak panel capacity" },
+  { id: "battery", x: 49, y: 86, to: "473 483", value: "24", unit:"GWh",
+    name: cs ? "Baterie" : "Battery", detail: cs ? "2 h při 12 GW bez ztrát" : "2 h at 12 GW, lossless" },
+  { id: "hydrogen", x: 89, y: 46, to: "705 408", value: "24", unit:"TWh",
+    name: cs ? "Vodík" : "Hydrogen", detail: cs ? "Podle výhřevnosti H₂" : "Lower heating value of H₂" },
+];
+---
+<figure class="islet">
+  <fieldset class="board">
+    <legend class="sr-only">{cs ? "Energetická olympiáda. Náš návrh F24 pro fiktivní ostrov. Vyberte číslo zařízení." : "Energy Olympiad. Our F24 design for a fictional island. Pick a numbered component."}</legend>
+    <div class="art">
+      <svg class="sky" viewBox="0 0 1000 680" fill="none" aria-hidden="true">
+        <circle cx="366" cy="176" r="127" fill="var(--vermilion)" />
+        <path d="M37 301h122m-76-17h92m690 41h93m-56-17h62" stroke="var(--blue)" stroke-width="1.6"/>
+        <g stroke="currentColor" stroke-width="1.4">
+          <path d="M56 52h18m-9-9v18m847 562h18m-9-9v18"/>
+        </g>
+      </svg>
+      <picture>
+        <source type="image/avif" srcset={island.avif} sizes={sizes} />
+        <img src="/media/portfolio/responsive/island-880.webp" srcset={island.webp} sizes={sizes}
+          width="1000" height="680" loading="lazy" decoding="async"
+          alt={cs ? "Ilustrační model ostrova. Elektrické vedení spojuje větrné turbíny a solární panely s úložišti a městem." : "Illustrative island model. Power lines connect wind turbines and solar panels to storage and a town."}/>
+      </picture>
+    </div>
+    {plant.map((p,i) => <label style={`--x:${p.x}%;--y:${p.y}%`}>
+      <input type="radio" name="plant" value={p.id} checked={i===0} aria-label={`0${i+1} · ${p.name}, ${p.value} ${p.unit}. ${p.detail}`}/>
+      <span class="pin" aria-hidden="true">0{i+1}</span>
+      <svg class="wiring" viewBox="0 0 1000 680" aria-hidden="true" fill="none">
+        <path d={`M${p.x*10} ${p.y*6.8} L${p.to}`} stroke="#fff" stroke-width="5"/>
+        <path d={`M${p.x*10} ${p.y*6.8} L${p.to}`} stroke="var(--ink)" stroke-width="2.1"/>
+        <circle cx={p.to.split(" ")[0]} cy={p.to.split(" ")[1]} r="7" stroke="white" fill="var(--ink)" stroke-width="3"/>
+      </svg>
+      <span class="meter" aria-hidden="true">
+        <span class="mono">0{i+1} / {p.name}</span>
+        <strong>{p.value} <span>{p.unit}</span></strong>
+        <span class="detail">{p.detail}</span>
+      </span>
+    </label>)}
+  </fieldset>
+  <figcaption>
+    <span class="scope">
+      <span class="mono">{cs?"Energetická olympiáda · F24":"Energy Olympiad · F24"}</span>
+      {cs?"Náš návrh pro fiktivní ostrov":"Our design for a fictional island"}
+    </span>
+    <a class="text-link" href={inStudy ? "#calculator" : pagePath(l,"olympiad")+"#island"}>
+      {inStudy ? (cs?"Změnit cenu baterie":"Change the battery price") : (cs?"Prozkoumat síť":"Explore the grid")} <Arrow dir={inStudy?"down":"right"} size={18}/>
+    </a>
+  </figcaption>
+</figure>
+<style>
+  .islet {position:relative;min-width:0;margin-inline:-1.7% -2%;container-type:inline-size}
+  .board {position:relative;aspect-ratio:1000/680;width:100%;min-width:0}
+  .art,.sky,.wiring,.art picture {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .art img {width:100%;height:auto;filter:drop-shadow(0 1.8cqw 1cqw rgba(30,46,87,.09))}
+  .pin,input {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%}
+  input {margin:0;opacity:0;width:max(44px,6.6cqw);aspect-ratio:1;cursor:pointer;z-index:3;touch-action:manipulation}
+  .pin {background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);display:grid;place-items:center;
+    width:clamp(1.95rem,5.75cqw,3rem);aspect-ratio:1;z-index:2;pointer-events:none;
+    font:600 clamp(.72rem,2cqw,1rem)/1 var(--mono);letter-spacing:-.04em;
+    box-shadow:0 0 0 2px var(--paper);transition:transform .23s,background-color .2s,color .2s}
+  input:checked + .pin {color:white;background:var(--ink)}
+  input:focus-visible + .pin {outline:3px solid var(--blue);outline-offset:4px;box-shadow:0 0 0 9px white}
+  @media(hover:hover) {input:hover + .pin {background:var(--blue);color:white;transform:translate(-50%,-50%) scale(1.12)}}
+  input:active + .pin {transform:translate(-50%,-50%) scale(.91)}
+  .meter,.wiring {display:none;pointer-events:none}
+  input:checked ~ .wiring {display:block}
+  input:checked ~ .meter {display:grid;animation:mark .27s ease-out both}
+  .meter {position:absolute;top:3%;right:5%;max-width:37%;justify-items:end;text-align:right}
+  .meter .mono {font-size:clamp(.65rem,1.95cqw,.95rem);font-weight:550;letter-spacing:.04em}
+  .meter strong {font:560 8cqw/1.1 var(--display);letter-spacing:-.07em;color:var(--blue);white-space:nowrap;margin-bottom:.02em}
+  .meter strong span {font-size:.77em;letter-spacing:-.065em}
+  .detail {color:var(--muted);font-size:clamp(.75rem,2cqw,1rem);letter-spacing:-.028em;line-height:1.22}
+  figcaption {display:flex;align-items:center;justify-content:space-between;margin:1.2% 2.2% 0 3%;gap:.25rem .7rem;flex-wrap:wrap}
+  figcaption .scope {display:grid;gap:.12rem;font-size:clamp(.875rem,2.52cqw,1.1rem);letter-spacing:-.025em;font-weight:520;line-height:1.28}
+  figcaption .mono {font-size:clamp(.69rem,1.8cqw,.81rem);color:var(--muted);letter-spacing:.01em}
+  figcaption .text-link {font-size:clamp(.82rem,2.4cqw,1.05rem);gap:.35rem}
+  @container(max-width:465px) {
+    .meter {top:0;right:2%;max-width:39%}
+    .meter strong {font-size:8.7cqw}
+    .meter .mono {font-size:clamp(.68rem,2.72cqw,.76rem)}
+    .detail {font-size:clamp(.71rem,2.94cqw,.8rem);max-width:13ch}
+    figcaption {gap:.1rem .5rem;margin-top:.5rem}
+    figcaption .mono {font-size:.66rem}
+    figcaption .text-link {font-size:.8rem}
+  }
+  @container(max-width:402px) {
+    .meter {top:0}
+    .meter .detail {font-size:.7rem;line-height:1.1;max-width:15ch}
+    .meter strong {font-size:8.55cqw}
+    figcaption {justify-content:space-between;margin-inline:0;gap:.05rem .4rem}
+    figcaption .scope {font-size:.84rem}
+    figcaption .text-link {font-size:.79rem}
+  }
+  @container(max-width:308px) {
+    figcaption {justify-content:center;flex-direction:column;text-align:center}
+    .meter {top:-2%}
+    .meter .detail {font-size:.68rem}
+  }
+  @keyframes mark {from{opacity:.52;transform:translateY(.32em)} to{opacity:1;transform:none}}
+  @media(forced-colors:active) {
+    .art,.wiring {forced-color-adjust:none}
+    .pin {border-color:CanvasText;background:Canvas;color:CanvasText}
+    input:checked + .pin {forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}
+    input:focus-visible + .pin {outline-color:Highlight}
+  }
+</style>

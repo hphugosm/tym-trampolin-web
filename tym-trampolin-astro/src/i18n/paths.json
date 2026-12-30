@@ -46,5 +46,21 @@
   "missing": {
     "en": "/404.html",
     "cs": "/cs/404/"
+  },
+  "academics": {
+    "en": "/academics/",
+    "cs": "/cs/pro-instituce/"
+  },
+  "journal": {
+    "en": "/academics/research-log/",
+    "cs": "/cs/pro-instituce/vyzkumny-denik/"
+  },
+  "forecast": {
+    "en": "/academics/migration-2023-2025/",
+    "cs": "/cs/pro-instituce/migrace-2023-2025/"
+  },
+  "olympiad": {
+    "en": "/results/energy-olympiad-2026/",
+    "cs": "/cs/vysledky/energeticka-olympiada-2026/"
   }
 }

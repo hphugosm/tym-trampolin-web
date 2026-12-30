@@ -1,0 +1,133 @@
+---
+import { type Locale, pagePath, projectPath, memberPath } from "../../i18n/routes";
+import { sources } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+import Island from "./Island.astro";
+import IslandExplorer from "./IslandExplorer.astro";
+import ReserveCases from "./ReserveCases.astro";
+import IslandCosts from "./IslandCosts.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const rounds=[
+  {id:"online",time:cs?"16. října":"16 October",title:cs?"Celostátní online kolo":"National online round",rank:1,count:384,
+   value:cs?"1. místo":"1st", label:cs?"384 hodnocených týmů":"384 ranked teams",
+   detail:cs?"22 bodů za 59 minut a 8 sekund. Do finále postoupilo 26 týmů.":"22 points in 59 minutes and 8 seconds. Twenty-six teams advanced to the final.",
+   href:sources.school, page:1},
+  {id:"final",time:cs?"12.–13. listopadu":"12–13 November",title:cs?"Celostátní finále":"National final",rank:19,count:26,
+   value:cs?"19. místo":"19th",label:cs?"26 finalistů":"26 finalists",
+   detail:cs?"Na Fakultě elektrotechnické ČVUT v Praze jsme získali výsledné hodnocení 2,230.":"Our final score at the Faculty of Electrical Engineering, Czech Technical University in Prague, was 2.230.",
+   href:sources.final,page:2}
+];
+---
+<article class="wrap">
+  <header class="page-intro split">
+    <div>
+      <a class="eyebrow" href={pagePath(l,"journey")}>{cs?"Výsledky týmu":"Team results"} · 2026</a>
+      <h1>{cs?"Energetická":"Energy"}<br/><em class="accent">{cs?"olympiáda":"Olympiad"}</em></h1>
+      <p class="lede">{cs?"Vyhráli jsme celostátní online kolo. Ve finále jsme navrhli, jak na ostrově udržet elektřinu i za bezvětří, a obsadili jsme 19. místo.":"We ranked first in the national online round. In the final, we designed a way to keep an island powered when the wind drops. We placed 19th."}</p>
+      <div class="actions">
+        <a class="button" href="#standings">{cs?"Ověřit výsledky":"Check the results"} <Arrow dir="down" size={18}/></a>
+        <a class="text-link" href="#island">{cs?"Návrh ostrova":"Our island model"} <Arrow dir="down" size={18}/></a>
+      </div>
+    </div>
+    <Island locale={l}/>
+  </header>
+  <section id="standings" aria-labelledby="rounds">
+    <div class="section-top">
+      <h2 id="rounds">{cs?"Výsledky obou kol":"Both rounds"}</h2>
+      <a class="text-link" href={sources.energy}>{cs?"Ročník 2026 u pořadatele":"Organiser’s 2026 overview"} <Arrow size={18}/></a>
+    </div>
+    <p class="lede">{cs?"Podle pořadatele se přihlásilo 410 týmů a celkem 1 136 studentů. Výsledková listina prvního kola obsahuje 384 umístěných týmů.":"The organiser recorded 410 teams and 1,136 students at registration. The first-round results list 384 ranked teams."}</p>
+    <div class="ranks">
+      {rounds.map((r,i)=><section id={r.id}>
+        <p class="mono">{r.time} 2026</p>
+        <h3>{r.title}</h3>
+        <div class="rank"><strong>{r.value}</strong><span>{r.label}</span></div>
+        <div class="marks" aria-hidden="true">
+          <div class:list={["grid",{"small":i===0}]}>
+            {Array.from({length:r.count},(_,j)=><i class:list={{here:j+1===r.rank}}></i>)}
+          </div>
+        </div>
+        <p>{r.detail}</p>
+        <a class="text-link" href={r.href}>{(i===0 ? (cs?"Školní kolo":"Online standings"):(cs?"Finále":"Final standings"))+" · PDF, "+(cs?"s. ":"p. ")+r.page} <Arrow size={18}/></a>
+      </section>)}
+    </div>
+    <p class="note">{cs?"Značky jsou seřazené podle umístění po řádcích zleva doprava. Kroužek označuje Tým Trampolín. Stejné rozestupy nevypovídají o rozdílech ve skóre.":"Each mark represents a team, ranked left to right, row by row. The circled mark is Tým Trampolín. Spacing shows rank only, independent of score gaps."}</p>
+  </section>
+  <section id="island" class="section split">
+    <div>
+      <p class="eyebrow">{cs?"Finále · Varianta F24":"The final · Design F24"}</p>
+      <h2>{cs?"Týden bez větru a slunce":"A week without wind or sun"}</h2>
+      <IslandExplorer locale={l} inStudy/>
+      <div class="actions">
+        <a class="text-link" href={pagePath(l,"journal")+"#work-island"}>{cs?"Autorství a rozbory":"Credits and analysis"} <Arrow dir="right" size={17}/></a>
+        <a class="text-link" href="#cases">{cs?"Prozkoumat 88 scénářů":"Inspect the 88 cases"} <Arrow dir="down" size={17}/></a>
+      </div>
+    </div>
+    <div class="prose">
+      <p>{cs?"Deset milionů obyvatel, špičková poptávka 10 GW a sedm dní bez výroby z větru a slunce. Pro takový ostrov jsme na ČVUT navrhli soustavu a před porotou obhajovali, kdy se vyplatí akumulace.":"Ten million people, a peak demand of 10 GW and seven days without wind or solar generation. At CTU we designed a grid for this fictional island and defended our storage choices before a jury."}</p>
+      <p>{cs?"Ve výchozí variantě F24 je 60 GW větru a 5 GW fotovoltaiky. Baterie by při výkonu 12 GW vyčerpala jmenovitou kapacitu 24 GWh za dvě hodiny, pokud zanedbáme ztráty. Na delší výpadky obsahuje návrh zásobník vodíku s kapacitou 24 TWh. To je energie paliva podle výhřevnosti. Na elektřinu se přemění jen část.":"Our reference design, F24, has 60 GW of wind and 5 GW of solar. Its 24 GWh battery could deliver 12 GW for just two hours before losses. For longer gaps the design includes a hydrogen store rated at 24 TWh. That figure is the fuel’s energy on a lower heating value basis. Only a fraction becomes electricity."}</p>
+      <p>{cs?"Provozní model musel pokrýt spotřebu včetně dopravy, splnit požadavky na konečný stav zásob a obnovit rychlou rezervu do 90 minut. V kalkulačce jsme poté porovnávali uložené varianty za různých cenových předpokladů.":"The operating model had to meet demand including mobility, satisfy end-of-run storage requirements and restore the fast reserve within 90 minutes. Our calculator then compared the saved designs under different prices."}</p>
+      <p>{cs?"Podle týmové registrace soutěžili ":"Our registration names "}<a href={memberPath(l,"hugo-kubicek")}>Hugo Kubíček</a> {cs?"a":"and"} <a href={memberPath(l,"daniel-vozenilek")}>Daniel Voženílek</a>. {cs?"Hugo zveřejnil ":"Hugo published the "}<a href={sources.calculatorCode}>{cs?"kalkulačku a data":"calculator and data"}</a> {cs?"a popsal průběh finále v ":"and wrote about the final in "}<a href={sources.island}>SHAKE</a>. {cs?"Výsledková listina hodnotí oba společně.":"The organisers score the team as a whole."}</p>
+    </div>
+  </section>
+  <IslandCosts locale={l}/>
+  <ReserveCases locale={l}/>
+  <aside class="comparison split">
+    <div>
+      <p class="eyebrow">{cs?"Mezi soutěžními koly":"Between rounds"}</p>
+      <h2>EnergoMapa Česka</h2>
+    </div>
+    <div>
+      <p class="lede">{cs?"Hugo zveřejnil vlastní atlas české energetiky mezi 27. říjnem a 7. listopadem. Vznikl před finále. Soutěžní práci na ostrově popisujeme výše.":"Hugo published his own atlas of Czech energy between 27 October and 7 November. Its public development predates the final, where we built the island model."}</p>
+      <a class="text-link" href={projectPath(l,"energomapa")}>{cs?"Případová studie atlasu":"Explore the atlas case study"} <Arrow dir="right" size={18}/></a>
+    </div>
+  </aside>
+</article>
+<style>
+header.split {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:4.7vw}
+header h1 {font-size:clamp(3.2rem,7.65vw,8.5rem);line-height:1.04}
+header .accent {display:inline-block;margin-top:.06em;font-size:1.06em}
+header .lede {max-width:28em}
+a.eyebrow {width:fit-content;min-height:32px}
+a.eyebrow:hover {text-decoration:underline}
+.ranks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:2.6rem 0 1.5rem}
+.ranks section {border-block:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1.35rem,2.4vw,2.75rem) 0}
+.ranks .mono {color:var(--blue)}
+.ranks h3 {margin:.3em 0 .6em}
+.rank {display:flex;align-items:baseline;gap:.45rem 1rem;flex-wrap:wrap}
+.rank strong {font:italic 510 clamp(3.2rem,5.25vw,6.6rem)/1.1 var(--serif);letter-spacing:-.06em;color:var(--blue)}
+.rank span {font-weight:550}
+.marks {display:grid;align-items:center;width:100%;margin:1rem 0 1.5rem;aspect-ratio:2.15;background:#e6ecfc;padding:4.5%}
+.grid {display:grid;grid-template-columns:repeat(13,1fr);gap:1.4vw 3.4%;align-items:center;justify-items:center}
+.grid.small {grid-template-columns:repeat(32,1fr);gap:0;aspect-ratio:2.67}
+.grid i {display:block;width:73%;border-radius:50%;aspect-ratio:1;background:#3c63c4}
+.small i {width:50%}
+.grid .here {background:#fc5327;outline:2px solid #111215;outline-offset:2px}
+.small .here {outline-width:1.5px;outline-offset:1px;width:57%}
+.ranks p {max-width:31rem}
+.ranks .text-link {margin-top:auto;min-height:3.5rem;padding-top:1rem}
+.ranks .text-link::after {bottom:.3rem}
+.section.split {border-top:1px solid var(--ink);padding-top:2.5rem}
+.split h2 {font-size:clamp(2rem,3.8vw,4.4rem);margin-top:.5em;max-width:10em}
+.comparison {padding:clamp(1.5rem,3.7vw,4.5rem);background:var(--wash);gap:var(--gap)}
+.comparison .text-link {margin-top:1rem}
+#island :global(.islet) {margin:1.75rem auto 0;max-width:34rem}
+#island .actions {display:grid;justify-items:start;gap:.24rem;margin-top:1.3rem}
+@media (max-width:62rem){
+ header h1 {font-size:6.9vw}
+ header .actions {gap:.6rem 1.1rem}
+ .rank span {font-size:.92rem}
+}
+@media(max-width:47.5rem){
+ .ranks,header.split,.comparison,.section.split {grid-template-columns:minmax(0,1fr);gap:1.65rem}
+ header h1 {font-size:clamp(2.4rem,11.8vw,5.5rem)}
+ .ranks{margin-top:1.6rem;gap:0}
+ .ranks section+section {border-top:0}
+}
+@media (forced-colors: active) {
+  .grid i { forced-color-adjust: none; background: CanvasText }
+  .grid .here { background: LinkText; outline-color: CanvasText }
+}
+</style>

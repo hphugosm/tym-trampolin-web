@@ -1,116 +1,83 @@
 ---
-import { Image } from "astro:assets";
-import { choose, pageCopy, ui } from "../../data/site";
+import { Image, getImage } from "astro:assets";
+import { choose, pageCopy } from "../../data/site";
 import type { Locale } from "../../i18n/routes";
-import PageHeading from "./PageHeading.astro";
+import Lightbox from "./Lightbox.astro";
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const images = Object.entries(
+const files = Object.entries(
   import.meta.glob<{ default: ImageMetadata }>(
     "../../assets/images/gallery/*.jpg",
     { eager: true },
   ),
 )
   .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, module]) => module.default);
-const captions = [
-  ["Speakers on stage at the DemocraTICon final", "Řečníci na pódiu finále DemocraTIConu"],
-  ["Team presentation in front of a projection screen", "Týmová prezentace před projekčním plátnem"],
-  ["Audience watching a presentation in the final venue", "Publikum sleduje prezentaci v sále finále"],
-  ["Participants seated beside the presentation stage", "Účastníci sedící vedle prezentačního pódia"],
-  ["Audience in the competition hall", "Publikum v soutěžním sále"],
-  ["Students working at tables with laptops", "Studenti pracující u stolů s notebooky"],
-  ["Two students discussing work at a laptop", "Dva studenti diskutující nad notebookem"],
-  ["Two presenters speaking beside the competition banners", "Dva prezentující vedle soutěžních bannerů"],
-  ["View across the hall towards the stage", "Pohled přes sál směrem k pódiu"],
-  ["Presentation viewed from the back of the audience", "Prezentace pohledem ze zadní části publika"],
-  ["Costumed presentation at the DemocraTICon final", "Prezentace v kostýmech ve finále DemocraTIConu"],
-  ["Award recipients gathered on stage", "Ocenění účastníci na pódiu"],
-  ["Group photograph after the award ceremony", "Skupinová fotografie po předávání cen"],
-  ["Front of a red Team Trampolin thank-you card", "Přední strana červené děkovné kartičky Týmu Trampolín"],
-  ["Thank-you message on the back of the team card", "Děkovný text na zadní straně týmové kartičky"],
-];
-const t = ui[locale];
+  .map(([path, module]) => ({ name:path.split('/').pop()!, image:module.default }));
+const captions: Record<string,[string,string]> = {
+  "finale-01.jpg": ["Speakers on stage at the DemocraTICon final", "Řečníci na pódiu finále DemocraTIConu"],
+  "finale-02.jpg": ["Team presentation in front of a projection screen", "Týmová prezentace před projekčním plátnem"],
+  "finale-03.jpg": ["Audience watching a presentation in the final venue", "Publikum sleduje prezentaci v sále finále"],
+  "finale-04.jpg": ["Participants seated beside the presentation stage", "Účastníci sedící vedle prezentačního pódia"],
+  "finale-05.jpg": ["Audience in the competition hall", "Publikum v soutěžním sále"],
+  "finale-06.jpg": ["Students working at tables with laptops", "Studenti pracující u stolů s notebooky"],
+  "finale-07.jpg": ["Two students discussing work at a laptop", "Dva studenti diskutující nad notebookem"],
+  "finale-08.jpg": ["Two presenters speaking beside the competition banners", "Dva prezentující vedle soutěžních bannerů"],
+  "finale-09.jpg": ["View across the hall towards the stage", "Pohled přes sál směrem k pódiu"],
+  "finale-10.jpg": ["Presentation viewed from the back of the audience", "Prezentace pohledem ze zadní části publika"],
+  "finale-11.jpg": ["Costumed presentation at the DemocraTICon final", "Prezentace v kostýmech ve finále DemocraTIConu"],
+  "finale-12.jpg": ["Award recipients gathered on stage", "Ocenění účastníci na pódiu"],
+  "finale-13.jpg": ["Group photograph after the award ceremony", "Skupinová fotografie po předávání cen"],
+  "finale-14.jpg": ["Front of a red Team Trampolin thank-you card", "Přední strana červené děkovné kartičky Týmu Trampolín"],
+  "finale-15.jpg": ["Thank-you message on the back of the team card", "Děkovný text na zadní straně týmové kartičky"],
+};
+const images = files.map(({name,image})=>{
+  if (!captions[name]?.every(label=>label.trim())) throw Error("Missing bilingual gallery caption for " + name);
+  return image;
+});
+if (Object.keys(captions).length!==files.length) throw Error("Stale gallery captions");
+const full=await Promise.all(images.map(src=>getImage({src,width:Math.min(src.width,1750),format:"webp",quality:86})));
+const cs=locale==="cs";
 ---
-
-<PageHeading
-  heading={pageCopy[locale].gallery.heading}
-  description={pageCopy[locale].gallery.description}
-/>
-<section class="rule py-12 px-5 md:px-10">
-  <div class="max-w-[80rem] mx-auto columns-1 sm:columns-2 lg:columns-3 gap-5 [&>*]:mb-5">
-    {images.map((img, i) => (
-      <button
-        type="button"
-        class="gallery-item media-frame block w-full cursor-zoom-in group p-0 border-0 text-left"
-        aria-label={choose(
-          locale,
-          `Enlarge photo ${i + 1} of ${images.length}`,
-          `Zvětšit fotku ${i + 1} z ${images.length}`,
-        )}
-      >
-        <Image
-          src={img}
-          alt={choose(
-            locale,
-            captions[i][0],
-            captions[i][1],
-          )}
-          widths={[420, 800, 1400]}
-          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
-          format="webp"
-          quality={78}
-          class="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
-          loading={i < 3 ? "eager" : "lazy"}
-        />
-      </button>
-    ))}
+<div class="wrap">
+  <header class="page-intro">
+    <p class="eyebrow">DemocraTICon · Olomouc · 2026</p>
+    <h1>{cs?"Fotogalerie":"Photo gallery"}</h1>
+    <p class="lede">{pageCopy[locale].gallery.description}</p>
+  </header>
+  <div class="album">
+    {images.map((img,i)=>{
+      const label=choose(locale,...captions[files[i].name]);
+      return <figure>
+        <a class="gallery-item" href={full[i].src} aria-label={`${cs?"Zvětšit":"Enlarge"} ${i+1} · ${label}`}>
+          <Image src={img} alt={label} widths={[440,740,1060,1450]} sizes="(max-width: 700px) 90vw, (max-width: 1024px) 45vw, 48vw" format="webp" quality={79} loading={i<2?"eager":"lazy"}/>
+          <span aria-hidden="true">+</span>
+        </a>
+        <figcaption><span class="mono">{String(i+1).padStart(2,"0")}</span> {label}</figcaption>
+      </figure>;
+    })}
   </div>
-</section>
-<dialog
-  id="lightbox"
-  aria-label={t.gallery}
-  class="backdrop:bg-[var(--color-ink)]/95 bg-transparent max-w-none max-h-none w-full h-full m-0 p-0"
->
-  <div
-    class="w-full h-full flex flex-col items-center justify-center p-4 md:p-10"
-    id="lightbox-surface"
-  >
-    <img
-      id="lightbox-img"
-      alt=""
-      class="max-w-full max-h-[82vh] object-contain border border-[var(--color-line-strong)]"
-    />
-    <div class="flex items-center gap-5 mt-5">
-      <button
-        id="lb-prev"
-        class="btn-outline !px-4 !py-2"
-        aria-label={t.previous}
-      >
-        ←
-      </button>
-      <span id="lb-counter" class="label text-[var(--color-text-secondary)]">
-        01 / {images.length}
-      </span>
-      <button
-        id="lb-next"
-        class="btn-outline !px-4 !py-2"
-        aria-label={t.nextPhoto}
-      >
-        →
-      </button>
-      <button
-        id="lb-close"
-        class="btn-primary !px-4 !py-2"
-        aria-label={t.close}
-      >
-        ✕
-      </button>
-    </div>
-  </div>
-</dialog>
-<script>
-  import "../../scripts/lightbox";
-</script>
+</div>
+<Lightbox locale={locale}/>
+<style>
+.album {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(2rem,4vw,4.2rem) var(--gap);align-items:end}
+figure {grid-column:span 4}
+figure:nth-child(5n+1){grid-column:span 5}
+figure:nth-child(5n+2){grid-column:span 7}
+figure:nth-child(5n+1) img {aspect-ratio:1.1}
+figure:nth-child(5n+2) img {aspect-ratio:1.5}
+.gallery-item {display:block;position:relative;cursor:zoom-in;background:#e8e7e2;overflow:hidden}
+.gallery-item img {width:100%;height:auto;aspect-ratio:1.4;object-fit:cover;transition:transform .5s}
+.gallery-item span {position:absolute;bottom:.85rem;right:.85rem;background:var(--paper);font:430 1.6rem/1 var(--body);display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:3rem}
+.gallery-item:is(:focus-visible,:hover) img {transform:scale(1.025)}
+.gallery-item:is(:focus-visible,:hover) span {color:var(--paper);background:var(--blue)}
+figcaption {display:flex;align-items:baseline;color:var(--muted);gap:.85rem;font-size:.92rem;margin-top:.85rem}
+figcaption .mono {color:var(--blue)}
+@media(max-width:60rem){
+ .album {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .album figure:nth-child(n){grid-column:span 1}
+ .album figure:nth-child(n) img {aspect-ratio:1.4}
+}
+@media(max-width:44rem){.album {grid-template-columns:minmax(0,1fr)}}
+</style>

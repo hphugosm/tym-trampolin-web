@@ -1,0 +1,144 @@
+TÝM TRAMPOLÍN   /   PRESS FACTS   /   29. 12. 2026
+We take leaps.
+Portfolio and later analyses prepared by OpenAI Codex.
+https://tymtrampolin.cz/academics/research-log/
+https://tymtrampolin.cz/   •   team@tymtrampolin.cz
+
+Three students at Anglicko-české gymnázium Amazon in Prague founded Tým Trampolín for DemocraTICon in January 2026. Today the four members study in Prague and Děčín. They build software, analyse public data, design educational materials and experiment with creative technology.
+
+PEOPLE
+Hugo Kubíček · Team lead
+Hugo built the EnergoMapa atlas and YEZAM, a lab for identifying music in a recording. He developed ClearMessage independently under the Tým Trampolín name and placed second at EvoHacks2026.
+https://tymtrampolin.cz/team/hugo-kubicek/
+Daniel Voženílek · Team member
+Daniel and Hugo used AI to build the team’s first fundraising site, presented two films at the DemocraTICon final and entered Tour de App together.
+https://tymtrampolin.cz/team/daniel-vozenilek/
+Vojtěch Čakrt · Team member
+Vojtěch was one of the three students who formed Tým Trampolín at Gymnázium Amazon. The school lists him alongside Hugo and Daniel on the DemocraTICon roster.
+https://tymtrampolin.cz/team/vojtech-cakrt/
+Honza Smrž · Team member
+Jan “Honza” Smrž teaches programming, robotics and 3D printing to schoolchildren at the CTU technical club in Děčín. He and Hugo took part in the 2026 ML/AI hackathon there.
+https://tymtrampolin.cz/team/honza-smrz/
+At the 2024 hackathon Honza won first place with Robin János Morvai. He returned with Hugo in 2026. No placement is claimed for that pair.
+https://czv.cvut.cz/b86f231a-1536-4f68-8af4-a78235e56fed-ovladame-roboty-2/
+https://polar.cz/zpravy/ostrava/ostrava-poruba/11000050804/deti-z-porubskych-zs-stavely-porubu-z-lega-chtely-by-parky-a-kolotoce
+https://www.ksi.fjfi.cvut.cz/informacni-deska/hackathon-mlai-2024-zna-sve-viteze
+
+COMPETITIONS
+2026-11-13 · Energy Olympiad · National final · CTU Prague · 19th · 26 finalists · Team
+https://www.energeticka-gramotnost.cz/_files/ugd/521834_d46177d07f0b44d7bdcfa3d5b1ef2a78.pdf#page=2
+2026-10-16 · Energy Olympiad · National online round · 1st · 22 points · 59 min 8 s · Team
+https://www.energeticka-gramotnost.cz/_files/ugd/521834_3b8819ef8cf54f0fb0f4fc187277f0b4.pdf#page=1
+2026-10-11 · EvoHacks2026 · AI for Automation · 2nd · ClearMessage · Hugo Kubíček
+https://devpost.com/software/clearmessage-ai-phishing-detection
+2026-04-10 · DemocraTICon · National final · Olomouc · 3rd · 11 finalists · Team
+https://www.democraticon.org/minule-rocniky/2026
+2026-01 · DemocraTICon · Prague qualifying round · 1st · 65 points · 30 min · Team
+https://www.democraticon.org/downloads/democraticon-2026-poradi-podle-kraju.pdf#page=1
+
+410 teams and 1,136 students registered for the Energy Olympiad. The online standings list 384 teams. The final involved 26 teams. The public calculator documents an island model tested on 88 known scenarios. EnergoMapa is Hugo’s separate project from between the rounds.
+https://www.energeticka-gramotnost.cz/olympiada
+https://sites.google.com/acga.cz/shakemagazinenovember2026/home/tým-trampolín-mezi-nejlepšími-v-energetické-olympiádě
+https://hphugosm.github.io/eon-kalkulacka-2026/
+
+SELECTED STUDIES AND THEIR SOURCES
+EnergoMapa Česka · 27 Oct – 7 Nov 2026
+A Czech energy atlas that puts solar potential, installed power and public charging on the same map.
+Hugo published the data pipeline, browser application and methodology. The public history predates the Energy Olympiad final. At the final the team worked on a separate island model.
+South Moravia leads in modelled yield per installed kilowatt-peak and recorded solar capacity. They cover different dates and areas. For capacity per resident, the leader depends on which population we count.
+PVGIS estimates the climate at a representative point in each area. It cannot resolve the slope or shading of a specific roof. ERÚ lists licensed capacity. Its absence cannot establish that an area has no solar panels.
+https://tymtrampolin.cz/projects/energomapa/
+Open the atlas (Czech) · https://hphugosm.github.io/energomapa-cr/
+Source code · https://github.com/hphugosm/energomapa-cr
+Solar data · ERÚ · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/metrics/solar_capacity.json
+Territories and population · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/public/data/territories.json
+Data model · https://github.com/hphugosm/energomapa-cr/blob/94d30a807f307c67afd1c1bcc3a3c5a56ea59545/docs/data-model.md
+
+YEZAM · November 2026
+A music recognition lab that lets you follow a sound from a wave to a match, and see why a quieter recording can win.
+Hugo Kubíček built YEZAM as an individual project. The 1.0 release carries the team name. Hugo confirmed he was the sole student author. OpenAI Codex helped with implementation, tests and documentation. Recognition uses deterministic signal processing. The code and test log are private. This exercise uses new, synthetic timings.
+In Hugo’s 40-query test, the lab rejected all 34 inputs that should have no match. It identified the intended foreground recording and offset in five of six known queries. In the sixth it selected the quieter recording that was also present. The test failed on that case.
+The 34 negatives were 20 unindexed generated examples, 12 noise, mixture or rearrangement controls and two processed excerpts. These are local results with simulated distortions. They do not measure performance in a crowded room. An overlap score is a fraction of fingerprints, not the probability of a correct answer.
+https://tymtrampolin.cz/projects/yezam/
+Landmark matching · A. Wang, ISMIR 2003 · PDF · https://www.princeton.edu/~cuff/ele201old2015/files/Wang03-shazam.pdf
+Audio processing in a browser · MDN · https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API
+
+ClearMessage · 10–11 Oct 2026
+Hugo Kubíček’s prototype explains what makes a message suspicious and suggests a next step. His individual entry placed second at EvoHacks2026.
+ClearMessage was developed independently by Hugo Kubíček under the Tým Trampolín name and won second place at EvoHacks2026. Devpost lists Hugo as the sole creator. He used Codex for implementation and tests.
+The classifier scored 0.864 macro-F1, an average across three classes, on a previously used test set. It still needs an independent test on new messages. It assigned 74 of 88 labelled phishing messages to the correct class, 11 to spam and three to ordinary messages. Hugo placed second in the online AI for Automation hackathon.
+Class labels alone do not tell us who would see a warning. Without a language hint, the current application sent all 880 messages for review and completed no checks. The public demo replays a recorded example. The trained weights are unavailable.
+https://tymtrampolin.cz/projects/clearmessage/
+Play the recorded demo · https://hphugosm.github.io/clearmessage-evohacks/
+Source code · https://github.com/hphugosm/clearmessage-evohacks
+Devpost · 2nd place · https://devpost.com/software/clearmessage-ai-phishing-detection
+Model and evaluation · https://github.com/hphugosm/clearmessage-evohacks/blob/8b248e0408472cbcc4a6df6a0b572e1115274497/docs/MODEL_CARD.md
+
+DemocraTICon · Jan – Apr 2026
+A seven-lesson course about pluralism, told through a disagreement in a flower club. Third in the national final in Olomouc.
+The school lists Hugo Kubíček, Daniel Voženílek and Vojtěch Čakrt on the Prague roster. Hugo and Daniel represented the team in Olomouc. They describe practising with AI on the team’s fundraising site and making two videos. ELBOT credits the team for the course.
+The team won the Prague qualifying round with 65 points. In Olomouc on 9–10 April, the team placed third among 11 finalists. The opening round involved 318 teams from 65 schools.
+The jury ranked the competition entries. That result tells us little about what learners remember from the course. We have no measured completion or retention rate.
+https://tymtrampolin.cz/projects/democraticon/
+Course outline (Czech) · https://elbot.cz/course/view.php?id=156
+Official 2026 results · https://www.democraticon.org/minule-rocniky/2026
+Team roster · SHAKE · https://www.gymnazium-amazon.cz/files/casopis-shake-3-cislo-2025-2026.pdf#page=3
+Building the first site · LookUp #7, 14:02 (Czech) · https://www.youtube.com/watch?v=1lBHlnD6FcQ&t=842s
+
+Triple T · December 2026
+A visual instrument built in Rust. An editor, a live preview and a projection window share one description of the scene.
+Triple T is a Tým Trampolín experiment. The local development history credits Hugo Kubíček with the studio revisions. Development and scene editing involved Codex and tools connected through MCP. The studio source and test logs are unpublished. The silent visual study is original to this portfolio.
+In one private 1920 × 1080 browser test on an Apple M5, 9,027 active preview draws averaged 29.32 frames per second. Ten gaps exceeded 100 ms. The longest was 210.1 ms. The exported video includes the lead-in and tail, for 9,030 frames in total.
+These are local measurements of the INTERCEPT test set. Gaps between browser draws do not establish dropped video frames. In a separate test, 12 pairs of native and reference images matched byte for byte. That checks the sampled images only. We have no measurements from a live venue.
+https://tymtrampolin.cz/projects/triple-t/
+wgpu · library and backends · https://wgpu.rs/
+Metal · presentation timestamps · https://developer.apple.com/documentation/metal/mtldrawable/presentedtime
+
+Děčín Migration Atlas · 23–24 Oct 2026
+Twenty-six years of arrivals and departures in 354 municipalities of the Ústí nad Labem Region. A map and a test of forecasts for 2022.
+The team confirms Hugo Kubíček and Honza Smrž entered the 2026 Děčín hackathon together. Hugo published TT-Decin. Public records do not show how they split the work or where they placed.
+The public data contain 9,204 municipality-year records from 2000 to 2025. In historical tests, more complex models did not consistently outperform the simple baselines.
+Counts cannot reveal individual routes between towns or isolate a cause for the 2022 gap. The reports share the outputs, but the training scripts and checkpoints needed to refit the models are absent.
+https://tymtrampolin.cz/projects/tt-decin/
+Open the map (Czech) · https://hphugosm.github.io/TT-Decin/mapa/
+Code and data · https://github.com/hphugosm/TT-Decin
+Forecast results · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/RESULTS.md
+Method and limitations · https://github.com/hphugosm/TT-Decin/blob/b765a69e0dafe012dbf181f16ddc790c41c3ae21/reports/migration_2022/METHODOLOGY.md
+
+NoKitchen · November 2026
+A food-bank planner that checks whether families can store, open and cook the food they receive. Built around a simulated week.
+Hugo submitted NoKitchen to EvoHacks 2. The public release credits Tým Trampolín and uses a shared release identity, so individual implementation tasks are not assigned here.
+The documented baseline covers 297 of 378 requested servings. Adding twelve 200 g packs of chickpeas gets to 309 without disturbing existing meals. Replanning reaches 310 but drops two previous meals and alters 28 other assignments.
+These are synthetic scenarios. The planner does not establish a global optimum or dietary adequacy. No field deployment or food-bank partnership is claimed.
+https://tymtrampolin.cz/projects/nokitchen/
+Try the planner · https://hphugosm.github.io/nokitchen/
+Source code · https://github.com/hphugosm/nokitchen
+Decision records · JSON · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/decision-results-1.4.1.json
+Data model · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/data-model.md
+Verification · 1.4.1 · https://github.com/hphugosm/nokitchen/blob/7814b13670eaf5ea7e460dd58f36e7196e03e4fa/docs/verification-1.4.1.md
+
+Operation: Silent Night · December 2026
+A fictional Christmas flight told through a 3D globe, a searchable itinerary and bilingual dispatches on one clock.
+The production credits Tým Trampolín. Hugo Kubíček published the December builds. The release log does not assign individual roles for writing, audio or graphics.
+The 27-hour flight has 1,014 scheduled stops. The last 217 fall on 25 December in UTC, yet all arrive on 24 December by local clocks. A separate check by Codex found 88 backward steps with IANA 2026e and 90 with 2026f. Only the two Cuban arrival times changed.
+The route and counters belong to a work of fiction. The repository contains the distributed application, with no complete source build for independent reproduction.
+https://tymtrampolin.cz/projects/silent-night/
+Explore the story · https://santa.tymtrampolin.cz/
+Geodata and credits · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/THIRD-PARTY.txt
+Search index size · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/places/stats.json
+Flight plan · JS · https://github.com/hphugosm/santa/blob/d78a99b6f0108b0b04445c6c5e4a8239fe0795a4/assets/index-Ct3dpGv4.js
+IANA · 2026f · https://www.iana.org/time-zones/releases/2026f
+
+FOLLOW-UP · DECEMBER 2026
+Codex compared two simple migration forecasts for this portfolio. The December calculation is separate from the team’s October work.
+https://tymtrampolin.cz/academics/migration-2023-2025/
+
+TEAM UPDATE · 2026-12-29
+Tour de App · 2026/27 season
+Hugo and Daniel are building a web app in the qualifying round of a competition for secondary school teams.
+The team confirms the pair’s participation and progress. The public sources below describe the competition and its dates. The solution and the division of work remain private during the round.
+No result has been announced for the pair.
+https://www.podporatalentu.cz/databaze-aktivit/?aktivita=tour-de-app-2026-2027
+https://www.hackmania.cz/hackathony/tour-de-app-2026-27
+
+For interviews or permission to reuse materials, contact team@tymtrampolin.cz.

@@ -1,0 +1,26 @@
+---
+import type { Locale } from "../../i18n/routes";
+interface Props {locale:Locale; detail?:boolean}
+const {locale:l,detail=false}=Astro.props;
+const cs=l==="cs";
+---
+<div class:list={["recorded",{complete:detail}]}>
+  <div class="frame">
+    <picture>
+      <source type="image/avif" srcset="/media/portfolio/responsive/clear-example-760.avif 760w, /media/portfolio/responsive/clear-example-1160.avif 1160w"
+        sizes={detail?"(max-width: 760px) 150vw, (min-width: 1680px) 1100px, 63vw":"auto, (max-width: 800px) 160vw, 52vw"}/>
+      <img src="/media/portfolio/clear-example.webp" alt={detail?(cs?"ClearMessage označí naléhavou žádost o platbu a doporučí ověření přes známý kontakt.":"ClearMessage highlights an urgent payment request and suggests checking with a known contact."):""} width="1440" height="960" loading={detail?"eager":"lazy"} fetchpriority={detail?"high":"auto"} decoding="async" />
+    </picture>
+  </div>
+</div>
+<style>
+/* Crop the public recorded result to the actual white panel. The case page
+   links to the original full-resolution capture, including the demo notice. */
+.recorded {background:#f44c1f;overflow:hidden;padding:9.5% 7.5% 0;aspect-ratio:1.59}
+.frame {position:relative;width:100%;height:100%;overflow:hidden;border-radius:4.5% 4.5% 0 0;background:white;transform-origin:center top;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+img {max-width:none;position:absolute;top:0;left:-55.25%;width:210.5%;height:auto;transform:translateY(-32.8%)}
+.complete {padding:6% 14% 0;aspect-ratio:auto}
+.complete .frame {height:auto;aspect-ratio:1.055}
+@media (max-width:29rem){.complete {padding-inline:10%}}
+:global(a:is(:hover,:focus-visible)) .frame {transform:scale(1.02)}
+</style>

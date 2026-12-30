@@ -27,21 +27,13 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
   </div>
 
   <script>
-    import { fetchOverview, AuthError } from '../../scripts/dashboard';
-    async function render() {
-      try {
-        const d = await fetchOverview();
-        const views = d.project_views || {};
-        document.querySelectorAll('[data-proj-views]').forEach((el) => {
-          const id = (el as HTMLElement).dataset.projViews!;
-          (el as HTMLElement).textContent = views[id] === undefined ? '—' : String(views[id]);
-        });
-      } catch (e) {
-        if (e instanceof AuthError) document.dispatchEvent(new Event('tt:authfail'));
-      }
-    }
-    render();
-    document.addEventListener('tt:auth', render);
-    document.addEventListener('astro:page-load', render);
+    import { onOverview } from '../../scripts/dashboard';
+    onOverview('projekty', d => {
+      const views = d.project_views || {};
+      document.querySelectorAll<HTMLElement>('[data-proj-views]').forEach(el => {
+        const id = el.dataset.projViews!;
+        el.textContent = Object.hasOwn(views, id) ? String(views[id]) : '—';
+      });
+    });
   </script>
 </DashboardLayout>

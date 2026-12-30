@@ -1,48 +1,45 @@
 ---
 import SitePage from "../components/site/SitePage.astro";
-import { projects } from "../data/site";
-import { locales, pagePaths, projectPath, blogPath, type PageKey, type Locale } from "../i18n/routes";
-import { blogIdentity, publishedBlogEntries, type BlogEntry } from "../data/blog";
-interface Props { locale: Locale; page: PageKey; projectId?: string; blogEntry?: BlogEntry }
-export async function getStaticPaths() {
-  const paths = locales.flatMap((locale) =>
-    (Object.keys(pagePaths) as PageKey[])
-      .filter(
-        (page) =>
-          !(
-            locale === "en" &&
-            ["home", "music", "privacy", "cookies", "missing"].includes(page)
-          ),
-      )
-      .map((page) => ({
-        params: {
-          path: pagePaths[page][locale].replace(/^\//, "").replace(/\/$/, ""),
-        },
-        props: { locale, page },
-      })),
-  );
-  return [
-    ...paths,
-    ...(await publishedBlogEntries()).filter((entry) => entry.data.presentation !== "shake-study").map((entry) => {
-      const { locale, slug } = blogIdentity(entry);
-      return {
-        params: { path: blogPath(locale, slug).replace(/^\//, "").replace(/\/$/, "") },
-        props: { locale, page: "blog" as const, blogEntry: entry },
-      };
-    }),
-    ...locales.flatMap((locale) =>
-      projects.map((project) => ({
-        params: {
-          path: projectPath(locale, project.id)
-            .replace(/^\//, "")
-            .replace(/\/$/, ""),
-        },
-        props: { locale, page: "projects" as const, projectId: project.id },
-      })),
-    ),
-  ];
+import ProjectsContent from "../components/site/ProjectsContent.astro";
+import JourneyContent from "../components/site/JourneyContent.astro";
+import CollaborateContent from "../components/site/CollaborateContent.astro";
+import GalleryContent from "../components/site/GalleryContent.astro";
+import BlogContent from "../components/site/BlogContent.astro";
+import OlympiadContent from "../components/site/OlympiadContent.astro";
+import AboutContent from "../components/site/AboutContent.astro";
+import MemberProfile from "../components/site/MemberProfile.astro";
+import LegalContent from "../components/site/LegalContent.astro";
+import { members } from "../data/evidence";
+import { locales, pagePaths, memberPath, type PageKey, type Locale } from "../i18n/routes";
+interface Props {
+  locale: Locale;
+  page: PageKey;
+  memberId?: string;
 }
-const { locale, page, projectId, blogEntry } = Astro.props;
+// Heavy templates (case studies, game, articles) and entry pages have their own
+// Astro routes. Only their visitors need to load the relevant styles.
+export function getStaticPaths() {
+  const page = (url: string, props: Props) => ({
+    params: { path: url.replace(/^\/|\/$/g, "") }, props,
+  });
+  const special = new Set<PageKey>(["home","academics","forecast","journal","music","privacy","cookies","missing"]);
+  return locales.flatMap(locale => [
+    ...(Object.keys(pagePaths) as PageKey[])
+      .filter(key => !special.has(key))
+      .map(key => page(pagePaths[key][locale], { locale, page: key })),
+    ...members.map(({ id }) => page(memberPath(locale, id), { locale, page: "about", memberId: id })),
+  ]);
+}
+const {locale,page,memberId}=Astro.props;
+const member=members.find(person=>person.id===memberId);
 ---
-
-<SitePage locale={locale} page={page} projectId={projectId} blogEntry={blogEntry} />
+<SitePage {...Astro.props}>
+  {page === "projects" && <ProjectsContent locale={locale} />}
+  {page === "journey" && <JourneyContent locale={locale} />}
+  {page === "collaborate" && <CollaborateContent locale={locale} />}
+  {page === "gallery" && <GalleryContent locale={locale} />}
+  {page === "blog" && <BlogContent locale={locale} />}
+  {page === "olympiad" && <OlympiadContent locale={locale} />}
+  {page === "about" && (member ? <MemberProfile locale={locale} member={member}/> : <AboutContent locale={locale} />)}
+  {page === "accessibility" && <LegalContent page={page} locale={locale} />}
+</SitePage>

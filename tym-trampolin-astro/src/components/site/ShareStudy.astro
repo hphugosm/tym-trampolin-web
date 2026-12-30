@@ -1,0 +1,48 @@
+---
+import type { Locale } from "../../i18n/routes";
+interface Props {locale:Locale}
+const cs = Astro.props.locale==="cs";
+---
+<div class="share-study" hidden>
+  <button type="button" class="text-link" data-success={cs?"Odkaz zkopírován":"Link copied"} data-manual={cs?"Zkopírujte označený odkaz.":"Copy the selected link."}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18" aria-hidden="true">
+      <path d="M8 11 5.2 13.8a3.54 3.54 0 0 0 5 5L13 16m3-3 2.8-2.8a3.54 3.54 0 1 0-5-5L11 8m-2.5 7.5 7-7"/>
+    </svg>
+    {cs?"Kopírovat odkaz na nastavení":"Copy link to this view"}
+  </button>
+  <span role="status"></span>
+  <input type="text" aria-label={cs?"Přímý odkaz":"Direct link"} readonly hidden/>
+</div>
+<script>
+  for (const share of document.querySelectorAll<HTMLElement>(".share-study")) {
+    const root = share.closest<HTMLElement>("section[id]")!;
+    const button = share.querySelector("button")!;
+    const status = share.querySelector("span")!;
+    const input = share.querySelector("input")!;
+    share.hidden = false;
+    function clear() { input.hidden = true; status.textContent = ""; }
+    for (const event of ["study:change","input"]) root.addEventListener(event,clear);
+    window.addEventListener("popstate",clear);
+    button.addEventListener("click", async () => {
+      clear();
+      const url = new URL(location.pathname, location.origin);
+      url.search = root.dataset.studyQuery || "";
+      url.hash = root.id;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        status.textContent = button.dataset.success!;
+      } catch {
+        input.hidden = false;
+        input.value = url.href;
+        input.select();
+        status.textContent = button.dataset.manual!;
+      }
+    });
+  }
+</script>
+<style>
+.share-study {display:flex;align-items:center;gap:.25rem .9rem;flex-wrap:wrap;margin-top:.85rem;font-size:.86rem}
+.share-study button {font-size:.875rem}
+.share-study input {width:100%;padding:.5rem;border:1px solid currentColor}
+@media print {.share-study {display:none}}
+</style>

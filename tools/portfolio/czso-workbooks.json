@@ -1,0 +1,44 @@
+[
+  {
+    "file": "cz0421.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/5d42e436-9eae-4818-8b44-d3f5f199c66f/cz0421.xlsx",
+    "bytes": 256282,
+    "sha256": "0b8c1b198b54b1c8fa35d5a2a92b3a081622348c9fd62d46e6b33aef17634132"
+  },
+  {
+    "file": "cz0422.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/ca3e71bf-a15d-e0a7-ef37-c11edfe96e9a/cz0422.xlsx",
+    "bytes": 228349,
+    "sha256": "9e8bced359a6b4b7b175b4fd9b6dd290d98fc2d8cececc47773d0c9b81983a12"
+  },
+  {
+    "file": "cz0423.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/7cf97deb-8932-36f0-d609-1a74ef10e3df/cz0423.xlsx",
+    "bytes": 525835,
+    "sha256": "972099b736a31c815ed42066a002eca691ebafad0126c0d3c4b99ab406654193"
+  },
+  {
+    "file": "cz0424.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/35cc5d46-de39-bae4-252e-f90627377778/cz0424.xlsx",
+    "bytes": 348591,
+    "sha256": "a2f28793e2d7ed07582d329e38a34f53a929291b8199b2950d3597d0e4720dfc"
+  },
+  {
+    "file": "cz0425.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/7904db9a-e2cb-0b4c-3979-0187fa6f0eaa/cz0425.xlsx",
+    "bytes": 156942,
+    "sha256": "7a5e4417c27b6499ba3538885e47b18867496fe95bd1ca3d51040bdaaee96a4a"
+  },
+  {
+    "file": "cz0426.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/27f8852a-af55-99b9-06a5-61ebae01e6b7/cz0426.xlsx",
+    "bytes": 188307,
+    "sha256": "14f0d1b51892dc56959cf90df1c5a02a6aa0fcdba6a37a53dd138a7aa4fec6a5"
+  },
+  {
+    "file": "cz0427.xlsx",
+    "url": "https://csu.gov.cz/docs/107516/2db8eb45-cb9d-4d1d-e35a-f12004fc6c95/cz0427.xlsx",
+    "bytes": 140447,
+    "sha256": "11f1ed9b7d05dba6a9bb1babc0799b7b5e02f9217b8eda79df3ded088523e0b9"
+  }
+]

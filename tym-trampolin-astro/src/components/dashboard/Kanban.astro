@@ -9,7 +9,7 @@ const stages: { key: Collab['stage']; accent: string }[] = [
   { key: 'domluveno', accent: 'var(--color-accent-2)' },
   { key: 'aktivní', accent: 'var(--color-emerald)' },
 ];
-const fmt = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', day: '2-digit', month: '2-digit' });
 ---
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
   {stages.map((st) => {

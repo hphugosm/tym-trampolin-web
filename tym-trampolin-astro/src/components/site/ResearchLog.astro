@@ -1,0 +1,298 @@
+---
+import { type Locale, pagePath, projectPath, blogPath } from "../../i18n/routes";
+import blogSlugs from "../../i18n/blog-slugs.json";
+import { journal, entries, editions, basis, recordingDate } from "../../data/journal";
+import Arrow from "./Arrow.astro";
+
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const t=(en:string,cz:string)=>cs?cz:en;
+const {production,checks}=journal;
+const current=editions[0];
+const work=(id:string)=>id==="island" ? pagePath(l,"olympiad") :
+  id==="shake" ? blogPath(l,blogSlugs["the-ai-trick-that-works-by-refusing-to-help-you"][l]) : projectPath(l,id);
+const explore:Record<string,string>={
+  solar:work("energomapa")+"#lesson", charging:work("energomapa")+"#charging",
+  "municipal-errors":work("tt-decin")+"#pairs","rolling-forecast":pagePath(l,"forecast"),
+  reserve:work("island")+"#cases",servings:work("nokitchen")+"#explore",
+  clocks:work("silent-night")+"#explore",sms:work("clearmessage")+"#explore",
+};
+const sensitivity=checks.find(c=>c.id==="municipal-errors");
+const formatter=new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:3,maximumFractionDigits:3,signDisplay:"exceptZero"});
+const samples = sensitivity ? [
+  {label:t("All 354 municipalities","Všech 354 obcí"),gap:Number(sensitivity.metrics.mean)},
+  {label:t("Without Bílina","Bez Bíliny"),gap:Number(sensitivity.metrics.without567451)},
+] : [];
+const span=Math.max(...samples.map(s=>Math.abs(s.gap)))*1.12 || 1;
+const citation = (edition:typeof current) => [
+  t("Research log","Výzkumný deník")+" · Tým Trampolín",
+  t("Edition ","Vydání ")+edition.id+" · "+t("prepared by ","zpracoval ")+edition.record.production.agent,
+  new URL(edition.path+"record.json", Astro.site).href,
+].join(". ");
+const unknown=t("The available sources do not describe the extent of AI assistance.","Z dostupných podkladů neznáme rozsah zapojení AI.");
+const number=(n:number)=>String(n).padStart(2,"0");
+---
+<article class="wrap log" data-journal={journal.edition}>
+  <a class="back" href={pagePath(l,"academics")}><Arrow dir="left" size={18}/>{t("Academic profile","Akademický profil")}</a>
+  <div class="opening">
+    <header>
+      <p class="eyebrow">{t("Retrospective","Zpětný rozbor")} · <time datetime={journal.recorded}>{recordingDate(l)}</time></p>
+      <h1>{t("Research","Výzkumný")} <em class="accent">{t("log","deník")}</em></h1>
+      <p class="lede">{t("What did the students build? Which results can you reproduce? These notes separate the original work from the later checks that Codex ran for this portfolio.",
+        "Co vytvořili studenti a které výsledky si můžete sami ověřit? Zápisy oddělují původní práci od pozdějších výpočtů, které pro portfolio provedl Codex.")}</p>
+      <nav class="actions" aria-label={t("In this log","V deníku")}>
+        <a class="button" href="#checks">{t("Calculations","Výpočty")} <Arrow dir="down" size={18}/></a>
+        <a class="text-link" href="#contributions">{t("Who did what","Kdo co vytvořil")} <Arrow dir="down" size={17}/></a>
+        <a class="text-link" href="#editions">{t("Data & versions","Data a verze")} <Arrow dir="down" size={17}/></a>
+      </nav>
+    </header>
+    {sensitivity && <figure class="brief">
+      <figcaption>
+        <p class="mono">{t("Sensitivity check","Zkouška citlivosti")} &nbsp; / &nbsp; {entries.get(sensitivity.entry)?.title[l]}</p>
+        <h2>{sensitivity.title[l]}</h2>
+      </figcaption>
+      <div class="chart">
+        {samples.map(s=><div>
+          <div class="chart-label"><span>{s.label}</span><b>{formatter.format(s.gap)}</b></div>
+          <div class="axis" aria-hidden="true"><i class:list={{positive:s.gap>0}} style={`width:${50*Math.abs(s.gap)/span}%`}></i></div>
+        </div>)}
+        <div class="scale mono"><span>{t("Selector better","Lepší výběr")}</span><span>0</span><span>{t("B2 better","Lepší B2")}</span></div>
+      </div>
+      <p>{t("Mean difference in absolute migration forecast errors, in people. Negative values favour the model selector. Positive values favour the moving average B2.",
+        "Průměrný rozdíl absolutních chyb předpovědi migrace v osobách. Záporná hodnota svědčí pro výběr modelu, kladná pro klouzavý průměr B2.")}</p>
+      <a class="text-link" href="#check-municipal-errors">{t("See the calculation","Jak výpočet funguje")} <Arrow dir="down" size={17}/></a>
+    </figure>}
+  </div>
+
+  <section class="section split" id="checks" aria-labelledby="calculations">
+    <div class="side">
+      <p class="eyebrow">{t("Reproduction","Ověření")} / {number(checks.length)}</p>
+      <h2 id="calculations">{t("Check the numbers","Přepočítejte si výsledky")}</h2>
+      <p>{t("Each entry gives a procedure, a result and a limit. The section codes match the bilingual guide in the download. The calculations use earlier data and were not registered in advance.",
+        "U každého zápisu najdete postup, výsledek a omezení. Kódy odpovídají kapitolám dvojjazyčného návodu v archivu. Výpočty využívají starší data a nebyly předem registrovány.")}</p>
+      <a class="text-link" download href={current.path+"checks.zip"}>{t("Tables and scripts","Tabulky a skripty")} · ZIP <Arrow dir="down" size={17}/></a>
+      <a class="under" href="#production">{t("What Codex did","Co dělal Codex")}</a>
+    </div>
+    <div class="folds">
+      {checks.map((check,index)=><details id={"check-"+check.id} open={index===0}>
+        <summary>
+          <span>
+            <span class="mono">{check.guide} &nbsp; / &nbsp; {entries.get(check.entry)?.title[l]}</span>
+            <span class="question">{check.title[l]}</span>
+          </span>
+          <span class="cross" aria-hidden="true"></span>
+        </summary>
+        <div class="detail">
+          <dl>
+            <dt>{t("Method","Postup")}</dt><dd>{check.method[l]}</dd>
+            <dt>{t("Result","Výsledek")}</dt><dd><strong>{check.result[l]}</strong></dd>
+            <dt>{t("Limit","Omezení")}</dt><dd>{check.limit[l]}</dd>
+            <dt>{t("Files","Soubory")}</dt><dd class="files">{check.inputs.map(file=><code>{file}</code>)}</dd>
+          </dl>
+          <div class="actions">
+            <a class="text-link" href={explore[check.id]??work(check.entry)}>{t("Explore the data","Prohlédnout data")} <Arrow dir="right" size={16}/></a>
+            <a class="text-link" href={"#work-"+check.entry}>{t("Sources and credits","Zdroje a autorství")} <Arrow dir="down" size={16}/></a>
+            <a class="under" href={"#check-"+check.id} aria-label={t("Permalink to calculation ","Stálý odkaz na výpočet ")+check.guide}>{t("Permalink","Stálý odkaz")}</a>
+          </div>
+        </div>
+      </details>)}
+    </div>
+  </section>
+
+  <section class="section split" id="contributions" aria-labelledby="contribution-title">
+    <div class="side">
+      <p class="eyebrow">{t("Credit by project","Podíl na projektech")} / {number(entries.size)}</p>
+      <h2 id="contribution-title">{t("Who did what","Kdo co vytvořil")}</h2>
+      <p>{t("A contest roster documents membership. A code history can identify a publisher. Neither necessarily tells us who wrote a particular function or how much help they had.",
+        "Soupiska dokládá členství. Historie kódu může ukázat, kdo projekt zveřejnil. Z žádného z těchto údajů obvykle nepoznáme, kdo napsal konkrétní funkci a s jakou pomocí.")}</p>
+      <p>{t("An internal test or team account is labelled as such. Where the use of AI is unknown, the record leaves that question open.",
+        "Interní měření a sdělení týmu výslovně označujeme. Pokud použití AI není doložené, necháváme tuto otázku otevřenou.")}</p>
+      <a class="text-link" href={pagePath(l,"academics")+"#contributions"}>{t("Individual profiles","Osobní profily")} <Arrow dir="right" size={17}/></a>
+    </div>
+    <div class="folds credits">
+      {journal.entries.map(item=><details id={"work-"+item.id}>
+        <summary>
+          <span class="subject">{item.title[l]}</span>
+          <span class="basis">{basis[item.basis][l]}</span>
+          <span class="cross" aria-hidden="true"></span>
+        </summary>
+        <div class="detail">
+          <p class="mono">{item.period[l]}</p>
+          <dl>
+            <dt>{t("Students","Studenti")}</dt><dd>{item.student[l]}</dd>
+            <dt>{t("AI assistance","Zapojení AI")}</dt><dd>{item.assistance?.[l]??unknown}</dd>
+            <dt>{t("Added later","V portfoliu")}</dt><dd>{item.addition[l]}</dd>
+          </dl>
+          {item.references.length>0 && <ul aria-label={t("References","Odkazy")}>{item.references.map(ref=><li><a href={ref.href}>{ref.label[l]}</a></li>)}</ul>}
+          <div class="actions">
+            <a href={work(item.id)} class="text-link">{t("View the work","Otevřít práci")} <Arrow dir="right" size={16}/></a>
+            {checks.filter(c=>c.entry===item.id).map(check=><a href={"#check-"+check.id} class="under">{t("Check","Výpočet")} {check.guide}</a>)}
+            <a class="under" href={"#work-"+item.id} aria-label={t("Permalink to credits for ","Stálý odkaz na autorství pro ")+item.title[l]}>{t("Permalink","Stálý odkaz")}</a>
+          </div>
+        </div>
+      </details>)}
+    </div>
+  </section>
+
+  <section class="section split" id="production" aria-labelledby="origin-title">
+    <div class="side">
+      <p class="eyebrow">{t("Making the portfolio","Vznik portfolia")}</p>
+      <h2 id="origin-title">{t("Students and AI","Studenti a AI")}</h2>
+      <p>{t("The date at the top is when this record was assembled. Each project carries its own date. This is a retrospective log, separate from the students’ original submissions.",
+        "Datum v záhlaví patří tomuto zápisu. U každé práce najdete její vlastní časové zařazení. Deník vznikl zpětně a je oddělený od původních soutěžních výstupů.")}</p>
+    </div>
+    <dl class="origin">
+      <dt>{t("Human input","Zadání a upřesnění")}</dt><dd>{production.direction[l]}</dd>
+      <dt>{t("Autonomous AI work","Samostatná práce AI")}</dt><dd>{production.autonomous[l]}</dd>
+      <dt>{t("Images and examples","Obrazy a ukázky")}</dt><dd>{production.illustration[l]}</dd>
+      <dt>{t("Review status","Stav kontroly")}</dt><dd>{production.verification[l]}
+        {production.review && <p><a href={production.review.url}>{production.review.date} · {production.review.scope[l]}</a></p>}
+      </dd>
+    </dl>
+  </section>
+
+  <section class="section split" id="editions" aria-labelledby="data-title">
+    <div class="side">
+      <p class="eyebrow">{t("Record","Záznam")} / {journal.edition}</p>
+      <h2 id="data-title">{t("Data and versions","Data a verze")}</h2>
+      <p>{t("Every edition keeps a copy of the exact scripts and tables used. SHA-256 checksums let you check that your copy matches the download.",
+        "Každé vydání uchovává přesné skripty a tabulky použité při výpočtu. Pomocí kontrolních součtů SHA-256 ověříte shodu stažených souborů.")}</p>
+      <p>{t("Links to entries open the latest text. To cite a finding, use the dated record below and add the calculation code, for example 02a.",
+        "Odkazy na zápisy vedou vždy k aktuálnímu textu. Při citování výsledku uveďte konkrétní vydání níže a kód výpočtu, například 02a.")}</p>
+      <p><a href="mailto:team@tymtrampolin.cz">{t("Send a correction","Poslat opravu")}</a></p>
+    </div>
+    <div class="instructions">
+      <h3>{t("Run the checks offline","Spusťte výpočty bez připojení")}</h3>
+      <p>{t("Unzip the files. In the extracted folder, open README.md for spreadsheet instructions or run the command below with Python 3.9 or later.",
+        "Rozbalte soubory. V rozbalené složce otevřete README.md s postupy pro tabulkový procesor, případně spusťte tento příkaz v Pythonu 3.9 nebo novějším.")}</p>
+      <code class="command">python3 recalculate.py{cs?" --cs":""}</code>
+      {editions.map(edition=><div class="version" id={"edition-"+edition.id}>
+        <h4><a href={"#edition-"+edition.id}>{edition.id}</a></h4>
+        <p>{edition.record.change[l]}</p>
+        <div class="actions">
+          <a class="text-link" download href={edition.path+"checks.zip"}>{t("Reproduction files","Data a postupy")} · ZIP <Arrow dir="down" size={16}/></a>
+          <a class="text-link" download href={edition.path+"record.json"}>{t("Research record","Záznam deníku")} · JSON <Arrow dir="down" size={16}/></a>
+        </div>
+        <p class="cite"><b>{t("Suggested citation","Citace")}</b><span>{citation(edition)}</span></p>
+        <dl class="hashes">
+          <dt>JSON · SHA-256</dt><dd><code>{edition.fingerprint}</code></dd>
+          <dt>ZIP · SHA-256</dt><dd><code>{edition.record.archive.sha256}</code></dd>
+        </dl>
+      </div>)}
+      <a class="under" href="/research/index.json">{t("Edition index","Přehled vydání")} · JSON</a>
+    </div>
+  </section>
+</article>
+
+<script>
+  // Native disclosures work without script. Deep links open the named record
+  // on initial load, on same-page navigation, and when revisiting a hash.
+  const log = document.querySelector<HTMLElement>("[data-journal]");
+  if (log) {
+    const reveal = () => {
+      const row=document.getElementById(location.hash.slice(1));
+      if (row instanceof HTMLDetailsElement && log.contains(row)) {
+        row.open=true;
+        row.scrollIntoView({block:"start"});
+      }
+    };
+    window.addEventListener("hashchange",reveal);
+    log.addEventListener("click",event=>{
+      const a=event.target instanceof Element && event.target.closest("a");
+      if(a && a.hash && a.hash === location.hash) reveal();
+    });
+    reveal();
+  }
+</script>
+
+<style>
+  .log {padding-top:clamp(1.5rem,3vw,3rem)}
+  .back {display:inline-flex;align-items:center;gap:.55rem;color:var(--blue);font-size:.94rem;font-weight:560;min-height:44px}
+  .opening {display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(2rem,6.6vw,8rem);align-items:center;margin-top:clamp(1.6rem,3.8vw,4.6rem)}
+  header .eyebrow {flex-wrap:wrap;gap:.6rem}
+  h1 {font-size:clamp(3.35rem,7.45vw,8rem);margin:.23em 0;line-height:.96}
+  h1 em {display:block}
+  header .lede {max-width:31em}
+  header .actions {margin-top:1.75rem;gap:.6rem 1.4rem}
+  .brief {padding:clamp(1.45rem,3vw,3.25rem);background:var(--wash);border-top:3px solid var(--blue)}
+  .brief .mono,.version h4 {color:var(--blue)}
+  .brief h2 {margin-top:.65em;font-size:clamp(1.7rem,2.7vw,3rem);line-height:1.09}
+  .brief>p {font-size:.95rem;line-height:1.48}
+  .brief .text-link {margin-top:.35rem}
+  .chart {margin:1.65rem 0 1.2rem}
+  .chart-label {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem;font-weight:510}
+  .chart-label b {max-width:100%;margin-left:auto;font-family:var(--mono);letter-spacing:-.03em;font-size:1.17rem}
+  .axis {position:relative;height:1.05rem;margin:.5rem 0 1rem;background:#d3d9ec}
+  .axis::before {content:"";position:absolute;inset:-.2rem auto -.2rem 50%;background:var(--ink);width:1px}
+  .axis i {position:absolute;inset:0 50% 0 auto;background:var(--blue)}
+  .axis i.positive {inset:0 auto 0 50%;background:#c9401e}
+  .scale {display:grid;grid-template-columns:1fr auto 1fr;gap:.35rem}
+  .scale span:last-child {text-align:right}
+  .log .split {grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(2rem,6vw,7.5rem);border-top:1px solid var(--ink);padding-top:2rem}
+  .side h2 {margin:.44em 0}
+  .side>p:not(.eyebrow),.instructions>p {font-size:1.05rem;color:var(--muted);max-width:39em;margin-block:1em}
+  .side>a {display:flex;width:fit-content}
+  .side>.under {margin-top:.9rem}
+  details {border-bottom:1px solid var(--line);scroll-margin-top:1rem}
+  details:target {box-shadow:inset 3px 0 var(--blue);padding-left:clamp(.65rem,2vw,1.4rem)}
+  summary {list-style:none;padding:1.35rem 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.2rem}
+  summary::-webkit-details-marker {display:none}
+  summary .mono,.detail .mono,summary:hover,.under,.detail a,.side p a {color:var(--blue)}
+  .question,.subject {font:570 clamp(1.3rem,1.78vw,1.9rem)/1.17 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+  .question {margin:.4em 0 0;display:block}
+  .cross {width:1.2rem;height:1.2rem;display:grid;place-items:center;color:var(--blue);position:relative}
+  .cross::after,.cross::before {content:"";position:absolute;background:currentColor;width:100%;height:2px}
+  .cross::after {transform:rotate(90deg)}
+  details[open] .cross::after {display:none}
+  .detail {padding:0 0 1.45rem}
+  .detail dl {display:grid;grid-template-columns:minmax(6.6em,1fr) 4fr;gap:.95rem 1.2rem;margin:.5rem 0 1rem}
+  dt {font-weight:620}
+  .detail dt {color:var(--muted);font-size:.92em;line-height:1.7}
+  dd {max-width:64ch}
+  .files {display:flex;flex-wrap:wrap;gap:.5em 1em;color:var(--blue)}
+  code {font-family:var(--mono);font-size:.91em;overflow-wrap:anywhere}
+  .detail .actions {gap:.4rem 1.3rem}
+  .credits summary {grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:1rem}
+  .basis {font-size:.9rem;color:var(--muted)}
+  .detail ul {padding:0;display:flex;flex-wrap:wrap;gap:.42rem 1.35rem;margin:1.5rem 0 .65rem;list-style:none}
+  .detail li a,.detail .under {font-size:.9rem;text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:28px}
+  .origin dt {font:600 clamp(1.25rem,1.74vw,1.8rem)/1.18 var(--display);letter-spacing:-.03em;margin-bottom:.5rem}
+  .origin dd+dt {margin-top:1.5em}
+  .origin dd {font-size:1.08rem}
+  .instructions h3 {font-size:clamp(1.5rem,2.1vw,2.3rem)}
+  .command {background:#151d39;color:#fff;padding:1.05rem 1.3rem;display:block;margin-bottom:2rem}
+  .version {border-top:1px solid var(--line);padding:1.25rem 0}
+  .version h4 {font-size:1.4rem;margin-bottom:.65em}
+  .version h4 a {text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+  .version:target h4 {color:var(--blue)}
+  .cite {margin-top:1rem;font-size:.95rem}
+  .cite span {display:block;user-select:all;overflow-wrap:anywhere}
+  .hashes {font:400 .85rem/1.5 var(--mono);color:var(--muted);margin:.9em 0}
+  .hashes dd+dt {margin-top:1em}
+  .hashes dd {max-width:none}
+  @media(max-width:920px) {
+    .opening,.log .split {grid-template-columns:minmax(0,1fr);gap:1.65rem}
+    h1 {font-size:clamp(3.35rem,10vw,6.4rem)}
+    h1 em {display:inline}
+    .brief {max-width:42rem}
+    .side h2 {font-size:clamp(2.15rem,6vw,3.4rem)}
+  }
+  /* The fallback font and the Czech italic differ by a word at phone widths. */
+  @media(max-width:460px) {
+    h1:lang(cs) em {display:block}
+  }
+  @media(max-width:615px) {
+    .detail dl {display:block}
+    .detail dt {margin-top:1rem}
+    .detail dd {margin:.22rem 0}
+    .credits summary {grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem}
+    .credits .cross {grid-area:1/2/3/3}
+    .basis {grid-column:1}
+    .log .section {margin-block:3.3rem}
+    .brief .mono {font-size:.71rem}
+    header .actions {gap:.4rem 1.2rem}
+    .detail .actions {gap:.2rem 1.2rem}
+    .chart-label {font-size:.93rem}
+  }
+</style>

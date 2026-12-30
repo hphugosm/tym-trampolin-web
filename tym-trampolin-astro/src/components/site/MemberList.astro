@@ -1,0 +1,41 @@
+---
+import { memberPath, type Locale } from "../../i18n/routes";
+import type { members as team } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+interface Props {locale: Locale; members: typeof team; compact?: boolean}
+const {locale: l, members, compact} = Astro.props;
+---
+<ol class:list={["members",{compact}]}>
+  {members.map((member,i) => <li>
+    <a href={memberPath(l,member.id)} id={`tp-name-${l}-${i}`}>
+      <span>
+        <span class="name">{member.name}</span>
+        <span class="role mono">{member.focus[l]}</span>
+      </span>
+      {!compact && <p>{member.bio[l]}</p>}
+      <Arrow size={compact ? 23 : 30} />
+    </a>
+  </li>)}
+</ol>
+<style>
+.members {list-style:none;padding:0;border-bottom:1px solid var(--line)}
+.members a {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:var(--gap);align-items:center;padding:1.9rem 0;border-top:1px solid var(--line)}
+.name {display:block;font:560 clamp(1.6rem,2.9vw,3.2rem)/1.1 var(--display);letter-spacing:-.06em}
+.role {display:block;font-size:.73rem;color:var(--muted);margin-top:.55rem}
+.members p {color:#33373f;max-width:40rem}
+.members a:hover {color:var(--blue)}
+.members a:hover :global(.arrow){transform:translate(3px,-3px)}
+.compact a {grid-template-columns:1fr auto;gap:1.5rem;padding:1.2rem 0}
+.compact .name {font-size:clamp(1.35rem,1.85vw,2.2rem)}
+.compact a > span {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.compact .role {margin-top:0;text-align:right;max-width:19em}
+@media(max-width:62rem){
+  .compact a > span {display:block}
+  .compact .role {margin-top:.32rem;text-align:left;max-width:none}
+}
+@media(max-width:44rem){
+  .members a {grid-template-columns:1fr auto;gap:.85rem;padding:1.35rem 0}
+  .members p {grid-column:1/-1}
+  .members :global(svg){grid-column:2;grid-row:1}
+}
+</style>

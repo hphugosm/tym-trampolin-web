@@ -1,0 +1,174 @@
+---
+import AnalysisCredit from "./AnalysisCredit.astro";
+import type { Locale } from "../../i18n/routes";
+import { candidates, excerpt, offsets, pairNames, xTime, alignLine, voteText } from "../../scripts/fingerprint";
+import ShareStudy from "./ShareStudy.astro";
+interface Props {locale: Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const start = 1;
+---
+<section id="explore" class="match-study" aria-labelledby="fp-title" data-locale={l}>
+  <p class="eyebrow">{cs?"Cvičení · umělé časové údaje":"Exercise · synthetic times"}</p>
+  <h2 id="fp-title">{cs?"Stačí sedm shod?":"Are seven matches enough?"}</h2>
+  <AnalysisCredit locale={Astro.props.locale} exercise="yezam"/>
+  <p class="lede">{cs?"Písmena zastupují sedm různých otisků. Nahrávka A obsahuje všech sedm, nahrávka B jen pět. Ve které najdete větší část úryvku se stejným načasováním?":"Each letter stands for a different fingerprint. Recording A shares all seven with the excerpt. B shares only five. Which recording keeps more of them in time?"}</p>
+  <div class="experiment">
+    <div class="control">
+      <fieldset class="candidates" hidden>
+        <legend>{cs?"1 · Vyberte nahrávku":"1 · Choose a recording"}</legend>
+        {candidates.map((c,i)=><label>
+          <input type="radio" name="sample" value={c.id} checked={!i}/>
+          <span>{cs?"Nahrávka":"Recording"} {c.id.toUpperCase()}</span>
+        </label>)}
+      </fieldset>
+      <fieldset class="positions" hidden>
+        <legend>{cs?"2 · Posuňte úryvek":"2 · Shift the excerpt"}</legend>
+        <div class="bins">
+          {offsets.map(t=><label>
+            <input type="radio" name="offset" value={t} checked={t===start} aria-label={t+" s"}/>
+            <span class="bin">
+              <span class="count">{candidates[0].bins[t]}</span>
+              <span class="bar" style={`--count:${candidates[0].bins[t]}`}></span>
+              <span class="second">{t} s</span>
+            </span>
+          </label>)}
+        </div>
+      </fieldset>
+      <p class="note">{cs?"Odečtěte čas otisku v úryvku od času stejného otisku v nahrávce. Každý rozdíl dává jeden hlas možnému začátku.":"Subtract a pair’s time in the excerpt from the time of the same pair in the recording. Each difference gives one vote for a possible start."}</p>
+      <button type="button" class="peak" hidden>{cs?"Najít nejsilnější shodu":"Find the strongest alignment"}</button>
+      <ShareStudy locale={l}/>
+    </div>
+    <div class="scope">
+      <div class="illustration" aria-hidden="true">
+        <p class="mono">{cs?"Úryvek":"Excerpt"} <span data-start>+1 s</span></p>
+        <svg viewBox="0 0 804 224" fill="none">
+          {Array.from({length:14},(_,i)=><path d={`M${xTime(i)} 0V224`} stroke="#3b446e" stroke-dasharray="4 5"/>)}
+          {candidates.map(c=><g data-lane={c.id}>
+            {c.times.map((time,i)=>time!==null&&<path class:list={["wire",{aligned:c.votes[i]===start}]} d={alignLine(excerpt[i]+start,time)} data-i={i}/>)}
+            {c.times.map((time,i)=>time!==null&&<g data-pair={i} class:list={{aligned:c.votes[i]===start}} transform={`translate(${xTime(time)} 175)`}>
+              <rect x="-22" y="-22" width="44" height="44" rx="4"/>
+              <text>{pairNames[i]}</text>
+            </g>)}
+          </g>)}
+          <g class="excerpt" transform={`translate(${start*56} 0)`}>
+            {excerpt.map((time,i)=><g data-query={i} class:list={{aligned:candidates[0].votes[i]===start}} transform={`translate(${xTime(time)} 49)`}>
+              <circle r="23"/>
+              <text>{pairNames[i]}</text>
+            </g>)}
+          </g>
+        </svg>
+        <p class="mono">{cs?"Nahrávka":"Recording"} <span data-record>A</span></p>
+      </div>
+      <p class="answer" role="status" aria-atomic="true">{voteText(0,start,cs)}</p>
+    </div>
+  </div>
+  <details>
+    <summary>{cs?"Porovnat obě nahrávky a zkontrolovat výpočet":"Compare both recordings and check the arithmetic"}</summary>
+    <div class="solution">
+      <table>
+        <caption>{cs?"Čas prvního vrcholu v sekundách":"First peak time in seconds"}</caption>
+        <thead><tr>
+          <th scope="col">{cs?"Otisk":"Pair"}</th><th scope="col">{cs?"Úryvek":"Clip"}</th>
+          <th scope="col">A</th><th scope="col">B</th>
+          <th scope="col">{cs?"Posun A":"Shift A"}</th><th scope="col">{cs?"Posun B":"Shift B"}</th>
+        </tr></thead>
+        <tbody>
+          {excerpt.map((t,i)=><tr>
+            <th scope="row">{pairNames[i]}</th><td>{t}</td>
+            {candidates.map(c=><td>{c.times[i]??"—"}</td>)}
+            {candidates.map(c=><td class:list={{aligned:c.votes[i]===c.peak}}>{c.votes[i]===null?"—":"+"+c.votes[i]}</td>)}
+          </tr>)}
+        </tbody>
+      </table>
+      <div class="prose">
+        <p>{cs?"Otisk R je v úryvku v čase 6 s a v nahrávce B v čase 10 s. Rozdíl 10 − 6 dává začátek ve 4. sekundě. Stejný výsledek vychází ještě čtyřikrát. Pomlčka označuje chybějící otisk.":"Pair R starts at 6 s in the excerpt and at 10 s in B. Subtract 6 from 10 to get a start at 4 s. Four more pairs agree. A dash means the pair is missing."}</p>
+        <p>{cs?"Nahrávka A má sedm společných otisků, ale na stejném posunu se shodnou nejvýše dva. V B se jich shodne pět. Proto je B lepší časovou shodou.":"A shares seven pairs but at most two agree on a start time. In B, five agree. That makes B the better temporal match."}</p>
+        <p class="note">{cs?"Ukázka pracuje s celými sekundami a každému otisku dává stejnou váhu. Skutečný YEZAM porovnává mnohem kratší intervaly a posuzuje i další podmínky. Cvičení nepoužívá mikrofon ani zvukové nahrávky.":"The exercise gives each pair equal weight and uses whole seconds. YEZAM works at much finer time intervals and applies additional tests. This exercise uses no microphone or audio files."}</p>
+      </div>
+    </div>
+  </details>
+</section>
+<script>
+  import {initMatching} from "../../scripts/match-view";
+  const lab=document.querySelector<HTMLElement>(".match-study");
+  if(lab)initMatching(lab);
+</script>
+<style>
+.match-study {border-top:1px solid currentColor;border-bottom:1px solid var(--line);padding-top:2rem}
+h2 {font-size:clamp(2rem,4vw,4.2rem);margin:.35em 0}
+.lede {max-width:48em}
+.experiment,.solution {display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);align-items:start;gap:clamp(1.7rem,4vw,4.4rem);margin:2.5rem 0 1.75rem}
+fieldset {min-width:0}
+legend {font-size:1.04rem;font-weight:600;margin-bottom:.75rem;padding:0}
+label {position:relative;cursor:pointer;display:inline-flex}
+input {position:absolute;width:100%;height:100%;margin:0;cursor:pointer;opacity:0}
+input:focus-visible+span {outline:3px solid var(--blue);outline-offset:3px}
+.candidates label {width:calc(50% - .38rem)}
+.candidates label+label {margin-left:.76rem}
+.candidates span {display:flex;align-items:center;justify-content:center;text-align:center;width:100%;border:1px solid #838590;min-height:44px;font-size:.93rem;letter-spacing:-.03em;font-weight:600}
+.candidates input:checked+span {color:white;background:var(--blue);border-color:var(--blue)}
+.candidates input:hover+span {border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.positions {margin:1.8rem 0 1rem}
+.bins {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(.19rem,.44vw,.5rem)}
+.bins label {min-width:0}
+.bin {display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100%;background:#e8ebf3;min-height:7.8rem;gap:.22rem;padding:.38em 0 .45em}
+.count {color:var(--muted);font:500 .84rem var(--mono)}
+.bar {background:#667dbb;width:57%;height:calc(var(--count)*.84rem + 1px)}
+.second {font:600 .85rem var(--body);letter-spacing:-.04em}
+input:checked+.bin {background:var(--blue);color:white}
+input:checked+.bin .count {color:white}
+input:checked+.bin .bar {background:#ff935c}
+input:hover+.bin {box-shadow:inset 0 0 0 2px var(--blue)}
+.peak {background:var(--ink);color:white;min-height:44px;border-radius:24px;padding:.7rem 1.15rem;margin-top:1.1rem;font-size:.925rem;font-weight:550}
+.peak:hover {background:var(--blue)}
+.scope {background:#0b153c;color:white;padding:clamp(1.25rem,2.4vw,2.8rem)}
+.illustration p {font-size:.875rem;display:flex;justify-content:space-between}
+.illustration p span {color:#ffd0ad}
+.illustration svg {width:100%;height:auto;margin:1.25rem 0}
+.illustration :is(rect,circle){fill:#e2ebff}
+.illustration .aligned :is(rect,circle){fill:#ff7849}
+.illustration text {fill:var(--ink);font:700 30px var(--mono);text-anchor:middle;dominant-baseline:central}
+.wire {stroke:#99b2f3;stroke-width:2.6;stroke-dasharray:7 6}
+.wire.aligned {stroke:#ff7849;stroke-width:6;stroke-dasharray:none}
+[data-lane=b],.scope[data-sample=b] [data-lane=a] {display:none}
+.scope[data-sample=b] [data-lane=b] {display:block}
+.answer {border-top:1px solid #6c7492;padding-top:1em;margin-top:1em;font:550 clamp(1.35rem,2.1vw,2.35rem)/1.22 var(--display);letter-spacing:-.045em;min-height:3.55em}
+summary {font-size:1.05rem;font-weight:550;border-top:1px solid var(--line);padding:1.1rem 0}
+.solution {margin-top:1rem}
+table {border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption {text-align:left;font-weight:550;padding-bottom:.6em}
+td,th {border-bottom:1px solid var(--line);text-align:center;padding:.5rem .18em}
+thead th {font-size:.86rem}
+td.aligned {color:var(--blue);background:var(--wash);font-weight:680}
+@media (max-width:62rem){
+  .experiment,.solution {grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-block:1.75rem}
+  .experiment {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+  .second {font-size:.8rem}
+  .illustration svg {margin:1rem 0}
+}
+@media (max-width:48rem){
+  .experiment {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .control {display:contents}
+  .candidates {grid-row:1}
+  .scope {grid-row:2}
+  .positions {grid-row:3;margin:.35rem 0 0}
+  .peak {margin-top:0;justify-self:start}
+  .scope {padding:1rem}
+  .scope .mono {font-size:.75rem}
+  .illustration svg {margin:.75rem 0}
+  .illustration text {font-size:35px}
+  .answer {padding-top:.75em;margin-top:.75em;min-height:3.2em}
+  .bin {min-height:7rem}
+  .bar {height:calc(var(--count)*.7rem + 1px)}
+  .solution table {font-size:.9rem}
+  thead th {font-size:.75rem}
+}
+@media(forced-colors:active){
+  .illustration {forced-color-adjust:none;background:#0b153c;color:white;padding:.5rem}
+  input:checked+span {forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+  .bar {background:ButtonText}
+  td.aligned {text-decoration:underline}
+}
+@media print {.candidates,.positions,.peak {display:none}}
+</style>

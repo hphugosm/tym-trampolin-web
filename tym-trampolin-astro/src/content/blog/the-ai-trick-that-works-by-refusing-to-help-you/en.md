@@ -3,17 +3,20 @@ title: "The AI Trick That Works by Refusing to Help You"
 description: "Why getting less help from artificial intelligence might actually make you a better student. Read the research and try the interactive 30-second challenge."
 author: "Hugo Kubíček"
 publishedAt: "2026-10-20"
+updatedAt: "2026-12-29"
 draft: false
 presentation: "shake-study"
-readingMinutes: 3
+readingMinutes: 5
 tags: ["AI", "Learning", "SHAKE Magazine"]
 magazine:
   name: "SHAKE Magazine"
+  issue: "October 2026 · online"
+  url: "https://sites.google.com/acga.cz/shake-magazine-october-2026/home/tech-corner"
 ---
 
 Artificial intelligence has become an everyday part of studying, allowing students to solve difficult problems, understand complicated topics and complete assignments faster than ever before. Whenever we get stuck, the answer is usually just a few clicks away. However, while AI makes studying easier, recent research suggests that this convenience might come at an unexpected cost. What if getting help too quickly is actually preventing us from learning?
 
-In research published in 2026, Stefanos Poulidis, Hamsa Bastani and Osbert Bastani investigated how access to artificial intelligence influences learning. Over a period of 12 weeks, they studied more than 200 chess-club students who were learning with AI assistance. Both groups received guidance from AI, but one group had the additional option of requesting help whenever they wanted. Surprisingly, students who could ask for extra assistance improved their chess performance by approximately **30%, while those with more restricted access improved by 64%.**
+In their working paper, Stefanos Poulidis, Hamsa Bastani and Osbert Bastani investigated how access to artificial intelligence influences learning. Over a period of 12 weeks, they studied more than 200 chess-club students who were learning with AI assistance. Both groups received guidance from AI, but one group had the additional option of requesting help whenever they wanted. Surprisingly, students who could ask for extra assistance improved their chess performance by approximately **30%, while those with more restricted access improved by 64%.**
 
 <!-- shake:results -->
 

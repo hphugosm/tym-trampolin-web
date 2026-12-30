@@ -7,14 +7,16 @@ import type {
 } from '../../types/dashboard';
 
 const ASOF = 'ukázková data';
+// Anchor all examples to one fictional date so rebuilding a revision is deterministic.
+const sampleTime = Date.UTC(2026, 0, 15, 12, 0);
 
 // deterministický „náhodný" průběh (žádné Math.random — kvůli stabilnímu buildu)
 function series(n: number, seed: number, base: number, amp: number) {
   const out = [];
-  const today = new Date();
+  const today = new Date(sampleTime);
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(today);
-    d.setDate(d.getDate() - i);
+    d.setUTCDate(d.getUTCDate() - i);
     const v = Math.round(base + amp * (0.5 + 0.5 * Math.sin((i + seed) * 0.7) * Math.cos((i + seed) * 0.31)));
     out.push({ day: d.toISOString().slice(0, 10), count: Math.max(0, v) });
   }
@@ -24,21 +26,21 @@ function series(n: number, seed: number, base: number, amp: number) {
 export const MOCK_GITHUB: GithubStats = {
   meta: { source: 'mock', asOf: ASOF, note: 'Ve F2 nahradí veřejné GitHub API' },
   commits30d: 84,
-  lastDeploy: { at: new Date().toISOString(), status: 'success', sha: '03df75d' },
+  lastDeploy: { at: new Date(sampleTime).toISOString(), status: 'success', sha: '03df75d' },
   stars: 3,
   forks: 1,
   openIssues: 2,
   contributors: 1,
   commitsByDay: series(30, 2, 2, 4),
   recentRuns: [
-    { name: 'Deploy Astro site', status: 'success', at: new Date(Date.now() - 3.6e6).toISOString() },
-    { name: 'Deploy Astro site', status: 'success', at: new Date(Date.now() - 9e6).toISOString() },
-    { name: 'Deploy Astro site', status: 'failure', at: new Date(Date.now() - 8.6e7).toISOString() },
+    { name: 'Deploy Astro site', status: 'success', at: new Date(sampleTime - 3.6e6).toISOString() },
+    { name: 'Deploy Astro site', status: 'success', at: new Date(sampleTime - 9e6).toISOString() },
+    { name: 'Deploy Astro site', status: 'failure', at: new Date(sampleTime - 8.6e7).toISOString() },
   ],
 };
 
 export const MOCK_AI: AiUsage = {
-  meta: { source: 'mock', asOf: ASOF, note: 'Higgsfield nemá veřejné API — plnit ručně' },
+  meta: { source: 'mock', asOf: ASOF, note: 'Modelový přehled kreditů' },
   higgsfieldCreditsUsed: 390,
   higgsfieldCreditsTotal: 600,
   byType: [
@@ -48,8 +50,8 @@ export const MOCK_AI: AiUsage = {
   ],
   spendByMonth: series(6, 5, 40, 30),
   recent: [
-    { at: new Date(Date.now() - 8.6e7).toISOString(), kind: 'video', detail: 'intro_nerudovka.mp4 (kling3 turbo)' },
-    { at: new Date(Date.now() - 1.7e8).toISOString(), kind: 'obrázek', detail: 'og-default.png (nano banana)' },
+    { at: new Date(sampleTime - 8.6e7).toISOString(), kind: 'video', detail: 'intro_nerudovka.mp4 (kling3 turbo)' },
+    { at: new Date(sampleTime - 1.7e8).toISOString(), kind: 'obrázek', detail: 'og-default.png (nano banana)' },
   ],
 };
 
@@ -67,7 +69,7 @@ export const MOCK_INFRA: InfraStatus = {
     { label: 'doom_scores', value: 0, accent: 'rose' },
   ],
   buildSizeMb: 59,
-  lastBuild: new Date(Date.now() - 3.6e6).toISOString(),
+  lastBuild: new Date(sampleTime - 3.6e6).toISOString(),
 };
 
 export const MOCK_FINANCE: FinanceData = {
@@ -86,19 +88,19 @@ export const MOCK_FINANCE: FinanceData = {
   budgetTarget: 5000,
   balance: 596,
   ledger: [
-    { at: new Date(Date.now() - 2e8).toISOString(), label: 'Příspěvek — Sofi', amount: 191, kind: 'in' },
-    { at: new Date(Date.now() - 3e8).toISOString(), label: 'Příspěvek — Dominik', amount: 150, kind: 'in' },
-    { at: new Date(Date.now() - 4e8).toISOString(), label: 'Higgsfield kredity', amount: -120, kind: 'out' },
+    { at: new Date(sampleTime - 2e8).toISOString(), label: 'Ukázkový příspěvek A', amount: 191, kind: 'in' },
+    { at: new Date(sampleTime - 3e8).toISOString(), label: 'Ukázkový příspěvek B', amount: 150, kind: 'in' },
+    { at: new Date(sampleTime - 4e8).toISOString(), label: 'Higgsfield kredity', amount: -120, kind: 'out' },
   ],
 };
 
 export const MOCK_COLLABS: CollabData = {
   meta: { source: 'mock', asOf: ASOF, note: 'Ve F3 Supabase tabulka tt_partners' },
   partners: [
-    { id: 'p1', name: 'Ukázková tech firma', stage: 'jednání', pkg: 'Partner projektu', value: 15000, lastContact: new Date(Date.now() - 3e8).toISOString() },
-    { id: 'p2', name: 'Lokální médium', stage: 'oslovený', pkg: 'Mediální partner', lastContact: new Date(Date.now() - 6e8).toISOString() },
-    { id: 'p3', name: 'Gymnázium Amazon', stage: 'aktivní', pkg: 'In-kind partner', lastContact: new Date(Date.now() - 1e9).toISOString() },
-    { id: 'p4', name: 'Ukázkový sponzor', stage: 'domluveno', pkg: 'Podporovatel', value: 5000, lastContact: new Date(Date.now() - 2e8).toISOString() },
+    { id: 'p1', name: 'Ukázková tech firma', stage: 'jednání', pkg: 'Partner projektu', value: 15000, lastContact: new Date(sampleTime - 3e8).toISOString() },
+    { id: 'p2', name: 'Lokální médium', stage: 'oslovený', pkg: 'Mediální partner', lastContact: new Date(sampleTime - 6e8).toISOString() },
+    { id: 'p3', name: 'Ukázkové gymnázium', stage: 'aktivní', pkg: 'In-kind partner', lastContact: new Date(sampleTime - 1e9).toISOString() },
+    { id: 'p4', name: 'Ukázkový sponzor', stage: 'domluveno', pkg: 'Podporovatel', value: 5000, lastContact: new Date(sampleTime - 2e8).toISOString() },
   ],
 };
 
@@ -114,16 +116,16 @@ export const MOCK_ACHIEVEMENTS: AchievementsData = {
   records: [
     { label: 'Nejlepší den (návštěvy)', value: '—' },
     { label: 'Nejsledovanější projekt', value: 'DOOM Bounce 2.0' },
-    { label: 'Soutěžní umístění', value: '3. místo DemocraTICon 2026' },
+    { label: 'Soutěžní umístění', value: 'Ukázka výsledku v soutěži' },
   ],
 };
 
 export const MOCK_LOGS: LogsData = {
   meta: { source: 'mock', asOf: ASOF, note: 'Ve F3 reálné deploy/error logy' },
   entries: [
-    { at: new Date(Date.now() - 3.6e6).toISOString(), source: 'deploy', severity: 'ok', text: 'Deploy 03df75d proběhl úspěšně' },
-    { at: new Date(Date.now() - 4e6).toISOString(), source: 'event', severity: 'info', text: 'project_detail_view — /projekty/doom-bounce/' },
-    { at: new Date(Date.now() - 9e6).toISOString(), source: 'deploy', severity: 'ok', text: 'Deploy 4bf63a6 proběhl úspěšně' },
-    { at: new Date(Date.now() - 8.6e7).toISOString(), source: 'error', severity: 'warn', text: 'Historický „pages build" job selhal (neškodné)' },
+    { at: new Date(sampleTime - 3.6e6).toISOString(), source: 'deploy', severity: 'ok', text: 'Deploy 03df75d proběhl úspěšně' },
+    { at: new Date(sampleTime - 4e6).toISOString(), source: 'event', severity: 'info', text: 'project_detail_view — /projekty/doom-bounce/' },
+    { at: new Date(sampleTime - 9e6).toISOString(), source: 'deploy', severity: 'ok', text: 'Deploy 4bf63a6 proběhl úspěšně' },
+    { at: new Date(sampleTime - 8.6e7).toISOString(), source: 'error', severity: 'warn', text: 'Historický „pages build" job selhal (neškodné)' },
   ],
 };

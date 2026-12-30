@@ -1,0 +1,98 @@
+{
+  "fixed": {
+    "F16": {
+      "capex": 175675000000,
+      "lcc": 233329205788.05267,
+      "restore": 88
+    },
+    "F16P": {
+      "capex": 177100000000,
+      "lcc": 234893623577.76562,
+      "restore": 87
+    },
+    "F24": {
+      "capex": 176875000000,
+      "lcc": 235326712812.3495,
+      "restore": 88
+    },
+    "F24P": {
+      "capex": 178300000000,
+      "lcc": 236891130602.06244,
+      "restore": 87
+    }
+  },
+  "changed": [
+    {
+      "id": "R3-H01",
+      "before": 85.25,
+      "after": 83.5,
+      "delta": -1.75
+    },
+    {
+      "id": "R3-H03",
+      "before": 77,
+      "after": 67.75,
+      "delta": -9.25
+    },
+    {
+      "id": "R3-H07",
+      "before": 88,
+      "after": 87,
+      "delta": -1
+    },
+    {
+      "id": "central-Dsurprise",
+      "before": 68.75,
+      "after": 48.75,
+      "delta": -20
+    },
+    {
+      "id": "forecast-0-R",
+      "before": 68.75,
+      "after": 48.75,
+      "delta": -20
+    },
+    {
+      "id": "forecast-0-W",
+      "before": 68.75,
+      "after": 48.75,
+      "delta": -20
+    },
+    {
+      "id": "half-ramp-L",
+      "before": 34.5,
+      "after": 39.25,
+      "delta": 4.75
+    },
+    {
+      "id": "half-ramp-R",
+      "before": 35,
+      "after": 41.5,
+      "delta": 6.5
+    },
+    {
+      "id": "half-ramp-W",
+      "before": 35,
+      "after": 41.5,
+      "delta": 6.5
+    },
+    {
+      "id": "old-holdout-TRAINING-1571",
+      "before": 28.5,
+      "after": 27.75,
+      "delta": -0.75
+    },
+    {
+      "id": "old-holdout-TRAINING-179",
+      "before": 36.5,
+      "after": 34.75,
+      "delta": -1.75
+    },
+    {
+      "id": "weather_multiplier-0.8-W",
+      "before": 28.25,
+      "after": 27.75,
+      "delta": -0.5
+    }
+  ]
+}

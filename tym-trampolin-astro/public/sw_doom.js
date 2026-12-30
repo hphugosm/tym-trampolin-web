@@ -1,5 +1,5 @@
 /* Service worker pro DOOM BOUNCE — cache-first pro herní assety, síť pro zbytek webu. */
-const CACHE = 'doom-bounce-v8';
+const CACHE = 'doom-bounce-v11';
 
 const CORE = [
   'tym_trampolin_doom.html',
@@ -45,42 +45,39 @@ function isDoomAsset(url) {
   if (u.origin !== self.location.origin) return false;
   const path = u.pathname;
   const file = path.split('/').pop();
-  if (RUNTIME_PREFIXES.some(p => path.includes(p))) return true;
-  if (CORE.includes(file) || RUNTIME_FILES.includes(file)) return true;
+  if (RUNTIME_PREFIXES.some(p => path.startsWith(p))) return true;
+  if (path === '/' + file && (CORE.includes(file) || RUNTIME_FILES.includes(file))) return true;
   return false;
 }
 
-self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET' || !isDoomAsset(req.url)) return; // zbytek webu jde normálně na síť
-
-  const isHtml = req.url.includes('tym_trampolin_doom.html') || req.mode === 'navigate';
-
-  if (isHtml) {
-    // HTML: network-first, cache jen jako offline fallback — updaty hry se projeví hned
-    event.respondWith(
-      fetch(req).then(resp => {
-        if (resp && resp.status === 200) {
-          const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return resp;
-      }).catch(() => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })))
-    );
-    return;
+async function respond(req, url) {
+  // Cache API stores the response URL too, even when the key is clean.
+  const key = url.origin + url.pathname;
+  const html = url.pathname === '/tym_trampolin_doom.html' || req.mode === 'navigate';
+  const cache = await caches.open(CACHE).catch(() => undefined);
+  const local = async () => cache?.match(key).catch(() => undefined);
+  if (!html && !url.search) {
+    const hit = await local();
+    if (hit) return hit;
   }
+  let response;
+  try {
+    response = await fetch(req);
+  } catch (error) {
+    const hit = await local();
+    if (hit) return hit;
+    throw error;
+  }
+  if (cache && response.status === 200 && !response.redirected && !url.search &&
+      response.url === key && !req.headers.has('Range')) {
+    // Lack of space must not prevent a successful network response.
+    await cache.put(key, response.clone()).catch(() => {});
+  }
+  return response;
+}
 
-  // média a hudba: cache-first (neměnné soubory)
-  event.respondWith(
-    caches.open(CACHE).then(cache =>
-      cache.match(req, { ignoreSearch: true }).then(hit => {
-        if (hit) return hit;
-        return fetch(req).then(resp => {
-          // media servery vrací 206 na range requesty — cachovat jen plné 200
-          if (resp && resp.status === 200) cache.put(req, resp.clone());
-          return resp;
-        });
-      })
-    )
-  );
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !isDoomAsset(request.url)) return;
+  event.respondWith(respond(request, new URL(request.url)));
 });

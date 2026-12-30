@@ -32,34 +32,35 @@ import Panel from '../../components/dashboard/Panel.astro';
   </style>
 
   <script>
-    import { fetchOverview, AuthError, fmtDay, fmtNum, esc } from '../../scripts/dashboard';
+    import { onOverview, fmtNum, esc, type Overview } from '../../scripts/dashboard';
     const fill = (k:string,html:string)=>{const e=document.querySelector(`[data-fill="${k}"]`); if(e)e.innerHTML=html;};
     const setK = (k:string,v:string|number)=>{const e=document.querySelector(`[data-k="${k}"]`); if(e)e.textContent=String(v);};
-    let cache:any = null;
+    let cache: Overview['doom'] | undefined;
     let tab = 'campaign';
 
     function board() {
       if (!cache) return;
-      const dm = cache.doom || {};
+      const dm = cache;
       if (tab === 'campaign') {
         const rows = dm.top_campaign || [];
-        fill('board', rows.length ? table(['#','Jméno','Skóre','Vlna','Výhra'], rows.map((r:any,i:number)=>[String(i+1),esc(r.name),fmtNum(r.score),String(r.wave),r.victory?'🏆':'—'])) : empty());
+        fill('board', rows.length ? table(['#','Jméno','Skóre','Vlna','Výhra'], rows.map((r:any,i:number)=>[String(i+1),r.name,fmtNum(r.score),String(r.wave),r.victory?'🏆':'—'])) : empty());
       } else if (tab === 'bossrush') {
         const rows = dm.top_bossrush || [];
-        fill('board', rows.length ? table(['#','Jméno','Čas','Zabití'], rows.map((r:any,i:number)=>[String(i+1),esc(r.name),fmtTime(r.time_sec),String(r.kills)])) : empty());
+        fill('board', rows.length ? table(['#','Jméno','Čas','Zabití'], rows.map((r:any,i:number)=>[String(i+1),r.name,fmtTime(r.time_sec),String(r.kills)])) : empty());
       } else {
         const rows = dm.top_daily || [];
-        fill('board', rows.length ? table(['#','Jméno','Skóre','Vlna'], rows.map((r:any,i:number)=>[String(i+1),esc(r.name),fmtNum(r.score),String(r.wave)])) : empty('Dnes zatím nikdo nehrál denní výzvu.'));
+        fill('board', rows.length ? table(['#','Jméno','Skóre','Vlna'], rows.map((r:any,i:number)=>[String(i+1),r.name,fmtNum(r.score),String(r.wave)])) : empty('Dnes zatím nikdo nehrál denní výzvu.'));
       }
     }
     const fmtTime = (s:number) => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
     const empty = (m='Zatím žádné hry — leaderboard se naplní, jak lidé začnou hrát.') => `<p class="dash-muted text-sm">${m}</p>`;
-    const table = (cols:string[],rows:string[][]) => `<div class="dash-scroll"><table class="dash-table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===0||i>1?'dash-mono':''} ${i===0?'text-[var(--color-text-muted)]':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const table = (cols:string[],rows:string[][]) => `<div class="dash-scroll"><table class="dash-table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===0||i>1?'dash-mono':''} ${i===0?'text-[var(--color-text-muted)]':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-    async function render() {
-      try { cache = await fetchOverview(); }
-      catch (e) { if (e instanceof AuthError) document.dispatchEvent(new Event('tt:authfail')); return; }
-      const dm = cache.doom || {};
+    onOverview('doom', overview => {
+      wireTabs();
+      cache = overview.doom;
+      if (!cache) return;
+      const dm = cache;
       setK('games', fmtNum(dm.total_games||0));
       setK('players', fmtNum(dm.unique_players||0));
       setK('victory', (dm.victory_rate||0)+' %');
@@ -73,10 +74,10 @@ import Panel from '../../components/dashboard/Panel.astro';
 
       const hist = dm.wave_histogram || [];
       const hmax = Math.max(1, ...hist.map((x:any)=>x.count));
-      fill('hist', hist.length ? `<div class="flex items-end gap-1 h-28">${hist.map((x:any)=>`<div class="flex-1 flex flex-col items-center gap-1"><div style="width:100%;background:var(--color-rose);opacity:.7;height:${Math.round(x.count/hmax*100)}%;min-height:2px;" title="Vlna ${x.wave}: ${x.count}"></div><span class="dash-mono text-[9px] text-[var(--color-text-muted)]">${x.wave}</span></div>`).join('')}</div>` : empty('Zatím žádné hry.'));
+      fill('hist', hist.length ? `<div class="flex items-end gap-1 h-28">${hist.map((x:any)=>`<div class="flex-1 flex flex-col items-center gap-1"><div style="width:100%;background:var(--color-rose);opacity:.7;height:${Math.round(x.count/hmax*100)}%;min-height:2px;" title="Vlna ${esc(x.wave)} · ${esc(x.count)}"></div><span class="dash-mono text-[9px] text-[var(--color-text-muted)]">${esc(x.wave)}</span></div>`).join('')}</div>` : empty('Zatím žádné hry.'));
 
       board();
-    }
+    });
 
     function wireTabs() {
       document.querySelectorAll('.dm-tab').forEach((b) => {
@@ -87,8 +88,8 @@ import Panel from '../../components/dashboard/Panel.astro';
         });
       });
     }
-    wireTabs(); render();
-    document.addEventListener('tt:auth', render);
-    document.addEventListener('astro:page-load', () => { wireTabs(); render(); });
+    const clear = () => { cache = undefined; tab = 'campaign'; };
+    document.addEventListener('astro:before-swap', clear);
+    document.addEventListener('tt:authfail', clear);
   </script>
 </DashboardLayout>

@@ -16,8 +16,8 @@ samostatný redakční editor ani formulář pro nahrávání článků.
    povinné hlavičky. Zobrazí se v odděleném bloku **Na webu navíc**.
    Když není potřeba, soubor vynech.
 4. Nech `draft: true`, dokud text není hotový. Pro publikování nastav
-   `draft: false`, zkontroluj náhled a změny ulož a pushni do větve `main`.
-   GitHub Actions pak web automaticky nasadí.
+   `draft: false`. Náhled zkontroluj ve vlastní větvi a změnu odešli do pull requestu.
+   Sloučení schváleného obsahu do `main` spustí nasazení webu.
 
 ```yaml
 ---
@@ -36,7 +36,7 @@ magazine:
 ```
 
 Ukázkové údaje o čísle a stranách nahraď údaji skutečného článku. `magazine`,
-`issue`, `pages`, `url` i `tags` jsou volitelné; neznámé údaje vynech.
+`issue`, `pages`, `url` i `tags` jsou volitelné. Neznámé údaje vynech.
 `title`, `description`, `author` a `publishedAt` jsou povinné.
 Datum piš v uvozovkách jako `"YYYY-MM-DD"`. Při pozdější úpravě přidej
 `updatedAt: "YYYY-MM-DD"`; původní datum neměň. Články s budoucím datem se při
@@ -54,7 +54,7 @@ v `en.extra.md`. České doplnění se do anglického článku automaticky nekop
 Každý článek má vlastní stav vydání v každém jazyce. Rozpracovaný překlad se
 nezveřejní. V přehledu se článek objeví jednou, přednostně v aktuálním jazyce.
 Chybí-li překlad, přehled nabídne dostupnou verzi a označí její jazyk.
-V detailu bude nepřeložený jazyk neaktivní; nevytváříme prázdné překlady.
+Když chybí překlad, detail nabídne pouze dostupný jazyk.
 
 ## Obrázky, zdroje a doplňky
 
@@ -71,8 +71,8 @@ Soubory dej do `public/media/blog/nazev-clanku/`. V Markdownu odkazuj napříkla
 Obrázky zmenši na rozumnou velikost, použij WebP nebo JPEG a napiš popis
 pro čtečky obrazovky. Pro dlouhé video použij odkaz na přehrání.
 `cs.extra.md` může obsahovat libovolně dlouhý doplňující text i stejné typy materiálů.
-Veřejné soubory v `public/` jsou přístupné i při `draft: true` — soukromé materiály
-tam ukládej až při vydání.
+Soubory v `public/` jsou přístupné i při `draft: true`. Soukromé materiály
+do veřejného repozitáře nepatří.
 
 ## Kontrola před vydáním
 
@@ -83,6 +83,14 @@ npm run verify:site
 ```
 
 Náhled přes `npm run dev` zobrazuje jen vydané články. Pro místní kontrolu
-rozpracovaného textu nastav dočasně `draft: false`; před commitem ho vrať na
+rozpracovaného textu nastav dočasně `draft: false`. Před commitem ho vrať na
 `true`, pokud článek ještě nechceš vydat. Zkontroluj také druhý jazyk, odkazy,
 zdrojové číslo časopisu a zobrazení na telefonu.
+
+## Adresy a interaktivní obsah
+
+Výchozí typ článku `standard` používá běžnou čtecí šablonu a v přehledu má datum, jazyk a autora. Článek se v každé jazykové variantě přehledu zobrazí jednou. Odkaz na nepřeložený článek nese jazyk cílového textu. Nadpisy ve vlastním textu a v doplňku mají v HTML odlišné předpony, takže se mohou opakovat i názvy kapitol.
+
+Výchozí část adresy vychází z názvu složky. Když je nutné zachovat dvě odlišné zveřejněné adresy překladu, použij [blog-slugs.json](src/i18n/blog-slugs.json). U každé dvojice zkontroluj obousměrné odkazy a sitemapu. Obě stránky již založené jazykové dvojice mají zůstat dostupné.
+
+Typ `presentation: shake-study` patří [zvláštní studii SHAKE](SHAKE-ARTICLE.md). Vyžaduje tři značky v těle článku a vlastní interaktivní ukázku. Další záznamy v `publishedWriting` v [blog.ts](src/data/blog.ts) odkazují na vydané články v časopise. Nezakládají nové kopie textů na tomto webu.

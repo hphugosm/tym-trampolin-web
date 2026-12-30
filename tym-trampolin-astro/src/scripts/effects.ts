@@ -20,6 +20,7 @@ function initEffects() {
   document.querySelectorAll<HTMLButtonElement>("[data-effects-toggle]").forEach(button => {
     if (button.dataset.ready) return;
     button.dataset.ready = "1";
+    button.hidden = false;
     button.addEventListener("click", () => {
       const mode = document.documentElement.dataset.effects === "reduced" ? "system" : "reduced";
       document.documentElement.dataset.effects = mode;

@@ -50,10 +50,10 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
             </a>
             <a href="#briefing" class="doom-text-link">{tr("Mission briefing", "Zadání mise")} <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="doom-hero-note doom-mono">{tr("No install. Straight into the browser.", "Bez instalace. Přímo v prohlížeči.")}</p>
+          <p class="doom-hero-note doom-mono">{tr("Individual project by Hugo Kubíček · Game in Czech", "Samostatná práce Huga Kubíčka · Hra v češtině")}</p>
           <div class="doom-menu-settings doom-mono">
             <p id="doom-menu-hint"><kbd>↑ ↓</kbd> {tr("Select", "Výběr")} <span aria-hidden="true">/</span> <kbd>ENTER</kbd> {tr("Confirm", "Potvrdit")}</p>
-            <button type="button" data-effects-toggle aria-pressed="false" data-system={tr("Reduce effects", "Omezit efekty")} data-reduced={tr("Reduced effects on", "Efekty omezeny")}>{tr("Reduce effects", "Omezit efekty")}</button>
+            <button type="button" hidden data-effects-toggle aria-pressed="false" data-system={tr("Reduce effects", "Omezit efekty")} data-reduced={tr("Reduced effects on", "Efekty omezeny")}>{tr("Reduce effects", "Omezit efekty")}</button>
           </div>
         </div>
         <figure class="doom-cover">
@@ -79,6 +79,7 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
       <a href="#play"><span>03</span> {tr("Play", "Hrát")}</a>
     </nav>
 
+    <span id="dc-briefing"></span>
     <section id="briefing" class="doom-section" aria-labelledby="doom-briefing-title" data-track-view="project_detail_view" data-track-meta={JSON.stringify({ project: project.id, locale })}>
       <div class="doom-section-heading"><span class="doom-level">01</span><h2 id="doom-briefing-title">{tr("Mission briefing", "Zadání mise")}</h2><span class="doom-section-rule" aria-hidden="true"></span></div>
       <div class="doom-briefing-grid">
@@ -92,17 +93,18 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
           <h3>{labels.technology}</h3>
           <ul class="doom-stack">{project.stack.map(item => <li>{item === "AI animation" ? tr(item, "AI animace") : item === "AI voices" ? tr(item, "AI hlasy") : item}</li>)}</ul>
         </div>
-        <figure class="doom-cutscene doom-panel">
+        <figure id="dc-cutscene-title" class="doom-cutscene doom-panel">
           <div class="doom-panel-label doom-mono"><span>{tr("Cutscene preview", "Ukázka animace")}</span><span>cmd</span></div>
-          <video controls muted playsinline preload="none" poster="/media/previews/doom-cmd.webp" aria-label={tr("DOOM Bounce: AI-animated introduction of cmd", "DOOM Bounce: AI animovaný úvod bosse cmd")}>
+          <video controls muted playsinline preload="none" poster="/media/previews/doom-cmd.webp" aria-describedby="cmd-description" aria-label={tr("DOOM Bounce: AI-animated introduction of cmd", "DOOM Bounce: AI animovaný úvod bosse cmd")}>
             <source src="/media/previews/doom-cmd.mp4" type="video/mp4" />
             <a href="/media/previews/doom-cmd.mp4">{tr("Watch the animation", "Přehrát animaci")}</a>
           </video>
-          <figcaption><span class="doom-kicker">{tr("From code to cutscene", "Od kódu k animaci")}</span><p>{tr("Custom game logic, AI-generated animations and voices. One experiment across programming and creative production.", "Vlastní herní logika, AI animace a hlasy. Jeden experiment napříč programováním a kreativní produkcí.")}</p></figcaption>
+          <figcaption><span class="doom-kicker">{tr("From code to cutscene", "Od kódu k animaci")}</span><p id="cmd-description">{tr("In this silent four-second clip, cmd types on a glowing keyboard. The view closes in on the green reflections in the character’s glasses.", "V této čtyřsekundové ukázce bez zvuku píše cmd na zářící klávesnici. Záběr se přiblíží k zeleným odleskům v brýlích postavy.")}</p></figcaption>
         </figure>
       </div>
     </section>
 
+    <span id="dc-bosses"></span>
     <section id="bosses" class="doom-section" aria-labelledby="doom-bosses-title">
       <div class="doom-section-heading"><span class="doom-level">02</span><h2 id="doom-bosses-title">{tr("Meet the bosses", "Seznam se s bossy")}</h2><span class="doom-section-rule" aria-hidden="true"></span></div>
       <p class="doom-section-intro">{tr("Four opponents from a campaign inspired by the DemocraTICon final. Each plays by different rules.", "Čtyři soupeři z kampaně inspirované finále DemocraTIConu. Každý hraje podle jiných pravidel.")}</p>
@@ -110,13 +112,14 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
         {bosses.map((boss, i) => <button type="button" data-doom-boss={boss.id} aria-controls={`boss-${boss.id}`} aria-pressed={i === 0 ? "true" : "false"} style={`--boss-color:${boss.color}`}><span class="doom-mono">{String(i + 1).padStart(2, "0")}</span><span>{boss.name}</span><span class="doom-boss-marker" aria-hidden="true">▶</span></button>)}
       </div>
       <div class="doom-boss-files">
-        {bosses.map(boss => <div id={`boss-${boss.id}`} class="doom-boss-panel doom-panel" data-doom-fx="boss" data-doom-boss-panel={boss.id} style={`--boss-color:${boss.color}`}>
-          <div class="doom-boss-art doom-pixel-art" data-doom-pixels="192"><img src={`/media/doom/boss_${boss.id}.webp`} alt={tr(`Game portrait of ${boss.name}`, `Herní portrét: ${boss.name}`)} width="1024" height="1024" loading="lazy" decoding="async" /><canvas aria-hidden="true"></canvas></div>
+        {bosses.map((boss,i) => <div id={`boss-${boss.id}`} class="doom-boss-panel doom-panel" data-doom-fx="boss" data-doom-boss-panel={boss.id} style={`--boss-color:${boss.color}`}>
+          <div id={`dc-boss-${i}`} class="doom-boss-art doom-pixel-art" data-doom-pixels="192"><img src={`/media/doom/boss_${boss.id}.webp`} alt={tr(`Game portrait of ${boss.name}`, `Herní portrét: ${boss.name}`)} width="1024" height="1024" loading="lazy" decoding="async" /><canvas aria-hidden="true"></canvas></div>
           <div class="doom-boss-copy"><p class="doom-kicker">{tr("Boss encounter", "Souboj s bossem")} <span aria-hidden="true">//</span> {tr("Wave", "Vlna")} {boss.wave}</p><h3>{boss.name}</h3><p class="doom-boss-type">{boss.type}</p><p>{boss.description}</p><a href="#play" class="doom-text-link">{tr("Meet them in game", "Potkej je ve hře")} <span aria-hidden="true">↗</span></a></div>
         </div>)}
       </div>
     </section>
 
+    <span id="dc-play"></span>
     <section id="play" class="doom-section" aria-labelledby="doom-play-title">
       <div class="doom-section-heading"><span class="doom-level">03</span><h2 id="doom-play-title">{tr("Your turn", "Teď hraješ ty")}</h2><span class="doom-section-rule" aria-hidden="true"></span></div>
       <div class="doom-game doom-machine" data-doom-game>
@@ -133,7 +136,7 @@ const related = ["website-studies", "real-estate-video"].map(id => projectById(i
       <p class="doom-game-note">{tr("On mobile, use the on-screen controls and turn your phone sideways. Open the game separately for more space. The game interface and voices are in Czech.", "Na mobilu použij dotykové ovládání a otoč telefon na šířku. Pro více místa otevři hru samostatně. Rozhraní hry i hlasy jsou v češtině.")}</p>
     </section>
 
-    <section class="doom-related doom-section" aria-labelledby="doom-related-title">
+    <section id="next-project-title" class="doom-related doom-section" aria-labelledby="doom-related-title">
       <h2 id="doom-related-title">{labels.related}</h2>
       <div>{related.map(p => <a href={projectPath(locale, p.id)}><span class="doom-kicker">{p.text[locale].category}</span><strong>{p.text[locale].title} <span aria-hidden="true">↗</span></strong><p>{p.text[locale].summary}</p></a>)}</div>
     </section>

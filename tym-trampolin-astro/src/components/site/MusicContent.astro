@@ -1,341 +1,114 @@
 ---
-import SectionHeading from "../SectionHeading.astro";
-import PageHeading from "./PageHeading.astro";
-import { choose, pageCopy } from "../../data/site";
+import { pageCopy } from "../../data/site";
 import type { Locale } from "../../i18n/routes";
-interface Props {
-  locale: Locale;
-}
-const { locale } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const brandGrad = "from-[#4fc8ff] to-[#7d8bff]";
-const tracks = [
-  {
-    id: "original",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Original",
-    genre: "original",
-    file: `${base}media/album/original.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "phonk1",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Phonk I",
-    genre: "phonk",
-    file: `${base}media/album/phonk1.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "phonk2",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Phonk II",
-    genre: "phonk",
-    file: `${base}media/album/phonk2.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "hardstyle1",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Hardstyle I",
-    genre: "hardstyle",
-    file: `${base}media/album/hardstyle1.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "hardstyle2",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Hardstyle II",
-    genre: "hardstyle",
-    file: `${base}media/album/hardstyle2.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "hooligans",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Hooligans",
-    genre: "hooligans",
-    file: `${base}media/album/hooligans.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "tribe1",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Tribe I",
-    genre: "tribe",
-    file: `${base}media/album/tribe1.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "tribe2",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Tribe II",
-    genre: "tribe",
-    file: `${base}media/album/tribe2.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "epic1",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Epic I",
-    genre: "epic",
-    file: `${base}media/album/epic1.mp3`,
-    color: brandGrad,
-  },
-  {
-    id: "epic2",
-    title: choose(locale, "TT Anthem", "Hymna TT"),
-    subtitle: "Epic II",
-    genre: "epic",
-    file: `${base}media/album/epic2.mp3`,
-    color: brandGrad,
-  },
-];
+import Arrow from "./Arrow.astro";
+interface Props {locale:Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+const tracks=[
+  ["original",cs?"Originál":"Original","original"],["phonk1","Phonk I","phonk"],
+  ["phonk2","Phonk II","phonk"],["hardstyle1","Hardstyle I","hardstyle"],
+  ["hardstyle2","Hardstyle II","hardstyle"],["hooligans","Hooligans","hooligans"],
+  ["tribe1","Tribe I","tribe"],["tribe2","Tribe II","tribe"],
+  ["epic1","Epic I","epic"],["epic2","Epic II","epic"],
+].map(([id,subtitle,genre])=>({id,subtitle,genre,file:`/media/album/${id}.mp3`,title:cs?"Hymna TT":"TT Anthem"}));
+const copy=pageCopy[l].music;
 ---
-
-<PageHeading
-  label={choose(
-    locale,
-    "Competition archive · 10 tracks",
-    "Soutěžní archiv · 10 skladeb",
-  )}
-  heading={pageCopy[locale].music.heading}
-  description={pageCopy[locale].music.description}
-/>
-<!-- NOW PLAYING -->
-<section class="relative z-10 rule py-12 px-5 md:px-10">
-  <div class="max-w-2xl mx-auto">
-    <div
-      class="bg-[var(--color-ink-2)] border-2 border-[var(--color-line-strong)] p-6 relative overflow-hidden"
-      id="player-card"
-    >
-      <div
-        class="absolute inset-0 opacity-20 transition-all duration-500"
-        id="player-bg"
-      ></div>
-      <canvas
-        id="visualizer"
-        class="absolute inset-x-0 bottom-0 h-16 w-full pointer-events-none opacity-70"
-        aria-hidden="true"
-      ></canvas>
-
-      <div class="relative flex items-center gap-6">
-        <!-- Vinyl -->
-        <div
-          class="shrink-0 w-20 h-20 rounded-full bg-gradient-to-br from-[var(--color-accent)]/30 to-[var(--color-accent-2)]/30 flex items-center justify-center border-2 border-white/10"
-          id="vinyl"
-        >
-          <div class="w-6 h-6 rounded-full bg-[var(--color-bg-deep)] border border-white/20"></div>
-        </div>
-
-        <div class="flex-1 min-w-0">
-          <div
-            class="text-xs text-[var(--color-text-muted)] uppercase tracking-wider mb-1"
-            id="now-genre"
-          >
-            ---
-          </div>
-          <div class="text-lg font-bold text-white truncate" id="now-title">
-            {choose(locale, "Choose a track", "Vyberte skladbu")}
-          </div>
-          <div
-            class="text-sm text-[var(--color-text-secondary)]"
-            id="now-subtitle"
-          >
-            ---
-          </div>
-
-          <!-- Progress bar -->
-          <div class="mt-3 flex items-center gap-3">
-            <span
-              class="text-xs text-[var(--color-text-muted)] font-mono w-10"
-              id="time-current"
-            >
-              0:00
-            </span>
-            <input id="progress-bar" type="range" min="0" max="1" step="1" value="0" disabled
-              aria-label={choose(locale, "Playback position", "Pozice přehrávání")}
-              class="min-w-0 flex-1 h-8 accent-[var(--color-accent)] cursor-pointer" />
-            <span
-              class="text-xs text-[var(--color-text-muted)] font-mono w-10 text-right"
-              id="time-total"
-            >
-              0:00
-            </span>
-          </div>
-        </div>
+<div class="wrap">
+  <header class="page-intro">
+    <p class="eyebrow">{copy.title} · 2026</p>
+    <h1>{copy.heading}</h1>
+    <p class="lede">{copy.description}</p>
+    <p class="note">{cs
+      ? "U devíti z deseti nahrávek uvádějí metadata nástroj Suno pro generování hudby. U zbývající verze není původ v souboru doložen. Podíl jednotlivých členů na hudbě a textu neznáme."
+      : "Nine of the ten recordings name the AI music tool Suno in their metadata. The remaining file does not establish how it was made. Individual contributions to the music and lyrics are undocumented."}</p>
+  </header>
+  <div class="record">
+    <section id="player-card" aria-label={cs?"Přehrávač":"Audio player"} hidden>
+      <canvas id="visualizer" aria-hidden="true"></canvas>
+      <div id="vinyl" aria-hidden="true">
+        <svg viewBox="0 0 360 360" fill="none">
+          <circle cx="180" cy="180" r="180" fill="#12151d"/>
+          {Array.from({length:26},(_,i)=><circle cx="180" cy="180" r={68+i*4.05} stroke={i%5===0?"#585b6a":"#323744"} stroke-width="1"/>)}
+          <circle cx="180" cy="180" r="62" fill="#ff5426"/>
+          <path d="M149 141q30 17 62 0l-1 13q-29 17-60 0zM164 166v27h-12v-30m42 3v27h12v-30" fill="#111215"/>
+          <circle cx="180" cy="180" r="7" fill="#f3f4f8"/>
+        </svg>
       </div>
-
-      <p id="player-status" class="sr-only" role="status" aria-live="polite"></p>
-      <!-- Controls -->
-      <div class="relative flex items-center justify-center gap-4 mt-5">
-        <button
-          id="btn-prev"
-          class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors"
-          aria-label={choose(locale, "Previous track", "Předchozí skladba")}
-        >
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M9.195 18.44c1.25.713 2.805-.19 2.805-1.629v-2.34l6.945 3.968c1.25.714 2.805-.188 2.805-1.628V7.19c0-1.44-1.555-2.342-2.805-1.628L12 9.53V7.19c0-1.44-1.555-2.342-2.805-1.628l-6.945 3.97c-1.25.713-1.25 2.522 0 3.236l6.945 3.97z" />
-          </svg>
+      <div class="now">
+        <div class="mono" id="now-genre">{cs?"Hudební archiv":"Music archive"}</div>
+        <h2><span id="now-title">{tracks[0].title}</span> <em class="accent" id="now-subtitle">{tracks[0].subtitle}</em></h2>
+      </div>
+      <div class="seek">
+        <span id="time-current">0:00</span>
+        <input id="progress-bar" type="range" min="0" max="1" step="1" value="0" disabled aria-label={cs?"Pozice ve skladbě":"Track position"}/>
+        <span id="time-total">0:00</span>
+      </div>
+      <div class="controls">
+        <button type="button" id="btn-prev" aria-label={cs?"Předchozí skladba":"Previous track"}>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M2 3h3v16H2ZM19 3 6 11l13 8Z"/></svg>
         </button>
-        <button
-          id="btn-play"
-          class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-2)] hover:scale-105 flex items-center justify-center text-white transition-transform shadow-lg shadow-[var(--color-accent-glow)]"
-          aria-label={choose(
-            locale,
-            "Play",
-            "Přehrát",
-          )}
-        >
-          <svg
-            id="icon-play"
-            width="24"
-            height="24"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-          </svg>
-          <svg
-            id="icon-pause"
-            width="24"
-            height="24"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            class="hidden"
-          >
-            <path d="M6.75 5.25a.75.75 0 01.75-.75H9a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H7.5a.75.75 0 01-.75-.75V5.25zm7.5 0A.75.75 0 0115 4.5h1.5a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75H15a.75.75 0 01-.75-.75V5.25z" />
-          </svg>
+        <button type="button" id="btn-play" aria-label={cs?"Přehrát":"Play"}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="icon-play" d="M6 3l15 9-15 9Z"/><path id="icon-pause" class="hidden" d="M5 4h5v16H5Zm9 0h5v16h-5Z"/></svg>
         </button>
-        <button
-          id="btn-next"
-          class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors"
-          aria-label={choose(locale, "Next track", "Další skladba")}
-        >
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <path
-              d="M5.055 7.06c-1.25-.714-2.805.189-2.805 1.628v9.62c0 1.44 1.555 2.342 2.805 1.628L12 16.47v2.342c0 1.44 1.555 2.342 2.805 1.628l6.945-3.97c1.25-.715 1.25-2.523 0-3.237L14.805 9.26c-1.25-.714-2.805.189-2.805 1.628v2.342L5.055 9.26z"
-              transform="translate(0,0)"
-            />
-          </svg>
+        <button type="button" id="btn-next" aria-label={cs?"Další skladba":"Next track"}>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M17 3h3v16h-3ZM3 3l13 8-13 8Z"/></svg>
         </button>
       </div>
-    </div>
+      <p role="status" id="player-status" class="sr-only"></p>
+    </section>
+    <section id="tracks" aria-labelledby="playlist-heading">
+      <h2 class="eyebrow" id="playlist-heading">{cs?"Skladby":"Track list"} &nbsp; / &nbsp; 10</h2>
+      <ol id="track-list">
+        {tracks.map((track,i)=><li>
+          <button type="button" class="track-item" data-title={track.title} data-genre={track.genre} data-subtitle={track.subtitle} data-src={track.file} hidden>
+            <span class="mono">{String(i+1).padStart(2,"0")}</span>{" "}
+            <span>{track.subtitle}</span><span class="sr-only track-action"></span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-start" d="M6 4l14 8-14 8Z"/><path class="p-stop" d="M5 4h5v16H5Zm9 0h5v16h-5Z"/></svg>
+          </button>
+          <a class="fallback" href={track.file}>{track.title} · {track.subtitle} (MP3)</a>
+        </li>)}
+      </ol>
+      <a class="text-link" download href="/media/album/tym-trampolin-digital-album.zip">{cs?"Stáhnout celé album":"Download the album"} · ZIP <Arrow dir="down" size={18}/></a>
+    </section>
   </div>
-</section>
-
-<!-- TRACK LIST -->
-<section class="relative z-10 py-16 px-5 md:px-10">
-  <div class="max-w-4xl mx-auto">
-    <SectionHeading
-      index="01"
-      label={choose(locale, "Tracklist", "Seznam skladeb")}
-      title={choose(locale, "All tracks", "Všechny skladby")}
-      center={false}
-    />
-
-    <div class="border border-[var(--color-line)]" id="track-list">
-      {tracks.map((track, i) => (
-        <button
-          class:list={[
-            "track-item w-full flex items-center gap-4 p-4 transition-colors duration-200 hover:bg-[var(--color-ink-2)] text-left group",
-            i > 0 && "border-t border-[var(--color-line)]",
-          ]}
-          data-index={i}
-          data-genre={track.genre}
-          data-title={track.title}
-          data-subtitle={track.subtitle}
-          data-src={track.file}
-          data-color={track.color}
-        >
-          <div class="w-8 text-center">
-            <span class="track-number text-sm text-[var(--color-text-muted)] font-mono group-hover:hidden">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <svg
-              class="track-play-icon hidden group-hover:block mx-auto"
-              width="16"
-              height="16"
-              fill="var(--color-accent-bright)"
-              viewBox="0 0 24 24"
-            >
-              <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-            </svg>
-          </div>
-          <div
-            class={`w-10 h-10 bg-gradient-to-br ${track.color} opacity-70 flex items-center justify-center shrink-0`}
-          >
-            <svg width="16" height="16" fill="white" viewBox="0 0 24 24">
-              <path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-semibold text-white truncate">
-              {track.subtitle}
-            </div>
-          </div>
-          <span class="label !text-[0.62rem] text-[var(--color-text-muted)] px-2 py-0.5 border border-[var(--color-line)]">
-            {track.genre}
-          </span>
-        </button>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- DOWNLOAD -->
-<section class="relative z-10 rule py-20 px-5 md:px-10">
-  <div class="max-w-[80rem] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
-    <div>
-      <h2 class="display-md text-white mb-3">
-        {choose(locale, "Download the album", "Stáhnout celé album")}
-      </h2>
-      <p class="text-[var(--color-text-secondary)] max-w-md">
-        {choose(
-          locale,
-          "All ten tracks in one ZIP file. Free, with no account required.",
-          "Všech deset skladeb v jednom ZIP souboru. Zdarma, bez registrace.",
-        )}
-      </p>
-    </div>
-    <a
-      href={`${base}media/album/tym-trampolin-digital-album.zip`}
-      download
-      class="btn-primary shrink-0"
-    >
-      {choose(locale, "Download album (ZIP)", "Stáhnout album (ZIP)")}
-      <svg
-        width="16"
-        height="16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        viewBox="0 0 24 24"
-      >
-        <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-      </svg>
-    </a>
-  </div>
-</section>
-
+</div>
+<script>import "../../scripts/album";</script>
 <style>
-  .track-item.active {
-    background: rgba(94, 187, 255, 0.08);
-    border-color: rgba(94, 187, 255, 0.3);
-  }
-  .track-item.active .track-number {
-    color: var(--color-accent-bright);
-  }
-  #vinyl.spinning {
-    animation: spin 4s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
+.record {display:grid;grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:clamp(2rem,6.6vw,7.7rem)}
+#player-card {background:var(--blue);color:white;position:relative;padding:clamp(1.5rem,3vw,3rem)}
+#player-card > :not(canvas) {position:relative}
+#vinyl {width:64%;margin:0 auto 1.8rem;max-width:23rem;filter:drop-shadow(.4rem 1rem 1rem #09113042)}
+#vinyl.spinning {animation:spin 8s linear infinite}
+#vinyl svg {width:100%;height:auto}
+@keyframes spin {to{transform:rotate(360deg)}}
+canvas {position:absolute;width:100%;height:54%;inset:0 auto auto 0;pointer-events:none}
+.now {text-align:center}
+.now .mono {color:#bfcfff;margin-bottom:.6rem}
+.now h2 {font-size:clamp(1.65rem,3vw,3.55rem)}
+.accent {color:white}
+.seek,.controls,.track-item {display:flex;align-items:center;justify-content:center;gap:1rem}
+.seek {margin:1rem 0;font:500 .84rem var(--mono)}
+input {min-width:0;width:100%;height:44px;background:transparent;accent-color:#ff8c65;cursor:pointer}
+.controls button {display:grid;place-items:center;min-height:48px;min-width:48px;border-radius:4rem;border:1px solid white}
+.controls button:hover {background:#ffffff33}
+#btn-play {color:var(--blue);background:white;width:66px;height:66px}
+#btn-play:hover {background:var(--wash)}
+.hidden,.track-item:not([hidden])+.fallback,.p-stop,.playing .p-start {display:none}
+.playing .p-stop {display:block}
+#player-card[hidden]+#tracks {grid-column:span 2}
+#player-card [role=status].error {position:static!important;height:auto;width:auto;clip-path:none;white-space:normal;margin-top:.85rem;text-align:center}
+#tracks h2{margin-bottom:1.55rem}
+ol {list-style:none;padding:0;border-bottom:1px solid var(--line);margin-bottom:1.5rem}
+.track-item,.fallback {width:100%;padding:1.08rem .7rem;border-top:1px solid var(--line);font:560 clamp(1.25rem,1.86vw,2.1rem)/1.1 var(--display);letter-spacing:-.05em}
+.track-item {justify-content:flex-start;gap:1.5rem}
+.fallback {display:block}
+.track-item svg {margin-left:auto}
+.track-item:is(.active,:hover),.fallback:hover {background:var(--wash);color:var(--blue)}
+.track-item.active {border-left:3px solid currentColor}
+@media(max-width:47.5rem){
+ .record {grid-template-columns:minmax(0,1fr)}
+ #player-card[hidden]+#tracks {grid-column:auto}
+ .track-item {padding:.95rem .6rem}
+}
 </style>
-
-<script>
-  import "../../scripts/album";
-</script>

@@ -1,25 +1,119 @@
 ---
-import { projects, pageCopy, choose } from "../../data/site";
-import type { Locale } from "../../i18n/routes";
-import PageHeading from "./PageHeading.astro";
-import ProjectDirectory from "./ProjectDirectory.astro";
-import CollaborationCTA from "./CollaborationCTA.astro";
-interface Props {
-  locale: Locale;
-}
-const { locale } = Astro.props;
+import { pagePath, projectPath, type Locale } from "../../i18n/routes";
+import { topics, studies, ongoing, archive, type Study, type Topic } from "../../data/portfolio";
+import { tr } from "../../data/evidence";
+import Arrow from "./Arrow.astro";
+import Cover from "./Cover.astro";
+interface Props {locale: Locale}
+const {locale:l}=Astro.props;
+const cs=l==="cs";
+// The final has its own results URL. Link directly to its engineering section
+// so topic filters find the work without duplicating the case or its credit.
+const island:Pick<Study,"id"|"title"|"date"|"credit"|"summary"|"topics">={
+  id:"island",
+  title:tr("Power for an island","Elektřina pro ostrov"),
+  date:tr("12–13 Nov 2026","12.–13. 11. 2026"),
+  credit:tr("Team · Hugo Kubíček and Daniel Voženílek","Společná práce · Hugo Kubíček a Daniel Voženílek"),
+  summary:tr("In the Energy Olympiad final we paired batteries with hydrogen storage to get a fictional island through a week without wind or sun.",
+    "Ve finále Energetické olympiády jsme pro fiktivní ostrov navrhli kombinaci baterií a vodíku, aby měl elektřinu i týden bez větru a slunce."),
+  topics:["engineering","data"],
+};
+const groups=[
+  {id:"studies",title:cs?"Případové studie":"Case studies",entries:[island,...studies]},
+  {id:"ongoing",title:cs?"Rozpracováno":"In progress",entries:ongoing},
+  {id:"archive",title:cs?"Archiv projektů":"Project archive",entries:archive},
+];
+const total=groups.reduce((sum,group)=>sum+group.entries.length,0);
 ---
-
-<PageHeading
-  label={choose(
-    locale,
-    `${projects.length} project areas`,
-    `${projects.length} projektových oblastí`,
-  )}
-  heading={pageCopy[locale].projects.heading}
-  description={pageCopy[locale].projects.description}
-/>
-<section class="max-w-[80rem] mx-auto px-5 md:px-10 pb-12">
-  <ProjectDirectory locale={locale} />
-</section>
-<CollaborationCTA locale={locale} />
+<div class="wrap">
+  <header class="page-intro">
+    <p class="eyebrow">{cs?"Software, data a experimenty":"Software, data and experiments"}</p>
+    <h1>{cs ? "Projekty" : "Projects"}<sup aria-hidden="true">{String(total).padStart(2,"0")}</sup></h1>
+    <p class="lede">{cs?"Vyzkoušejte, jak hledáme shodu v nahrávce, měříme chybu předpovědi nebo plánujeme potravinovou pomoc." : "Try matching a recording, measuring a forecast error or planning a food donation."}</p>
+  </header>
+  <div id="project-index">
+    <div class="filters" hidden role="group" aria-label={cs?"Filtrovat podle tématu":"Filter by topic"}>
+      <button type="button" aria-pressed="true" data-filter="all">{cs?"Vše":"All"}</button>
+      {Object.keys(topics).map(topic=><button type="button" aria-pressed="false" data-filter={topic}>{topics[topic as Topic][l]}</button>)}
+      <p class="mono" role="status" aria-atomic="true">{cs?"Zobrazeno":"Showing"} <span data-count>{total}</span> / {total}</p>
+    </div>
+    {groups.map((group,index)=><section class:list={["index-group",{archive:index>0}]} id={group.id}>
+      <h2>{group.title}</h2>
+      <ul>
+        {group.entries.map(item => <li data-topics={item.topics.join(" ")} id={`panel-${item.id}`}>
+          <a class="table-entry" href={item===island ? pagePath(l,"olympiad")+"#island" : projectPath(l,item.id)} id={`tab-${item.id}`} data-track="project_open" data-track-meta={JSON.stringify({project:item.id,source:"index"})}>
+            <Cover id={item.id} locale={l} eager={item===island || item.id==="energomapa"}/>
+            <div class="entry-text">
+              <div class="mono"><span>{item.credit[l]}</span><span>{item.date[l]}</span></div>
+              <h3>{item.title[l]}</h3>
+              <p>{item.summary[l]}</p>
+              <div class="topics">{item.topics.map(topic=><span>{topics[topic][l]}</span>)}</div>
+            </div>
+            <Arrow size={36}/>
+          </a>
+        </li>)}
+      </ul>
+    </section>)}
+  </div>
+  <div class="more actions">
+    <a class="text-link" href={pagePath(l,"journey")+"#archive"}>{cs?"Další pokusy":"Other experiments"} <Arrow size={18}/></a>
+    <a class="text-link" href={pagePath(l,"music")}>{cs?"Hudební archiv":"Music archive"} <Arrow size={18}/></a>
+    <a class="text-link" href={pagePath(l,"gallery")}>{cs?"Fotografie":"Photographs"} <Arrow size={18}/></a>
+  </div>
+</div>
+<script>
+  import {initDirectory} from "../../scripts/directory";
+  const root=document.querySelector<HTMLElement>("#project-index");
+  if (root) initDirectory(root);
+</script>
+<style>
+sup {font:500 .26em/1 var(--mono);letter-spacing:-.03em;color:var(--blue);margin-left:.5em;vertical-align:top;display:inline-block;margin-top:.35em}
+/* Reserve the controls' actual wrapped height until initDirectory attaches
+   handlers. With scripts disabled the index needs no empty spacer. */
+:global(.js) .filters[hidden] {display:flex!important;visibility:hidden}
+.filters {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding-bottom:2.5rem}
+.filters button {font-size:.92rem;font-weight:510;min-height:44px;padding:.5rem 1.15rem;border:1px solid #939597;border-radius:4rem}
+.filters button[aria-pressed=true],.filters button:hover {color:white;background:var(--blue);border-color:var(--blue)}
+.filters p {margin-left:auto;color:var(--muted)}
+.index-group {border-top:1.5px solid var(--ink)}
+.index-group h2 {padding:1.6rem 0;font-size:clamp(1.7rem,2.7vw,2.95rem)}
+.index-group ul {list-style:none;padding:0}
+.table-entry {position:relative;display:grid;grid-template-columns: minmax(0,4fr) minmax(0,6fr) auto;gap:clamp(1.5rem,4vw,5rem);align-items:center;border-top:1px solid var(--line);padding-block:clamp(1.4rem,2.7vw,3rem)}
+.table-entry :global(.cover) {height:auto;aspect-ratio:1.72}
+.entry-text .mono {display:flex;flex-wrap:wrap;gap:.22rem 1.25rem;font-size:.73rem;color:var(--muted)}
+.entry-text h3 {font-size:clamp(1.9rem,3.55vw,4rem);margin:.35em 0;letter-spacing:-.065em}
+.entry-text p {color:#33363e;max-width:39em;line-height:1.5;font-size:clamp(1rem,1.16vw,1.23rem)}
+.topics {margin-top:1rem;font-size:.85rem;color:var(--blue);display:flex;gap:.25rem .75rem;flex-wrap:wrap;font-weight:550}
+.topics span+span::before {content:"/";color:#6e7280;margin-right:.75rem}
+.table-entry:is(:hover,:focus-visible) {color:var(--blue)}
+.table-entry:hover :global(.arrow) {transform:translate(5px,-5px)}
+.archive {margin-top:calc(var(--space)*.65)}
+.archive .table-entry {grid-template-columns:minmax(0,2fr) minmax(0,7fr) auto;gap:var(--gap);padding-block:1.7rem}
+.archive h3 {font-size:clamp(1.45rem,2.3vw,2.5rem)}
+.archive .topics {display:none}
+.more {padding-top:2rem;border-top:1px solid var(--ink)}
+@media(max-width:62rem){
+  .filters button {font-size:.83rem;padding-inline:.93rem}
+  .filters p {font-size:.75rem}
+  .table-entry{gap:1.4rem}
+  .table-entry :global(.cover){aspect-ratio:1.26}
+  .entry-text h3{font-size:clamp(1.7rem,3.35vw,2.2rem)}
+}
+@media(max-width:44rem){
+  .filters {gap:.4rem;padding-bottom:1.5rem}
+  .filters p {margin-top:.7rem;width:100%}
+  .filters button {padding-inline:.75rem}
+  .index-group h2 {padding:1.25rem 0}
+  .table-entry {grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:start;padding-block:1.5rem 2rem}
+  .table-entry :global(.cover) {grid-column:1/-1;aspect-ratio:1.6!important}
+  .table-entry :global(.arrow){position:absolute;right:0;bottom:1.8rem;width:1.6rem}
+  .entry-text {grid-column:1/-1}
+  .entry-text h3 {font-size:clamp(1.85rem,6.8vw,2.7rem)}
+  .entry-text .mono {font-size:.75rem}
+  .topics {margin-right:2rem;gap:.3rem .6rem;font-size:.78rem}
+  .archive .table-entry {grid-template-columns:minmax(0,1fr);padding-block:1.4rem}
+  .archive .table-entry :global(.cover) {display:none}
+  .archive .table-entry :global(.arrow) {top:1.15rem}
+  .archive .entry-text .mono {margin-right:2rem}
+}
+</style>

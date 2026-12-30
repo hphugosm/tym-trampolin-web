@@ -1,0 +1,146 @@
+---
+import AnalysisCredit from "./AnalysisCredit.astro";
+import { tr, decinSource, kitchenSource, messageSource } from "../../data/evidence";
+import type { Locale } from "../../i18n/routes";
+import ShareStudy from "./ShareStudy.astro";
+import MessageAudit from "./MessageAudit.astro";
+import MealLedger from "./MealLedger.astro";
+import decisions from "../../data/kitchen.json";
+import {overall} from "../../data/migration-errors.json";
+interface Props {locale: Locale; id:string }
+const {locale:l, id} = Astro.props;
+const cs = l === "cs";
+const isKitchen = id === "nokitchen";
+const isMessage = id === "clearmessage";
+const format = (n: number) => new Intl.NumberFormat(cs?"cs-CZ":"en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const small=decisions.find(d=>d.packs===8)!;
+const full=decisions.find(d=>d.packs===12)!;
+const scenarios = isKitchen ? [
+  { title:tr("No donation","Bez daru"), first:297, second:297, max:378,
+    note:tr("The starting plan covers 297 servings. A simple first-fit reference covered 286 on the same inputs.",
+      "Původní plán pokryl 297 porcí. Jednoduchá metoda prvního vhodného přidělení pokryla se stejnými vstupy 286 porcí.") },
+  { title:tr("8 packs","8 balení"), first:small.keep.portions, second:small.coverage.portions, max:378,
+    note:tr("With eight packs received, both strategies reach 305 servings. Replanning brings no additional portion.",
+      "Po přijetí osmi balení obě varianty nabídnou 305 porcí. Nové rozdělení nepřinese žádnou porci navíc.") },
+  { title:tr("12 packs","12 balení"), first:full.keep.portions, second:full.coverage.portions, max:378,
+    note:tr("For one extra serving, replanning drops two existing meals and changes 28 other assignments. Keeping commitments covers 309 servings.",
+      "Kvůli jediné porci navíc nový rozpis odebere dvě původní jídla a změní dalších 28 přidělení. Při dodržení závazků pokryje plán 309 porcí.") },
+] : [
+  { title:tr("Regional balance","Saldo kraje"), first:925.38, second:1087.62, max:1200,
+    note:tr("At the regional level, the moving average had lower mean absolute error. These flows cross the regional boundary.",
+      "Na úrovni kraje vyšla nižší průměrná absolutní chyba u klouzavého průměru. Toky zde vedou přes hranici kraje.") },
+  { title:tr("Local balance","Saldo obcí"), first:overall.base, second:overall.chosen, max:16,
+    note:tr("Giving each municipality equal weight, the selector’s advantage was only 0.08 people in mean absolute error. The regional and municipal tests use different sets of candidates.",
+      "Při stejné váze každé obce dosáhl výběrový postup chyby nižší jen o 0,08 osoby. V krajských a obecních testech se liší i soubor porovnávaných modelů.") },
+  { title:tr("Local arrivals","Příchody do obcí"), first:11.62, second:11.18, max:13,
+    note:tr("For arrivals into municipalities, the selector reduced the error by 0.44 people on average over seven test years.",
+      "U přistěhovalých do obcí snížil výběrový postup za sedm testovaných let chybu v průměru o 0,44 osoby.") },
+];
+const labels = isKitchen ? [tr("Keep commitments", "Zachovat závazky"),tr("Replan", "Přeplánovat")] :
+  [tr("Moving average (B2)", "Klouzavý průměr (B2)"), tr("Model selector", "Výběr modelu")];
+const initial = isKitchen ? 2 : 0;
+const stages = [tr("Model","Model"), tr("Threshold","Hranice"), tr("App","Aplikace")];
+const options = (isMessage ? stages : scenarios.map(row=>row.title)).map(title=>title[l]);
+const title = isMessage ? tr("When would a reader see a warning?", "Kdy by čtenář uviděl varování?") :
+  isKitchen ? tr("Who has to change dinner plans?", "Komu se změní jídelníček?") : tr("Test the baseline", "Srovnání s jednoduchým modelem");
+const citation = isMessage ? messageSource+"docs/MODEL_CARD.md" : isKitchen ? kitchenSource+"docs/results-1.3.1.md" : decinSource+"reports/migration_2022/RESULTS.md";
+---
+<section class="study-lab" id="explore" data-type={id} aria-labelledby="lab-heading">
+  <p class="eyebrow">{isMessage ? "EvoHacks2026" : isKitchen ? (cs?"Modelový týden · 378 porcí":"Simulated week · 378 servings") : (cs?"Historický test · 2015–2021":"Historical test · 2015–2021")}</p>
+  <h2 id="lab-heading">{title[l]}</h2>
+  <AnalysisCredit locale={Astro.props.locale} check={isMessage?"sms":isKitchen?"servings":undefined} exercise={isMessage||isKitchen?undefined:"tt-decin"}/>
+  {isMessage ? <p>{cs
+    ? "Z 880 testovacích SMS má 88 označení phishing. Porovnejte výstup modelu, hranici skóre a rozhodnutí aplikace. Každý čtvereček je jedna SMS."
+    : "Of 880 test messages, 88 carry a phishing label. Compare the model, a score threshold and the app’s decision. Each square is one message."}</p> :
+    <p>{isKitchen ? (cs ? "Vyberte jeden ze tří zveřejněných scénářů. Mění se počet 200g balení cizrny. Poptávka je u obou způsobů rozdělení stejná." :
+      "Choose one of three published scenarios. Vary the number of 200 g chickpea packs and compare two allocation methods against the same demand.") :
+      (cs ? "Porovnejte zveřejněné výsledky tří testů. Podle chyb z dřívějších let mohl výběr modelu upřednostnit i jednoduchou metodu. Graf ukazuje průměrnou absolutní chybu v počtu osob. Nižší je lepší." :
+      "Compare three published tests. The selector could choose a simple baseline if it performed well in earlier years. The bars show mean absolute error in people. Lower is better.")}</p>}
+  <div class="choices" role="group" aria-label={isMessage?(cs?"Krok vyhodnocení":"Evaluation stage"):title[l]} hidden>
+    {options.map((name,i)=><button type="button" aria-pressed={i===initial}>{name}</button>)}
+  </div>
+  {isMessage ? <MessageAudit locale={l} titles={options}/> :
+    <div aria-live="polite" aria-atomic="true" class="panels">
+      {scenarios.map((option,i)=><section class="scenario" data-current={String(i===initial)}>
+        <h3>{option.title[l]}</h3>
+        {[option.first,option.second].map((n,j)=><div class="bar" style={`--value:${n/option.max*100}%`}>
+          <div><span>{labels[j][l]}</span><b>{isKitchen ? `${n} / 378` : format(n)}</b></div>
+          <div aria-hidden="true"><i></i></div>
+        </div>)}
+        <p>{option.note[l]}</p>
+      </section>)}
+    </div>
+  }
+  {isKitchen && <MealLedger locale={l}/>}
+  <p class="note">{cs ? "Přepočet a grafika podle " : "Figures redrawn from the "}<a href={citation}>{cs?"projektové dokumentace":"project report"}</a>.</p>
+  <ShareStudy locale={l}/>
+</section>
+<script>
+  import {studyState} from "../../scripts/study-state";
+  for(const lab of document.querySelectorAll<HTMLElement>(".study-lab")){
+    const group=lab.querySelector<HTMLElement>(".choices")!;
+    const buttons=group.querySelectorAll("button");
+    const panels=lab.querySelectorAll<HTMLElement>(".scenario");
+    const initial=[...panels].findIndex(panel=>panel.dataset.current==="true");
+    const ledger=lab.querySelector<HTMLElement>(".ledger");
+    const key=ledger?"packs":lab.dataset.type==="clearmessage"?"stage":"metric";
+    const choices=ledger?["0","8","12"]:key==="stage"?["labels","threshold","policy"]:["regional","local","arrivals"];
+    const approvals=ledger?.querySelectorAll<HTMLButtonElement>("[data-approval]");
+    const state=studyState(lab,ledger?{packs:choices,approval:["approved","draft"]}:{[key]:choices});
+    let index=initial, approval="approved";
+    function update(save=true){
+      const choice=choices[index];
+      const settings:Record<string,string>={[key]:choice};
+      buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+      panels.forEach((panel,i)=>{panel.hidden=i!==index;});
+      if(ledger){
+        ledger.hidden=index===0;
+        if(index!==0)settings.approval=approval;
+        approvals?.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.approval===approval)));
+        ledger.querySelectorAll<HTMLElement>("[data-packs]").forEach(panel=>panel.hidden=panel.dataset.packs!==choice);
+        ledger.querySelectorAll<HTMLElement>("[data-recommend]").forEach(el=>el.hidden=el.dataset.recommend!==approval);
+      }
+      if(save)state.save(settings);
+    }
+    function restore(){
+      const fields=state.read();
+      index=choices.indexOf(fields.get(key)??choices[initial]);
+      approval=fields.get("approval")??"approved";
+      update(false);
+    }
+    restore();
+    window.addEventListener("popstate",restore);
+    buttons.forEach((b,i)=>b.addEventListener("click",()=>{index=i;update();}));
+    approvals?.forEach(b=>b.addEventListener("click",()=>{approval=b.dataset.approval!;update();}));
+    group.hidden=false;
+    if(ledger)ledger.querySelector<HTMLElement>(".approval")!.hidden=false;
+  }
+</script>
+<style>
+.study-lab{padding:clamp(1.3rem,4vw,4.3rem);background:#eff2fa;display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
+.study-lab > p {max-width:48rem}
+.note a {text-decoration:underline;text-underline-offset:.2em;color:var(--blue)}
+.study-lab h2 {font-size:clamp(2rem,4.1vw,4.5rem)}
+.choices {display:flex;gap:.5rem;flex-wrap:wrap}
+.choices button {border:1px solid #73798c;min-height:44px;padding:.56rem 1rem;border-radius:4rem;font-size:.95rem;font-weight:530}
+@media(max-width:32rem){
+ .study-lab[data-type="clearmessage"] .choices {gap:.32rem}
+ .study-lab[data-type="clearmessage"] .choices button {padding-inline:clamp(.42rem,2.4vw,.78rem);font-size:.92rem}
+}
+.choices button[aria-pressed=true],.choices button:hover {background:var(--blue);color:white;border-color:var(--blue)}
+.choices:not([hidden]) + .panels h3 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.scenario {padding:1.6rem 0 0;border-top:1px solid #b5c1de;display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem}
+.scenario p {max-width:47rem;color:#313342}
+.bar {max-width:54rem}
+.bar > div:first-child {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:1rem;gap:.6rem;line-height:1.2}
+.bar b{font:600 clamp(1.3rem,2.4vw,2.2rem)/1.1 var(--display);letter-spacing:-.05em;max-width:100%}
+.bar > div + div{margin-top:.65rem;background:#d6def3}
+.bar i{display:block;width:var(--value);background:var(--blue);height:1.25rem}
+.bar+.bar i{background:#242635}
+@media(max-width:40rem){.bar > div:first-child{font-size:.88rem}}
+@media (forced-colors: active) {
+  .bar i {forced-color-adjust:none;background:CanvasText}
+  .bar > div + div { border: 1px solid CanvasText }
+  .bar + .bar i { background: CanvasText }
+}
+</style>

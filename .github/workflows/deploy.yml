@@ -1,60 +1,91 @@
-name: Deploy Astro site to GitHub Pages
+name: Check portfolio and publish main to GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('portfolio-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     defaults:
       run:
         working-directory: ./tym-trampolin-astro
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Protect published research records against replacement
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 ../tools/records.py --base "$BASE_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: tym-trampolin-astro/package-lock.json
-      - name: Install dependencies
-        run: npm ci
+          cache-dependency-path: |
+            tym-trampolin-astro/package-lock.json
+            tools/portfolio/package-lock.json
+      - name: Check package sources, workflow pins and release guard tests
+        run: |
+          python3 ../tools/security/release.py --supply-only
+          python3 ../tools/security/test_release.py
+          python3 ../tools/test_records.py
+          python3 ../tools/test_materials.py
+      - name: Check the archived landing app lock without installing it
+        working-directory: ./tym-trampolin-editorial/landing-app
+        run: npm audit --package-lock-only --ignore-scripts --audit-level=high
+      - name: Install dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
       - name: Check dependency advisories
-        run: npm audit --audit-level=high
+        run: npm audit --ignore-scripts --audit-level=high
+      - name: Check Astro, TypeScript and Svelte
+        run: npm run check
       - name: Build
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=4096
-      - name: Verify public site
-        run: npm run check && npm run verify:site
-      - name: Prepare reviewed editorial production artifact
-        working-directory: .
-        run: >-
-          node tym-trampolin-editorial/prepare-production.mjs
-          --upstream="$PWD/tym-trampolin-astro/dist"
-          --public="$PWD/tym-trampolin-astro/public"
-          --destination="$PWD/production-dist"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Verify the Astro build
+        run: npm run verify:site
+      - name: Assemble and verify the Pages artifact
+        run: npm run package:site && npm run verify:production
+      - name: Exercise the packaged site in Chrome without live integrations
+        working-directory: ./tools/portfolio
+        run: |
+          npm ci --ignore-scripts
+          npm audit --audit-level=high
+          npm test
+      - name: Upload the verified main build for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: production-dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
