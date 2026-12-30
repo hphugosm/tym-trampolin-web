@@ -2,6 +2,8 @@
 
 ## Screenshots
 
+On 30 December the cover returned to the original jumper, vermilion circle and three mesh shapes from the first proposal. The type and introductory text follow the release candidate. The same interactive grid now appears below Selected work and in the Energy Olympiad case study next to the F24 figures. Both copies use native radio buttons. Only the jumper is preloaded on the homepage. The comparison below documents the earlier stages.
+
 Three stages on 29 December 2026. Each column uses the same browser viewport as its neighbours. Open a screenshot for full size. The earlier homepage shows the existing production design. The Czech baseline was rendered from a local copy. The two proposals are local builds of [be448eb](https://github.com/hphugosm/tym-trampolin-web/commit/be448eb309c73fe335e9add3952fc1e0ade49161) and [5f34662](https://github.com/hphugosm/tym-trampolin-web/commit/5f3466262bc0d7ed0511554cccd595596550e501).
 
 | Existing design | First proposal | Revised portfolio |
@@ -9,7 +11,7 @@ Three stages on 29 December 2026. Each column uses the same browser viewport as 
 | ![English, 1440 × 960. Original headline and suspended rock](portfolio/before-en.webp) | ![English, 1440 × 960. Jumper on a wire mesh](portfolio/first-en.webp) | ![English, 1440 × 960. Island model with four numbered controls](portfolio/after-en.webp) |
 | ![Czech, 390 × 844. Rock above the headline](portfolio/before-cs.webp) | ![Czech, 390 × 844. Jumper and mesh controls below the introduction](portfolio/first-cs.webp) | ![Czech, 390 × 844. The interactive grid and its caption fit below the introduction](portfolio/after-cs.webp) |
 
-The island connects the first screen to a decision from the Energy Olympiad final. All four settings work without JavaScript. The earlier mesh is still interactive on the team page. The illustrations of the island and classroom robot were modelled for this portfolio. The pictures above show the site in a browser and are kept outside the production package.
+In version two the island connected the first screen to a decision from the Energy Olympiad final. All four settings work without JavaScript. The earlier mesh remained interactive on the team page. The illustrations of the island and classroom robot were modelled for this portfolio. The pictures above show the site in a browser and are kept outside the production package.
 
 ## Direction
 
@@ -23,7 +25,7 @@ Reference review, 29 December 2026: [FIELD](https://field.io/) for scale and mot
 | B. Atlas | A field of municipalities, a legend and a variable to change, followed by project connections. | An immediate test of the work, portable to a research profile. | Would make a project authored by one member appear to represent the entire group. |
 | C. A study of a leap | A black-and-white cutout framed by a blue trajectory, adjustable parameters, a large two-line statement. | A distinctive mark at the size of a poster, intelligible without motion. | Requires a clear separation between the illustrative figure and photography of the actual students. |
 
-The first implementation used C on the cover. The figure expressed the slogan, but a reader had to scroll to see what the students built. The second version opens with the F24 proposal for a fictional island from the Energy Olympiad final. A purpose-built Blender model gives visitors four labelled capacities they can inspect without JavaScript. The quantities come from the competition calculator. The number and locations of the objects are illustrative. The leap study now belongs to About. The contact sheet informed the member pages. The atlas became a map of solar records in Selected Work. Each piece retains a plain-language caption.
+The first implementation used C on the cover. The figure expressed the slogan, but a reader had to scroll to see what the students built. The second version opens with the F24 proposal for a fictional island from the Energy Olympiad final. A purpose-built Blender model gives visitors four labelled capacities they can inspect without JavaScript. The quantities come from the competition calculator. The number and locations of the objects are illustrative. In that version the leap study moved to About. The contact sheet informed the member pages. The atlas became a map of solar records in Selected Work. Each piece retains a plain-language caption.
 
 ## Review criteria for the second version
 

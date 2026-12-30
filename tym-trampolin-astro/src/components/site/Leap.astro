@@ -3,7 +3,8 @@ import { fieldPath } from "../../scripts/field";
 import type { Locale } from "../../i18n/routes";
 import Arrow from "./Arrow.astro";
 import { leap } from "../../data/leap";
-interface Props {locale: Locale}
+interface Props {locale: Locale; priority?: boolean}
+const { priority = false } = Astro.props;
 const cs = Astro.props.locale === "cs";
 const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound", "Standing wave", "Saddle surface"];
 ---
@@ -21,7 +22,7 @@ const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound
     <div class="spot"></div>
     <picture>
       <source type="image/avif" srcset={leap.avif} sizes={leap.sizes} />
-      <img class="leaper" src="/media/portfolio/leap-920.webp" srcset={leap.webp} sizes={leap.sizes} width="920" height="920" alt="" loading="lazy" decoding="async" />
+      <img class="leaper" src="/media/portfolio/leap-920.webp" srcset={leap.webp} sizes={leap.sizes} width="920" height="920" alt="" fetchpriority={priority ? "high" : undefined} loading={priority ? "eager" : "lazy"} decoding="async" />
     </picture>
   </div>
   <figcaption class="plate-controls">
@@ -87,7 +88,7 @@ const modes = cs ? ["Odraz", "Stojaté vlnění", "Sedlová plocha"] : ["Rebound
   .spot { width:24%; aspect-ratio:1; position:absolute; border-radius:50%; top:13%; left:52%; background:var(--vermilion) }
   .leaper { width:64%; position:absolute; left:18%; top:5.7%; pointer-events:none; transform:rotate(-5deg) }
   .plate-controls,.modes { display:flex; align-items:center; gap:1.15rem }
-  .plate-controls { position:relative; justify-content:flex-end; margin-top:-1.3rem; min-height:2.75rem }
+  .plate-controls { flex-wrap:wrap; position:relative; justify-content:flex-end; margin-top:-1.3rem; min-height:2.75rem }
   .plate-controls span { font-size:.705rem; letter-spacing:.065em; font-weight:500; color:var(--muted) }
   .modes {gap:.4rem}
   .modes button { display:grid;place-items:center; width:2.38rem; height:2.38rem; border-radius:50%; border:1px solid #acafb4; color:var(--ink) }

@@ -2,7 +2,9 @@
 import { type Locale, pagePath } from "../../i18n/routes";
 import { island } from "../../data/island";
 import Arrow from "./Arrow.astro";
-interface Props {locale: Locale}
+interface Props {locale: Locale; inStudy?: boolean}
+const {inStudy = false} = Astro.props;
+const sizes = "auto, " + (inStudy ? "(max-width: 760px) 90vw, (max-width: 1690px) 32vw, 540px" : island.sizes);
 const {locale:l} = Astro.props;
 const cs = l === "cs";
 const plant = [
@@ -28,9 +30,9 @@ const plant = [
         </g>
       </svg>
       <picture>
-        <source type="image/avif" srcset={island.avif} sizes={island.sizes} />
-        <img src="/media/portfolio/responsive/island-880.webp" srcset={island.webp} sizes={island.sizes}
-          width="1000" height="680" fetchpriority="high"
+        <source type="image/avif" srcset={island.avif} sizes={sizes} />
+        <img src="/media/portfolio/responsive/island-880.webp" srcset={island.webp} sizes={sizes}
+          width="1000" height="680" loading="lazy" decoding="async"
           alt={cs ? "Ilustrační model ostrova. Elektrické vedení spojuje větrné turbíny a solární panely s úložišti a městem." : "Illustrative island model. Power lines connect wind turbines and solar panels to storage and a town."}/>
       </picture>
     </div>
@@ -54,8 +56,8 @@ const plant = [
       <span class="mono">{cs?"Energetická olympiáda · F24":"Energy Olympiad · F24"}</span>
       {cs?"Náš návrh pro fiktivní ostrov":"Our design for a fictional island"}
     </span>
-    <a class="text-link" href={pagePath(l,"olympiad")+"#island"}>
-      {cs?"Prozkoumat síť":"Explore the grid"} <Arrow size={18}/>
+    <a class="text-link" href={inStudy ? "#calculator" : pagePath(l,"olympiad")+"#island"}>
+      {inStudy ? (cs?"Změnit cenu baterie":"Change the battery price") : (cs?"Prozkoumat síť":"Explore the grid")} <Arrow dir={inStudy?"down":"right"} size={18}/>
     </a>
   </figcaption>
 </figure>

@@ -199,7 +199,27 @@ async function navigation(locale,width) {
   await goto(p,paths.home[locale]);
   const rank=p.locator(".rank").nth(1);
   assert(await rank.evaluate(x=>x.scrollHeight<1.6*parseFloat(getComputedStyle(x).lineHeight)),"Rank wraps");
-  // The home illustration is also a functional control without JavaScript.
+  // Keep the original three mesh shapes on the cover and the four F24
+  // controls below Selected work. Only the jumper belongs in first-paint hints.
+  const cover=p.locator("#hero .leap");
+  assert.equal(await cover.count(),1);
+  assert.equal(await cover.locator(".leaper").getAttribute("fetchpriority"),"high");
+  assert.match(await p.locator('link[rel="preload"][as="image"]').getAttribute("imagesrcset"),/leap-460/);
+  const surface=cover.locator(".grid-path");
+  const cycle=cover.locator(".modes button");
+  const firstShape=await surface.getAttribute("d");
+  await cycle.last().focus();
+  await p.keyboard.press("Enter");
+  const nextShape=await surface.getAttribute("d");
+  assert.notEqual(nextShape,firstShape);
+  await cycle.last().click();
+  assert(![firstShape,nextShape].includes(await surface.getAttribute("d")));
+  await cycle.last().click();
+  assert.equal(await surface.getAttribute("d"),firstShape);
+  await cycle.first().click();
+  assert.notEqual(await surface.getAttribute("d"),firstShape);
+  assert.equal(await p.locator("#projects ~ #island .islet img").getAttribute("loading"),"lazy");
+  // The island remains functional without JavaScript.
   const plant=p.locator(".islet input");
   assert.equal(await plant.count(),4);
   await plant.first().focus();
@@ -212,6 +232,11 @@ async function navigation(locale,width) {
   assert(await plant.first().isChecked());
   await p.locator(".islet figcaption a").click();
   await p.waitForURL(base+paths.olympiad[locale]+"#island");
+  assert.equal(await p.locator("#island .islet input").count(),4);
+  await p.locator("#island .islet input").nth(2).check();
+  assert.equal(await p.locator("#island .islet .meter:visible strong").innerText(),"24 GWh");
+  await p.locator("#island .islet figcaption a").click();
+  await p.waitForURL(base+paths.olympiad[locale]+"#calculator");
   await goto(p,paths.about[locale]);
   const mesh=p.locator(".grid-path");
   const shape=()=>mesh.getAttribute("d");
@@ -1301,9 +1326,13 @@ async function noJS(){
     assert.equal(await p.locator("[data-topics]:visible").count(),catalogueFor(l).length);
     assert.equal(await p.locator(".filters").isVisible(),false);
     await goto(p,paths.home[l]);
+    assert.equal(await p.locator("#hero .grid-path").count(),1);
+    assert.equal(await p.locator("#hero .modes").isVisible(),false);
     await p.locator(".islet input").last().check();
     assert.equal(await p.locator(".islet .meter:visible strong").innerText(),"24 TWh");
     await goto(p,paths.olympiad[l]);
+    await p.locator("#island .islet input").nth(1).check();
+    assert.equal(await p.locator("#island .islet .meter:visible strong").innerText(),"5 GW");
     assert.equal(await p.locator("#calculator tbody tr").count(),4);
     assert(!await p.locator("#battery-price").isVisible());
     await goto(p,paths.projects[l]+"clearmessage/");
